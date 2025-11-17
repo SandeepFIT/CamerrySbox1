@@ -1,0 +1,46 @@
+.THIS .slds-modal__container{
+   /* width: 100% !important;*/
+    
+}
+.THIS .border{
+    border-style: solid;
+    border-width: 0.5px;
+    border-color: rgba(50, 50, 93, 0.25);
+    border-radius: 5px;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
+}
+.THIS .heading{
+    padding: 1rem;
+    border-bottom: 2px solid #d2522a;
+    width: 100%;
+    z-index: 1000;
+    background: #f9f9f9;
+}
+.THIS.disable-pull-to-refresh {
+  overflow: hidden;
+}
+.THIS.mainContainer {
+    background-color: transparent;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 1px; /* compensation for the navigation bar */
+    border: 1px solid black; /* used to highlight border */
+}
+.THIS.exampleHolder{
+    position: relative;
+    display: inline-block;
+    width: 80px;
+    height: 80px;
+}
+.THIS .childContainer {
+    background-color: lightgray;
+    position: absolute;
+    top: 2px; /* compensation for the navigation bar */
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    overflow-y: auto;
+    border: 1px solid lightseagreen; /* used to highlight border */
+}

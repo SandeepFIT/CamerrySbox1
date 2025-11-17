@@ -1,0 +1,2424 @@
+<aura:component Controller="myVisitsController"
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId" access="global" >
+    
+    <aura:attribute name="spinner" type="boolean" default="false"/>
+    <aura:attribute name="onlineStatus" type="boolean" default="true"/>
+    <aura:attribute name="offlineCount" type="Integer" default="0"/>
+    <aura:attribute name="EIdFormat" type="String" default=""/>
+    <aura:attribute name="showall" type="boolean" default="false"/>
+    <aura:attribute name="noPending" type="boolean" default="true"/>
+    <aura:attribute name="approvalStatus" type="String" default=""/>
+    <aura:attribute name="visitsView" type="boolean" default="true"/>
+    <aura:attribute name="todayVisit" type="boolean" default="true"/>
+    <aura:attribute name="Today" type="Datetime" /> 
+    
+    <aura:attribute name="searchProd" type="String" default=""/>
+    <aura:attribute name="searchProdName" type="String" default=""/>
+    <aura:attribute name="comments" type="String" />
+    
+    <aura:attribute name="GrandTotal" type="Decimal" default="0.00"/>
+    <aura:attribute name="searchIndex" type="Integer" />
+    
+    <aura:attribute name="disableCart" type="boolean" default="true"/>
+    <aura:attribute name="showorder" type="boolean" default="false"/>
+    <aura:attribute name="showorderHeader" type="boolean" default="false"/>
+    <aura:attribute name="showStockUpdate" type="boolean" default="false"/>
+    <aura:attribute name="editOrder" type="boolean" default="false"/>
+    <aura:attribute name="showproductCardView" type="boolean" default="false"/>
+    <aura:attribute name="showinvoice" type="boolean" default="false"/>
+    <aura:attribute name="showinvoiceHeader" type="boolean" default="false"/>
+    
+    <!--  popup attributes -->
+    <aura:attribute name="showEndDay" type="boolean" default="false"/>
+    <aura:attribute name="showDayWarning" type="boolean" default="false"/>
+    <aura:attribute name="showVisit" type="boolean" default="false"/>
+    <aura:attribute name="isPopup" type="boolean" default="false"/>
+    <aura:attribute name="showPhotos" type="boolean" default="false"/>
+    <aura:attribute name="showPhotosButtonLable" type="string" default="Show Photos"/>
+    <aura:attribute name="showPostpone" type="boolean" default="false"/>
+    <aura:attribute name="isPopup3" type="boolean" default="false"/>
+    <aura:attribute name="showPaymentPopup" type="boolean" default="false"/>
+    <aura:attribute name="showCompetPopup" type="boolean" default="false"/>
+    <aura:attribute name="showTicketPopup" type="boolean" default="false"/>
+    <aura:attribute name="showStockPopup" type="boolean" default="false"/>
+      <aura:attribute name="outstandPopup" type="boolean" default="false"/>
+    
+    <!-- data attributes -->
+    <aura:attribute name="data" type="object" />
+    <aura:attribute name="visit" type="object" default="{}"/>
+    <aura:attribute name="account" type="object" default="{}" />
+    <aura:attribute name="Payment" type="object" default="{}"/>
+    <aura:attribute name="futureVisit" type="object" default="{}"/>
+    <aura:attribute name="Ticket" type="object" default="{}"/>
+    
+    <aura:attribute type="List" name="productCatMap" />
+    <aura:attribute type="List" name="productCategory" />
+    <aura:attribute name="searchedItemList" type="List" /> 
+    <aura:attribute name="cartProductIds" type="List"/>
+    <aura:attribute name="deleteOrderList" type="List" />
+    <aura:attribute name="cartItems"  type="List"/>
+    
+    <aura:attribute name="orderItemList" type="object[]"/>
+    <aura:attribute name="Competitions" type="Object[]" default="[]"/>
+    <aura:attribute name="Competitors" type="Object[]" default="[]"/>
+    <aura:attribute name="Stocks" type="Object[]" default="[]"/>
+    
+    <aura:attribute type="String[]" name="complaintTypes" />
+    <aura:attribute type="String[]" name="uoms" />
+    <aura:attribute type="integer" name="Phone" />
+    <!-- lookup attributes -->
+    <aura:attribute name="textSearch1" type="String" default=""/>
+    <aura:attribute name="searchText" type="string" default=""/>
+    <aura:attribute name="matchaccounts" type="object[]" default="[]"/>
+    <aura:attribute name="searchProduct" type="string" default=""/>
+    <aura:attribute name="matchproducts" type="Object[]" default="[]"/>
+    <aura:attribute name="searchCompetitor" type="string" default=""/>
+    <aura:attribute name="matchcompetitors" type="Object[]" default="[]"/>
+    <aura:attribute name="PriceBookItemsList" type="Object[]" default="[]"/>
+    
+    <!-- Daily log picklist Attributs -->
+    <aura:attribute name="ModeOfTransport" type="String[]" />
+    <aura:attribute name="todaysPlan" type="String[]" />
+    <aura:attribute name="VisitType" type="String[]" />
+    <aura:attribute name="VehiclUsed" type="String[]" />
+    <aura:attribute name="personalTransport" type="String[]" />
+    <aura:attribute name="publicTransport" type="String[]" />
+    <aura:attribute name="WithCompanion" type="String[]" />
+    <aura:attribute name="compOfferList" type="String[]" />
+    <aura:attribute name="compBordDis" type="String[]" />
+    <aura:attribute name="user" type="object[]" />
+    <aura:attribute access="PUBLIC" name="searchcompanion" type="object[]" default="[]"/>
+    <aura:attribute name="textSearch" type="String" default=""/>
+    <aura:attribute name="formFactor" type="String" default=""/>
+    <aura:attribute name="NewVisitButtonDisable" type="boolean" default="false"/>
+    
+    <!--image popup-->
+    <aura:attribute name="imageUrl" type="String" default=""/>
+    <aura:attribute name="ImagePopup" type="boolean" default="false"/>
+    <aura:attribute name="SiteName" type="String" default=""/>
+    
+    <!-- Attribute to store start day data -->
+    <aura:attribute access="PUBLIC" name="dailyLogFields" type="sObject"  default="{ 'sobjectType': 'Daily_Log__c',
+                                                                                   'With_Companion__c': null,
+                                                                                   'Mode_of_transport_Personal__c': null,
+                                                                                   'Mode_of_transport_Public__c': null,
+                                                                                   'Mode_of_transport__c':null,
+                                                                                   'Vehicle_Used__c': null,
+                                                                                   'Other_Plan__c':null,
+                                                                                   'Visit_Type__c':null,
+                                                                                   'Todays_Plan__c':null,
+                                                                                   'User__c' :null,
+                                                                                   'Clock_In_Location__Latitude__s':null,
+                                                                                   'Clock_In_Location__Longitude__s':null,
+                                                                                   'Day_started_time__c':null,
+                                                                                    'Id':null
+                                                                                   }" />
+    
+    <aura:attribute access="PUBLIC" name="RetFields" type="sObject"  default="{ 
+                                                                              'Name': null,
+                                                                              'Area__c': null,
+                                                                              'Mobile_no__c': null,
+                                                                              }" />
+    
+    <!-- Daily log picklist Attributs -->
+    <aura:attribute name="visitFor" type="String[]" />
+    <aura:attribute name="visitlabelFor" type="String" />
+    <aura:attribute name="visitplaceholder" type="String" />
+    <aura:attribute access="PUBLIC" name="searchVisitFor" type="object[]" default="[]"/>
+    <aura:attribute access="PUBLIC" name="oppData" type="object[]" default="[]"/>
+    <aura:attribute access="PUBLIC" name="oppSearch" type="string" default=""/>
+    <aura:attribute access="PUBLIC" name="searchOppData" type="object[]" default="[]"/>
+    <aura:attribute name="isNewCreateLead" type="boolean" default="false"/>
+    <aura:attribute name="isNewCreateOpp" type="boolean" default="false"/>
+    <aura:attribute name="fileUploadInComp" type="boolean" default="false"/>
+    <aura:attribute name="fileUploadInticket" type="boolean" default="false"/>
+    <aura:attribute name="isLeave" type="boolean" default="false"/>
+    
+    <aura:attribute access="PUBLIC" name="productCat" type="String[]"  />
+    <aura:attribute name="proCategory" type="String" />
+    <aura:attribute access="PUBLIC" name="ListProducts" type="object[]" default="[]"/>
+    <aura:attribute access="PUBLIC" name="OrginalListProducts" type="object[]" default="[]"/>
+    <aura:attribute name="srchItem" type="String" default=""/>
+    <aura:attribute name="selectedPro" type="String" default=""/>
+    <aura:attribute name="srchProCode" type="String" default=""/>
+    <aura:attribute name="srchProDes" type="String" default=""/>
+    <aura:attribute access="PUBLIC" name="cartValue" type="object[]" default="[]"/>
+    <aura:attribute access="PUBLIC" name="disableProSelect" type="boolean" default="false"/>
+    <aura:attribute name="grpName" type="String[]" />
+    <aura:attribute access="PUBLIC" name="SrchgrpName" type="object[]" default="[]"/>
+    <aura:attribute name="pastVisit" type="boolean" default="false"/>
+    <aura:attribute name="isNewRet" type="boolean" default="false"/>
+    <aura:attribute name="isCartShow" type="boolean" default="false"/>
+    <aura:attribute name="ImgName" type="boolean" default="false"/>
+    <aura:attribute name="filetype" type="List" default="['.png', '.jpg', '.jpeg']" />
+    <aura:attribute name="geoFenceData" type="Object[]" default="[]"/>
+    <aura:import library="lightning:confirm" property="LightningConfirm" />
+    <aura:attribute name="showLocationUpdate" type="boolean" default="false"/>
+    
+    
+    <!-- Handler  Attributes -->
+    <aura:attribute name="checkedIn" type="object" />
+    <aura:attribute name="checkedOut" type="object" />
+    <aura:attribute name="clockIn" type="object" />
+    <aura:attribute name="clockOut" type="object" />
+    <aura:attribute name="showVisitDropDown" type="boolean" default="false"/>
+    
+    
+    <!-- Handlers -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler>
+    <aura:handler name="change" value="{!v.checkedIn}" action="{!c.checkinClick}"></aura:handler>
+    <aura:handler name="change" value="{!v.checkedOut}" action="{!c.checkoutClick}"></aura:handler>
+    <aura:handler name="change" value="{!v.clockIn}" action="{!c.startDayClick}"></aura:handler>
+    <aura:handler name="change" value="{!v.clockOut}" action="{!c.endDayClick}"></aura:handler>
+    <aura:handler name="change" value="{!v.searchText}" action="{!c.searchText}"></aura:handler> 
+    <aura:handler name="change" value="{!v.searchProduct}" action="{!c.searchProduct}"></aura:handler>
+    <aura:handler name="change" value="{!v.searchCompetitor}" action="{!c.searchCompetitor}"></aura:handler>
+    <aura:handler name="change" value="{!v.textSearch1}" action="{!c.textSearch1}"></aura:handler> 
+    <aura:handler name="change" value="{!v.showall}" action="{!c.sortByStatus}"></aura:handler>
+    
+    
+    
+    
+    <!--stock fields-->
+    <aura:attribute name="textSearchProductCat" type="String" default=""/>
+    <aura:attribute access="PUBLIC" name="searchProductCat" type="object[]" default="[]"/>
+    <aura:attribute name="searchProductCatIndex" type="Integer" />
+    <aura:attribute name="FilteredProducts" type="Object[]" default="[]"/>
+    <aura:attribute access="PUBLIC" name="searchProducts" type="object[]" default="[]"/>
+    <aura:attribute name="searchProIndex" type="Integer" />
+    <aura:attribute name="SearchProductText" type="String" default=""/>
+    
+    
+    <!--Order fields-->
+    <aura:attribute name="ProdctValueForSeaching" type="object[]"/>
+    <aura:attribute name="SelectedProductCategoryProducts" type="object[]"/>
+    <aura:attribute type="String[]" name="DeletedOrderIds" />
+    <aura:attribute name="searchText2" type="String" default=""/>
+     <aura:attribute name="searchProductOrderIndex" type="Integer"/>
+    <aura:handler name="change" value="{!v.searchText2}" action="{!c.searchText2}"></aura:handler>
+    <aura:attribute name="PriceBookItem" type="object[]"/>
+    <aura:attribute name="CustomerPrefrecnce" type="String" default=""/>
+    <aura:attribute name="SiteList" type="Object[]" default="[]"/>
+    <aura:attribute name="SchemeList" type="Object[]" default="[]"/>
+    <aura:attribute name="customerPrefList" type="Object[]" default="[]"/>
+    <aura:attribute name="InventoryLocationCode" type="String" default=""/>
+    <aura:attribute name="customerPrefListModified" type="Object[]" default="[]"/>
+     <aura:attribute access="PUBLIC" name="cateMap" type="list" default="[]"/>
+    
+    
+    <aura:attribute name="ShippingAddressList" type="String[]" />
+    <aura:attribute name="SearchedShippingAddressList" type="String[]" />
+    <aura:attribute name="BillingAddressList" type="String[]" />
+     <aura:attribute name="ShippingAddress" type="String" default="" />
+    <aura:attribute name="BillingAddress" type="String" default=""/>
+    <aura:attribute name="ShippingAddressId" type="String" default="" />
+    <aura:attribute name="sentToERp" type="boolean" default="false"/>
+    
+    
+    <!--Outstanding fields-->
+     <aura:attribute name="outstandingList" type="object[]" default="[]"/>
+     <aura:attribute name="Totaloutstanding" type="decimal" />
+     <aura:attribute name="isShowAllButtons" type="boolean" default="false"/>
+    
+     <!--Competition fields-->
+    <aura:attribute access="PUBLIC" name="searchCompProductCat" type="object[]" default="[]"/>
+    <aura:attribute name="searchCompProductCatIndex" type="Integer" />
+    <aura:attribute name="FilteredCompProducts" type="Object[]" default="[]"/>
+    <aura:attribute access="PUBLIC" name="searchCompProducts" type="object[]" default="[]"/>
+    <aura:attribute name="searchCompProIndex" type="Integer" />
+    <aura:attribute name="ProductCateBasedOnCustomerPref" type="object[]"/>
+    
+    <!--ButtonDisabling-->
+    <aura:attribute name="StartButtonDisable" type="boolean" default="false"/>
+    
+    <aura:html tag="style">
+         @media only screen and (max-width: 768px) {
+        .border {
+        /* Add the border style here */
+        border-style: solid;
+        border-width: 0.5px;
+        border-color: rgba(50, 50, 93, 0.25);
+        border-radius: 5px;
+        box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
+        }
+        }
+    </aura:html>
+    
+    <!--============================================= New visit popup ====================================================================-->
+    <div>
+        <aura:if isTrue="{!v.showVisit}">
+            <aura:if isTrue="{!v.isPopup}">
+                <section role="alertdialog" tabindex="-1" aria-labelledby="prompt-heading-id" aria-describedby="prompt-message-wrapper" class="{!v.isPopup ? 'slds-modal slds-fade-in-open ':''}">
+                    <div class="{!$Browser.isPhone ? 'slds-card' : 'slds-modal__container'}" style="{!v.isPopup ? '': 'padding:0;margin:0;width:100%;'}">
+                        
+                        <aura:if isTrue="{!($Browser.isPhone)}" >
+                            <div class="slds-card__header slds-gutters " style="{position: fixed;}">
+                                <header class="slds-media slds-media_center slds-has-flexi-truncate slds-modal__header">
+                                    <!--<div class="slds-col">
+                                        <button class="slds-button slds-float_left mobileCancel" onclick="{c.closePopUp}">Cancel</button>
+                                    </div>-->
+                                    <div class="slds-col slds-align_absolute-center">
+                                        <h1 id="modal-heading-02" class="slds-modal__title slds-hyphenate mobileTitle">Create New Visit</h1>
+                                    </div>
+                                    <!--<div class="slds-col">
+                                        <button class="slds-button slds-float_right mobileSave" name="Update" onclick="{c.createVisit}">Save</button>
+                                    </div>-->    
+                                </header>
+                            </div>
+                        </aura:if>
+                        
+                        <aura:if isTrue="{!($Browser.isDesktop)}">
+                            <header class="slds-modal__header">
+                                <aura:if isTrue="{!v.isPopup}">
+                                    <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate"> Create New Visit</h2>
+                                </aura:if>
+                                <aura:if isTrue="{!v.isPopup}">
+                                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse modal-close-btn" onclick="{!c.closePopUp}">
+                                        <lightning:icon iconName="utility:close" size="small" />
+                                    </button>
+                                </aura:if>
+                            </header>
+                        </aura:if>
+                        
+                        <div class="slds-modal__content slds-p-around--large">
+                            <aura:if isTrue="{!v.isPopup}">
+                                <div class="slds-form-element slds-m-bottom--medium">
+                                    <lightning:select  name="todayPlan" label="Today's Plan" value="{!v.visit.Visit_for__c}" onchange="{!c.visiForChange}">
+                                        <aura:iteration items="{!v.visitFor}" var="value">
+                                            <option value="{!value}" selected="{!value == 'Lead'}">{!value}</option>
+                                        </aura:iteration>
+                                    </lightning:select> 
+                                    
+                                    <aura:if isTrue="{!v.showVisitDropDown}">
+                                        <div class="slds-combobox_container"> 
+                                            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none">
+                                                <lightning:input 
+                                                                 
+                                                                 label="{!v.visitlabelFor}" 
+                                                                 type="search"  
+                                                                 value="{!v.textSearch}" 
+                                                                 placeholder="{!v.visitplaceholder}"  
+                                                                 aura:id="VisitForSearch" 
+                                                                 onchange="{!c.handleSearchVisit}" 
+                                                                 
+                                                                 />
+                                            </div>
+                                            <aura:if isTrue="{!v.searchVisitFor}">
+                                                <div class="{!not(empty(v.searchVisitFor)) ? 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open' : 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click' }" aura:id="open">
+                                                    
+                                                    <div id="listbox-id-1" class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid" role="listbox">
+                                                        <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                                            
+                                                            <aura:if isTrue="{!v.searchVisitFor}">  
+                                                                <aura:iteration items="{!v.searchVisitFor}" var="item">
+                                                                    <a data-id="{!item.Id}" data-name="{!item.Name}" data-customerpref="{!item.CustomerCode}" onclick="{!c.updateVisitFor}">
+                                                                        <li role="presentation" class=" slds-listbox__item" style="padding-bottom: 0.25rem; ">
+                                                                            <div id="option1" class=" slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" role="option">
+                                                                                <span class="slds-media__figure slds-listbox__option-icon">
+                                                                                    <span class="slds-icon_container slds-icon-standard-account"  style="white-space:normal">
+                                                                                        <lightning:icon iconName="{!item.Icon}" size="{!item.size}"  style='{!item.bgcolor}'/>
+                                                                                    </span>
+                                                                                </span>
+                                                                                
+                                                                                <span class="slds-media__body">
+                                                                                    <div class="slds-lookup__result-text" >
+                                                                                        <span class="slds-listbox__option-text slds-listbox__option-text_entity">{!item.Name}</span>
+                                                                                        <span class="slds-listbox__option-text slds-listbox__option-text_entity"> {!item.CustomerCode}</span>
+                                                                                        <span class="slds-listbox__option-text slds-listbox__option-text_entity"> {!item.City}</span>
+                                                                                    </div>
+                                                                                </span>
+                                                                            </div>
+                                                                        </li>
+                                                                    </a>
+                                                                </aura:iteration>          
+                                                            </aura:if>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </aura:if>
+                                            
+                                        </div>
+                                        
+                                        
+                                        
+                                        
+                                    </aura:if>
+                                    
+                                </div>
+                                <aura:if isTrue="{!v.visit.Visit_for__c == 'Other'}">
+                                    <div class="slds-form-element slds-m-bottom-medium">
+                                        <lightning:input
+                                                         label="Other visit" 
+                                                         type="text"  
+                                                         value="{!v.visit.Other_Visit__c}"  
+                                                         aura:id="OppSearchdata"  />
+                                    </div> 
+                                </aura:if>
+                                <div class="slds-form-element slds-m-bottom-medium">
+                                    <lightning:input label="Select a date/time for the visit :" 
+                                                     required="true" aura:id="field1" 
+                                                     messageWhenValueMissing="Select date and time"  
+                                                     type="datetime"  
+                                                     value="{!v.visit.Planned_Start_Time__c}" 
+                                                     messageWhenRangeUnderflow="please select future date/time"
+                                                     />
+                                </div> 
+                            </aura:if>
+                        </div>
+                        <div class="slds-modal__footer">
+                            <aura:if isTrue="{!v.isPopup}">
+                                <button class="slds-button slds-button_neutral" onclick="{!c.closePopUp}">Cancel</button>
+                                
+                                <button class="slds-button slds-button_brand" onclick="{!c.createVisit}">Create Visit</button>
+                            </aura:if>
+                        </div>
+                    </div>
+                </section>
+                <aura:if isTrue="{!v.showVisit}">
+                    <div class="slds-backdrop slds-backdrop--open"></div>
+                    
+                    <lightning:spinner aura:id="timeSpinner" class="slds-hide"/>
+                </aura:if> 
+            </aura:if>
+        </aura:if>
+    </div>   
+    <!--============================================= Missed popup ========================================================================-->
+    <div>
+        <aura:if isTrue="{!v.showPostpone}">
+            <aura:if isTrue="{!v.isPopup3}">
+                <section role="alertdialog" tabindex="-1" aria-labelledby="prompt-heading-id" aria-describedby="prompt-message-wrapper" class="{!v.isPopup3 ? 'slds-modal slds-fade-in-open ':''}">
+                    <div class="slds-modal__container" style="{!v.isPopup3 ? '': 'padding:0;margin:0;width:100%;'}">
+                        <header class="slds-modal__header">
+                            <aura:if isTrue="{!v.isPopup3}">
+                                <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate"> Missed Visit</h2>
+                            </aura:if>
+                            <aura:if isTrue="{!v.isPopup3}">
+                                <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse modal-close-btn" onclick="{!c.closePostpone}">
+                                    <lightning:icon iconName="utility:close" size="small" />
+                                </button>
+                            </aura:if>
+                        </header>
+                        <div class="slds-modal__content slds-p-around--large">
+                            <aura:if isTrue="{!v.isPopup3}">
+                                <div class="slds-form-element slds-m-bottom--medium">
+                                    <div class="slds-form-element__control"> 
+                                        <aura:if isTrue="{!v.data.currentvisit.Visit_for__c == 'Lead'}">
+                                            <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                                <lightning:input label="Lead" type="text" disabled="true" aura:id="field" value="{!v.data.currentvisit.AccountName__c}" />
+                                                <aura:set attribute="else">
+                                                    <lightning:input label="Lead" type="text" disabled="true" aura:id="field" value="{!v.data.currentvisit.Lead__r.Name}" />
+                                                </aura:set>
+                                            </aura:if>
+                                        </aura:if>
+                                        
+                                        <aura:if isTrue="{!v.data.currentvisit.Visit_for__c == 'Dealer'}">
+                                            <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                                <lightning:input label="Dealer" type="text" disabled="true" aura:id="field" value="{!v.data.currentvisit.AccountName__c}" />
+                                                <aura:set attribute="else">
+                                                    <lightning:input label="Dealer" type="text" disabled="true" aura:id="field" value="{!v.data.currentvisit.Account1__r.Name}" />     
+                                                </aura:set>
+                                            </aura:if>
+                                        </aura:if>
+                                        
+                                        <aura:if isTrue="{!v.data.currentvisit.Visit_for__c == 'Distributor'}">
+                                            <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                                <lightning:input label="Distributor" type="text" disabled="true" aura:id="field" value="{!v.data.currentvisit.AccountName__c}" />
+                                                <aura:set attribute="else">
+                                                    <lightning:input label="Distributor" type="text" disabled="true" aura:id="field" value="{!v.data.currentvisit.Account1__r.Name}" />     
+                                                </aura:set>
+                                            </aura:if>
+                                        </aura:if>
+                                        <aura:if isTrue="{!v.data.currentvisit.Visit_for__c == 'Modern Trade'}">
+                                            <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                                <lightning:input label="Modern Trade" type="text" disabled="true" aura:id="field" value="{!v.data.currentvisit.AccountName__c}" />
+                                                <aura:set attribute="else">
+                                                    <lightning:input label="Modern Trade" type="text" disabled="true" aura:id="field" value="{!v.data.currentvisit.Account1__r.Name}" />     
+                                                </aura:set>
+                                            </aura:if>
+                                            
+                                        </aura:if>
+                                        
+                                        
+                                        <aura:if isTrue="{!v.data.currentvisit.Visit_for__c == 'Other'}">
+                                            <lightning:input label="Other" type="text" disabled="true" aura:id="field" value="{!v.data.currentvisit.Other_Visit__c}" />
+                                            
+                                        </aura:if>
+                                    </div>
+                                </div>
+                                <!-- 
+                                    <div class="slds-form-element slds-m-bottom__medium">
+                                        <lightning:input label="Select a Postpone date/time :" type="datetime" required="true" aura:id="field" messageWhenValueMissing="Select date and time" min="{!v.Today}"  value="{!v.data.currentvisit.PostPoned_Start_Time__c}" messageWhenRangeUnderflow="please select future date/time"/>
+                                    </div>-->
+                                <div class="slds-form-element slds-m-bottom--medium">  
+                                    <lightning:input type='date' label="Rescheduled Date" value="{!v.futureVisit.Planned_Start_Time__c}" rows="2" required="true" aura:id="field" messageWhenValueMissing="Enter future visit date"/>
+                                    <lightning:textarea label="Missed Reason" value="{!v.data.currentvisit.Missed_PostPone_Reason__c}" rows="2" required="true" aura:id="field" messageWhenValueMissing="Enter postpone reason"/>
+                                </div>                         
+                            </aura:if>
+                            
+                        </div>
+                        <div class="slds-modal__footer">
+                            <aura:if isTrue="{!v.isPopup3}">
+                                <button class="slds-button slds-button_neutral" onclick="{!c.closePostpone}">Cancel</button>
+                                
+                                <button class="slds-button slds-button_brand" onclick="{!c.doPostpone}">Save</button>
+                            </aura:if>
+                        </div>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop--open"></div>
+                
+                <lightning:spinner aura:id="timeSpinner" class="slds-hide"/>
+            </aura:if>
+        </aura:if>
+    </div>
+    <!--============================================= day start warning===================================================================--> 
+    <aura:if isTrue="{!v.showDayWarning }">
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+            <div class="{!$Browser.isPhone ? 'slds-card' : 'slds-modal__container'}">
+                
+                <aura:if isTrue="{!($Browser.isDesktop)}">
+                    <header class="slds-modal__header">
+                        <button class="slds-button slds-modal__close slds-button--icon-inverse"
+                                title="Close" onclick="{!c.startDayNo}">
+                            X <span class="slds-assistive-text">Close</span>
+                        </button>
+                        <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">Start Day</h2>
+                    </header>
+                </aura:if>
+                
+                <aura:if isTrue="{!($Browser.isPhone)}">
+                    <div class="slds-card__header slds-gutters">
+                        <header class="slds-media slds-media_center slds-has-flexi-truncate slds-modal__header">
+                            <div class="slds-col">
+                                <button class="slds-button slds-float_left mobileCancel" onclick="{!c.startDayNo}">Cancel</button>
+                            </div>
+                            <div class="slds-col slds-align_absolute-center">
+                                <h1 id="modal-heading-02" class="slds-modal__title slds-hyphenate mobileTitle">Start Day</h1>
+                            </div>
+                            <div class="slds-col">
+                                <button class="slds-button slds-float_right mobileSave" disabled="{!v.StartButtonDisable}" name="Update" onclick="{!c.getclockIn}">Save</button>
+                            </div>    
+                        </header>
+                    </div>
+                </aura:if>
+                
+                <div class="{!$Browser.isPhone ? 'slds-modal__content slds-p-around_large customHeight' : 'slds-modal__content slds-p-around_large'}" id="modal-content-id-1">
+                    
+                  
+                    
+                    <lightning:select class="slds-p-horizontal--small slds-p-bottom--medium slds-size--1-of-1" name="todayPlan" label="Today's Plan" value="{!v.dailyLogFields.Todays_Plan__c}">
+                        <aura:iteration items="{!v.todaysPlan}" var="value">
+                            <option value="{!value}" selected="{!value == 'On tour'}">{!value}</option>
+                        </aura:iteration>
+                    </lightning:select>
+                    
+                    <aura:if isTrue="{!v.dailyLogFields.Todays_Plan__c == 'On tour'  || v.dailyLogFields.Todays_Plan__c == 'Other'}">
+                        <aura:if isTrue="{!v.dailyLogFields.Todays_Plan__c == 'Other'}">
+                            <lightning:input class="slds-p-horizontal--small slds-p-bottom--medium slds-size--1-of-1" type="text" required="true" placeholder="Enter Other Plan Name" label="Enter Other Plan's" value="{!v.dailyLogFields.Other_Plan__c}" />
+                        </aura:if>
+                        <lightning:select class="slds-p-horizontal--small slds-p-bottom--medium slds-size--1-of-1" name="visitType" label="Visit type" value="{!v.dailyLogFields.Visit_Type__c}">
+                            <aura:iteration items="{!v.VisitType}" var="value">
+                                <option value="{!value}" selected="{!value == 'Local'}">{!value}</option>
+                            </aura:iteration>
+                        </lightning:select>
+                        
+                        <lightning:select class="slds-p-horizontal--small slds-p-bottom--medium slds-size--1-of-1" name="vehicleUsed" label="Vehicle used" value="{!v.dailyLogFields.Vehicle_Used__c}">
+                            <aura:iteration items="{!v.VehiclUsed}" var="value">
+                                <option value="{!value}" selected="{!value == 'Personal/own'}">{!value}</option>
+                            </aura:iteration>
+                        </lightning:select>
+                        
+                           
+                        <aura:if isTrue="{!v.dailyLogFields.Vehicle_Used__c == 'Personal/own' || v.dailyLogFields.Vehicle_Used__c == 'Office'}">
+                            <lightning:select class="slds-p-horizontal--small slds-p-bottom--medium slds-size--1-of-1" name="vehicleUsed" label="Mode of Transport" value="{!v.dailyLogFields.Mode_of_transport__c}">
+                                <aura:iteration items="{!v.ModeOfTransport}" var="value">
+                                    <aura:if isTrue="{!value == 'Car' || value == 'Bike'}">
+                                        <option value="{!value}">{!value}</option>
+                                    </aura:if>
+                                </aura:iteration>
+                            </lightning:select>
+                            <aura:set attribute="else">
+                                <lightning:select class="slds-p-horizontal--small slds-p-bottom--medium slds-size--1-of-1" name="vehicleUsed" label="Mode of Transport" value="{!v.dailyLogFields.Mode_of_transport__c}">
+                                    <aura:iteration items="{!v.ModeOfTransport}" var="value">
+                                        <aura:if isTrue="{!(AND(value != 'Car', value != 'Bike'))}">
+                                            <option value="{!value}">{!value}</option>
+                                        </aura:if>
+                                    </aura:iteration>
+                                </lightning:select>
+                            </aura:set>
+                        </aura:if>
+                        
+                        
+                        <lightning:select class="slds-p-horizontal--small slds-p-bottom--medium slds-size--1-of-1" name="todayPlan" label="With Companion" value="{!v.dailyLogFields.With_Companion__c}">
+                            <aura:iteration items="{!v.WithCompanion}" var="value">
+                                <option value="{!value}" selected="{!value == 'No'}">{!value}</option>
+                            </aura:iteration>
+                        </lightning:select>
+                        
+                        <aura:if isTrue="{!v.dailyLogFields.With_Companion__c =='Yes'}">
+                            <div class="slds-combobox_container"> 
+                                <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none">
+                                    <lightning:input  class="slds-p-horizontal--small slds-size--1-of-1" 
+                                                     iconName="standard:search" 
+                                                     label="Search companion" 
+                                                     type="search"  
+                                                     value="{!v.textSearch1}" 
+                                                     placeholder="Search companion..."  
+                                                     aura:id="companionSearch" 
+                                                     onchange="{!c.handleSearchCompanion}" 
+                                                     onclick="{!c.getAllCompanion}" 
+                                                     onblur="{!c.handleBlur}" />
+                                    
+                                    <aura:if isTrue="{!v.searchcompanion}">
+                                          <div class="{!not(empty(v.searchcompanion)) ? 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open' : 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click' }" aura:id="open">
+                                            <div id="listbox-id-1" class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid" role="listbox">
+                                                <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                                    <aura:if isTrue="{!v.searchcompanion}">  
+                                                        <aura:iteration items="{!v.searchcompanion}" var="item">   
+                                                            <li role="presentation">
+                                                                <div id="option1" class=" slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" role="option">
+                                                                    <span class="slds-media__figure slds-listbox__option-icon">
+                                                                        <span class="slds-icon_container slds-icon-standard-account">
+                                                                            <lightning:icon iconName="standard:user" size="xx-small"/>&nbsp;
+                                                                        </span>
+                                                                    </span>
+                                                                    
+                                                                    <span class="slds-media__body">
+                                                                        <div class="slds-lookup__result-text" data-id="{!item.Id}" data-name="{!item.Name}" onclick="{!c.updateCompanion}">
+                                                                            <span class="slds-listbox__option-text slds-listbox__option-text_entity">{!item.Name}</span>
+                                                                        </div>
+                                                                    </span>
+                                                                    
+                                                                </div>
+                                                            </li>
+                                                        </aura:iteration>
+                                                    </aura:if>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </aura:if>
+                                    
+                                </div>
+                            </div>
+                        </aura:if>
+                        
+                    </aura:if>
+                    <aura:if isTrue="{!v.dailyLogFields.Todays_Plan__c == 'Office'}">
+                        <lightning:select class="slds-p-horizontal--small slds-p-bottom--medium slds-size--1-of-1" name="visitType" label="Visit type" value="{!v.dailyLogFields.Visit_Type__c}">
+                            <aura:iteration items="{!v.VisitType}" var="value">
+                                <option value="{!value}" selected="{!value == 'Local'}">{!value}</option>
+                            </aura:iteration>
+                        </lightning:select>    
+
+                    </aura:if>
+                </div>
+                
+                
+             
+                <aura:if isTrue="{!($Browser.isDesktop)}">
+                    <footer class="slds-modal__footer">
+                        <button class="slds-button slds-button_neutral" onclick="{!c.startDayNo}">No</button>
+                        <button class="slds-button slds-button_neutral slds-button_brand" variant="brand" disabled="{!v.StartButtonDisable}" onclick="{!c.getclockIn}">Yes</button>
+                    </footer>
+                </aura:if>
+                
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+    <!--============================================= day End warning=======================================================================--> 
+    <aura:if isTrue="{!v.showEndDay}">
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-modal__close slds-button--icon-inverse"
+                            title="Close" onclick="{!c.EndDayNo}">
+                        X <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">End Day</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_large slds-text-align--center" id="modal-content-id-1">
+                    You are about to End the Day, Are you Sure?
+                </div>
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" onclick="{!c.EndDayNo}">No</button>
+                    <button class="slds-button slds-button_neutral slds-button_brand" variant="brand" onclick="{!c.getclockOut}">Yes</button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+    <!--=============================================GEOLOCATION UPDATE POPUP=============================================================== -->
+    <aura:if isTrue="{!v.showLocationUpdate}">
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header slds-theme_warning">
+                    <button class="slds-button slds-modal__close slds-button--icon-inverse"
+                            title="Close" onclick="{!c.locationUpdateNo}">
+                        X <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">Update Location</h2>
+                </header>
+                
+                <div class="slds-modal__content slds-p-around_large slds-text-align--left" id="modal-content-id-1">
+                    Your current location is far from the customer location. Are you sure that you want to update the location?
+                </div>
+                
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" onclick="{!c.locationUpdateNo}">No</button>
+                    <button class="slds-button slds-button_neutral slds-button_brand" variant="brand" onclick="{!c.locationUpdateYes}">Yes</button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+    
+    <!--============================================= All things ============================================================================-->
+      <div aura:id="visitMnager" class="slds-grid slds-wrap slds-grid_pull-padded-x-small" style ="overflow-x: hidden">
+        <div class="slds-size_1-of-1 slds-medium-size_4-of-12 slds-large-size_4-of-12 slds-p-horizontal_x-small">
+            <!--====================== Header Buttons (StartDay End Day and New Visit buttons)==============================================-->
+            <div class="slds-tabs_card slds-grid slds-wrap tm-mob-mode slds-align-bottom tm-top-right--block">
+                <aura:if isTrue="{!v.isShowAllButtons}">
+                    <aura:if isTrue="{!v.isLeave}">
+                        <aura:if isTrue="{!or(v.data.dailyLog == null,v.data.dailyLog.Day_started_time__c == null)}">
+                            <lightning:button  class="slds-box_x-small slds-text-align_center slds-p-top_none slds-p-bottom_none" iconPosition="left" iconName="utility:clock" variant="brand" label="Start Day" onclick="{!c.showDayWarning}"/>
+                        </aura:if>
+                        <aura:if isTrue="{!and(v.data.dailyLog.Day_started_time__c != null,v.data.dailyLog.Day_ended_time__c == null)}">
+                            <lightning:button class="slds-box slds-box_x-small slds-text-align_center slds-p-top_none slds-p-bottom_none" iconPosition="left"  variant="brand" label="End Day" onclick="{!c.showEndDayWarning}"/>
+                        </aura:if>
+                        <aura:if isTrue="{!v.data.dailyLog.Day_started_time__c != null}">
+                            
+                            <lightning:button class="slds-box slds-box_x-small slds-text-align_center slds-p-top_none slds-p-bottom_none" label="Visit"  onclick="{!c.newVisit}" iconPosition="left" />
+                            
+                        </aura:if>
+                        <aura:if isTrue="{!v.onlineStatus}">
+                            <lightning:button class="slds-box slds-box_x-small slds-text-align_center slds-p-top_none slds-p-bottom_none" label="Sync" variant="brand" onclick="{!c.syncNow}" iconPosition="left" />
+                            <aura:set attribute="else">
+                                <lightning:button  class="slds-box slds-box_x-small slds-text-align_center slds-p-top_none slds-p-bottom_none" label="Sync"  onclick="{!c.syncNow}" iconPosition="left" variant="destructive"/>
+                            </aura:set>
+                        </aura:if>
+                    </aura:if>
+                </aura:if>
+               <!-- <div class="slds-m-left_x-small slds-grid slds-wrap">
+                    <div class="slds-box slds-box_x-small slds-icon_container slds-m-right-xx-small slds-icon-small">
+                        <lightning:icon size="xx-small" iconName="utility:refresh" onclick="{!c.doInit}"/>
+                    </div>
+                </div>-->
+            </div>
+            
+            <!--============================== Today Summary section======================================= -->
+            <div class="slds-card slds-m-bottom--small ft-slds-card">
+                <!--============================Summenry Section ==============================-->
+                <aura:if isTrue="{!v.visitsView}">
+                    <div class="slds-card__header slds-grid">
+                        <div class="slds-col slds-size_1-of-2">
+                            <h2 style="font-size:11px;" class="slds-card__header-title">Today Summary</h2>
+                        </div>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                          
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-grid slds-wrap">
+                                    <lightning:icon size="x-small" class="slds-m-right--x-small" style ="background-color:#1b96ff" iconName="action:new_note"/>
+                                    <div class="slds-has-flexi-truncate">
+                                        <label style="font-size:10px;" class="slds-form-element__label">&nbsp;Planned</label><br/>
+                                        <ui:outputText value="{!v.data.summaryCount.plannedVisits}"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-grid slds-wrap">  
+                                    <lightning:icon size="x-small" class="slds-m-right--x-small" iconName="action:new_task"/>
+                                    <div class="slds-has-flexi-truncate" >
+                                        <label style="font-size:10px;" class="slds-form-element__label">&nbsp;Completed </label><br/>
+                                        <ui:outputText value="{!v.data.summaryCount.completedVisits}"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-grid slds-wrap">
+                                    
+                                    <lightning:icon size="x-small" class="slds-m-right--x-small" iconName="action:lead_convert"/>
+                                    <div class="slds-has-flexi-truncate" >
+                                        <label style="font-size:10px;" class="slds-form-element__label">&nbsp;InProgress </label><br/>
+                                        <ui:outputText value="{!v.data.summaryCount.InProgress}"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-grid slds-wrap">
+                                    <lightning:icon size="x-small" class="slds-m-right--x-small" iconName="action:defer"/>
+                                    <div class="slds-has-flexi-truncate" >
+                                        <label style="font-size:10px;" class="slds-form-element__label">&nbsp;Missed </label><br/>
+                                        <ui:outputText value="{!v.data.summaryCount.Postponed}"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-grid slds-wrap">
+                                    <lightning:icon size="x-small" class="slds-m-right--x-small"  style ="background-color:#858080" iconName="action:share_poll"/>
+                                    <div class="slds-has-flexi-truncate">
+                                        <label style="font-size:10px;" class="slds-form-element__label">&nbsp;No of Visits</label><br/>
+                                        <ui:outputText value="{!v.data.summaryCount.visitCount}"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-grid slds-wrap">
+                                 
+                                    <lightning:icon size="x-small" class="slds-m-right--x-small" iconName="action:web_link"/>
+                                    <div class="slds-has-flexi-truncate" >
+                                        <label style="font-size:10px;" class="slds-form-element__label">&nbsp;Offline </label><br/>
+                                        <ui:outputText value="{!v.offlineCount}"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aura:if>
+                <!--===============================Order Header=====================================-->
+                <aura:if isTrue="{!v.showorderHeader}">
+                    <div class="slds-card__header slds-grid">
+                        <div class="slds-col slds-size_1-of-1 slds-align_absolute-center">
+                            <aura:if isTrue="{!!v.editOrder}"> 
+                                <h2 style="font-size:16px;" class="slds-card__header-title"><b>NEW ORDER</b></h2>
+                                <aura:set attribute="else">
+                                    <h2 style="font-size:16px;" class="slds-card__header-title" ><b>ORDER SUMMARY</b></h2> 
+                                </aura:set>
+                            </aura:if>
+                        </div>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <b>{!v.data.currentvisit.Visit_for__c} Name:</b>&nbsp; 
+                                <aura:if isTrue="{!v.data.currentvisit.Visit_for__c == 'Lead'}">
+                                     <ui:outputText value="{!v.data.currentvisit.Lead__r.Name}" />
+                                    <aura:set attribute="else">
+                                        <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                            <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                            <aura:set attribute="else">
+                                                <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                            </aura:set>
+                                        </aura:if>
+                                    </aura:set>
+                                </aura:if>
+                            </div>
+                            
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-float_right">
+                                    <b>Order Date:</b> &nbsp; <lightning:formattedDateTime value="{!v.Today}" format="yyyy-MM-dd" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </aura:if> 
+                <!--================================Invoice Header==================================-->
+                <aura:if isTrue="{!v.showinvoiceHeader}">
+                    <div class="slds-card__header slds-grid">
+                        <div class="slds-col slds-size_1-of-1 slds-align_absolute-center">
+                            <aura:if isTrue="{!!v.editOrder}"> 
+                                <h2 style="font-size:16px;" class="slds-card__header-title"><b>NEW INVOICE</b></h2>
+                                <aura:set attribute="else">
+                                    <h2 style="font-size:16px;" class="slds-card__header-title" ><b>INVOICE SUMMARY</b></h2> 
+                                </aura:set>
+                            </aura:if>
+                        </div>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <b>Store Name:</b>&nbsp; <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                <ui:outputText value="{!v.data.currentvisit.AccountName__c}" />
+                                <aura:set attribute="else">
+                                    <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                </aura:set>
+                                </aura:if>
+                            </div>
+                            
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-float_right">
+                                    <b>Invoice Date:</b> &nbsp; {!v.Today}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </aura:if> 
+                <!--=================================Ticket Header==================================-->
+                <aura:if isTrue="{!v.showTicketPopup}">
+                    <div class="slds-card__header slds-grid">
+                        <div class="slds-col slds-size_1-of-1 slds-align_absolute-center">
+                            <h2 style="font-size:16px;" class="slds-card__header-title"><b>NEW TICKET</b></h2>
+                        </div>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <b>{!v.data.currentvisit.Visit_for__c} Name:</b>&nbsp; 
+                                <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                    <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                    <aura:set attribute="else">
+                                        <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                    </aura:set>
+                                </aura:if>
+                            </div>
+                            
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-float_right">
+                                    <b>Ticket Date:</b> &nbsp; <lightning:formattedDateTime value="{!v.Today}" format="yyyy-MM-dd" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aura:if>
+                <!--==================================Payment FollowUp ==============================-->
+                <aura:if isTrue="{!v.showPaymentPopup}">
+                    <div class="slds-card__header slds-grid">
+                        <div class="slds-col slds-size_1-of-1 slds-align_absolute-center">
+                            <h2 style="font-size:16px;" class="slds-card__header-title"><b>NEW PAYMENT FOLLOWUP</b></h2>
+                        </div>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <b>{!v.data.currentvisit.Visit_for__c} Name:</b>&nbsp; 
+                                <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                    <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                    <aura:set attribute="else">
+                                        <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                    </aura:set>
+                                </aura:if>
+                            </div>
+                            
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-float_right">
+                                    <b>Creation Date:</b> &nbsp; <lightning:formattedDateTime value="{!v.Today}" format="yyyy-MM-dd" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </aura:if> 
+                <!--==================================competition ==============================-->
+                <aura:if isTrue="{!v.showCompetPopup}">
+                    <div class="slds-card__header slds-grid">
+                        <div class="slds-col slds-size_1-of-1 slds-align_absolute-center">
+                            <h2 style="font-size:16px;" class="slds-card__header-title"><b>NEW COMPETITOR ACTIVITY</b></h2>
+                        </div>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <b>{!v.data.currentvisit.Visit_for__c} Name:</b>&nbsp; 
+                                <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                    <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                    <aura:set attribute="else">
+                                        <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                    </aura:set>
+                                </aura:if>
+                            </div>
+                            
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-float_right">
+                                    <b>Creation Date:</b> &nbsp; <lightning:formattedDateTime value="{!v.Today}" format="yyyy-MM-dd" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </aura:if>
+                <!--==================================Stock =====================================-->
+                <aura:if isTrue="{!v.showStockPopup}">
+                    <div class="slds-card__header slds-grid">
+                        <div class="slds-col slds-size_1-of-1 slds-align_absolute-center">
+                            <h2 style="font-size:16px;" class="slds-card__header-title"><b>NEW STOCK</b></h2>
+                        </div>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <b>{!v.data.currentvisit.Visit_for__c} Name:</b>&nbsp; 
+                                <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                    <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                    <aura:set attribute="else">
+                                        <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                    </aura:set>
+                                </aura:if>
+                            </div>
+                            
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-float_right">
+                                    <b>Creation Date:</b> &nbsp; <lightning:formattedDateTime value="{!v.Today}" format="yyyy-MM-dd" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </aura:if>
+                <!--==================================outstanding =====================================-->
+                <aura:if isTrue="{!v.outstandPopup}">
+                    <div class="slds-card__header slds-grid">
+                        <div class="slds-col slds-size_1-of-1 slds-align_absolute-center">
+                            <h2 style="font-size:16px;" class="slds-card__header-title"><b>Outstanding</b></h2>
+                        </div>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                            <div class="slds-size_2-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <b>{!v.data.currentvisit.Visit_for__c} Name:</b>&nbsp; 
+                                <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                    <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                    <aura:set attribute="else">
+                                        <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                    </aura:set>
+                                </aura:if>
+                            </div><br/><div></div>
+                             <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <b>Total Outstanding:</b>&nbsp; 
+                                    <ui:outputText value="{!v.Totaloutstanding}" />
+                            </div>
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-float_right">
+                                    <lightning:button variant="neutral" label="Go Back" title="Brand action" onclick="{!c.cancelOutstand}" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </aura:if>
+                
+            </div>
+            <!--====================================Visits Section  =======================================-->
+            <aura:if isTrue="{!v.visitsView}">
+                <div class="slds-card meeting-manager-blk">
+                    <!-- Toggle section -->
+                    <div class="slds-card__header slds-p-around--medium">
+                        <div class="slds-grid slds-wrap">
+                            <div class="slds-has-flexi-truncate">
+                                <label class="slds-checkbox_toggle">
+                                    <ui:inputCheckbox change="{!c.sortByStatus}" value="{!v.showall}"/>
+                                    <span id="toggle-desc" class="slds-checkbox_faux_container" aria-live="assertive">
+                                        <span class="slds-checkbox_faux"></span>
+                                        <span class="slds-checkbox_on">Hide List</span>
+                                        <span class="slds-checkbox_off">Show List</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <!--================================= Current visit section ===================================-->
+                        <aura:if isTrue="{!and( !empty( v.data.currentvisit)  > 0, not(v.showall))}">                            
+                            <div class="slds-media">
+                                <div class="slds-media__body">
+                                    <div style="position:relative;">
+                                        <!--Main header(coloured)-->
+                                        <div class="slds-text-heading_small slds-truncate" style="padding:0.3rem;border-radius: 5%;background:#85adad">
+                                            <span >
+                                                <aura:if isTrue="{!v.data.currentvisit.Visit_for__c == 'Lead'}">
+                                                    <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                                        <ui:outputText value="{!v.data.currentvisit.AccountName__c}" />
+                                                        <aura:set attribute="else">
+                                                            <ui:outputText value="{!v.data.currentvisit.Lead__r.Name}" />
+                                                        </aura:set>
+                                                    </aura:if>
+                                                </aura:if>
+                                                
+                                                <aura:if isTrue="{!AND(v.data.currentvisit.Visit_for__c != 'Other',v.data.currentvisit.Visit_for__c != 'Lead') }">
+                                                    <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                                        <ui:outputText value="{!v.data.currentvisit.AccountName__c}" />
+                                                        <aura:set attribute="else">
+                                                            <ui:outputText value="{!v.data.currentvisit.Account1__r.Name}" />
+                                                        </aura:set>
+                                                    </aura:if>
+                                               
+                                                </aura:if>
+                                                
+                                                
+                                                <aura:if isTrue="{!v.data.currentvisit.Visit_for__c == 'Other'}">
+                                                    <ui:outputText value="{!v.data.currentvisit.Other_Visit__c}" /> 
+                                                </aura:if>  
+                                            </span>
+                                            
+                                        </div>
+                                        
+                                        <!--customer Preference-->
+                                        <div>
+                                            <aura:if isTrue="{!v.data.currentvisit.Visit_for__c == 'Lead'}">
+                                                <aura:if isTrue="{!v.data.currentvisit.CustomerPreference__c != null}">
+                                                    <b>Lead Preference:&nbsp;</b><ui:outputText value="{!v.data.currentvisit.CustomerPreference__c}" /><br/>
+                                                    <aura:set attribute="else">
+                                                        <b>Lead Preference:&nbsp;</b><ui:outputText value="{!v.data.currentvisit.Lead__r.Lead_Preference__c}" /><br/>
+                                                    </aura:set>
+                                                </aura:if>
+                                            </aura:if>
+                                            <aura:if isTrue="{!AND(v.data.currentvisit.Visit_for__c != 'Lead' ,v.data.currentvisit.Visit_for__c != 'Other')}">
+                                                <aura:if isTrue="{!v.data.currentvisit.CustomerPreference__c != null}">
+                                                    <b>Customer Preference:&nbsp;</b><ui:outputText value="{!v.data.currentvisit.CustomerPreference__c}" /><br/>
+                                                    <aura:set attribute="else">
+                                                        <b>Customer Preference:&nbsp;</b><ui:outputText value="{!v.data.currentvisit.Account1__r.Customer_Preference__c}" /><br/>
+                                                    </aura:set>
+                                                </aura:if>
+                          
+                                            </aura:if>
+                                        </div>
+                                        
+                                        <!--customer type-->
+                                        <div>
+                                            <b>Visit for:&nbsp;</b><ui:outputText value="{!v.data.currentvisit.Visit_for__c}"/>
+                                        </div>
+                                        
+                                        <div class="visitlayout">
+                                            <b>Status:&nbsp;</b>
+                                            <ui:outputText value="{!v.data.currentvisit.Status__c}" /><br/>
+                                        </div>  
+                                        <aura:if isTrue="{!and(v.data.currentvisit.Actual_Start_Time__c != null)}">
+                                            <div class="visitlayout">
+                                                <b>CheckIn:&nbsp;</b>
+                                                <lightning:formattedDateTime value="{!v.data.currentvisit.Actual_Start_Time__c}" year="numeric" month="numeric" day="numeric" hour="2-digit"
+                                                                             minute="2-digit"  hour12="true"/>
+                                            </div> 
+                                        </aura:if>
+                                        <aura:if isTrue="{!and(v.data.currentvisit.Actual_End_Time__c != null)}">
+                                            <div class="visitlayout">
+                                                <b>CheckOut:</b>
+                                                <lightning:formattedDateTime value="{!v.data.currentvisit.Actual_End_Time__c}" year="numeric" month="numeric" day="numeric" hour="2-digit"
+                                                                             minute="2-digit"  hour12="true"/>
+                                            </div> 
+                                        </aura:if> 
+                                        <!--==============Edit Order=====================-->
+                                        <aura:if isTrue="{!and(v.data.currentvisit.Actual_Start_Time__c != null,v.data.currentvisit.Actual_End_Time__c == null)}">
+                                            <div class="visitlayout"> 
+                                               
+                                               <!-- <aura:if isTrue="{!or(v.data.currentvisit.OrderCreated__c == false,v.data.currentvisit.OrderCreated__c=='')}">
+                                                    <aura:set attribute="else">
+                                                        <div style="font-size:10pt;">
+                                                            <hr style="margin:5px"/>
+                                                            <aura:if isTrue="{!v.data.currentvisit.Visit_for__c != 'Other'}">
+                                                                <lightning:card footer="" title="Order Details" >
+                                                                    <aura:set attribute="actions">
+                                                                        
+                                                                        <lightning:buttonIcon iconName="utility:edit" variant="brand" alternativeText="Edit Order" title="Edit" onclick="{!c.editOrder}"/>
+                                                                      
+                                                                        
+                                                                    </aura:set>
+                                                                    
+                                                                    <p class="slds-p-horizontal_small">
+                                                                        Order Number&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp; {!v.data.order[0].Name}<br/>
+                                                                        Order Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;:&nbsp;&nbsp;{!v.data.order[0].Order_Date__c}<br/>
+                                                                        Grand Total&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp; {!v.data.order[0].Grand_total__c}<br/>
+                                                                  
+                                                                    </p>
+                                                                    
+                                                                    
+                                                                </lightning:card>
+                                                            </aura:if>
+                                                            <hr style="margin:5px"/>
+                                                        </div>
+                                                    </aura:set>
+                                                </aura:if>-->
+                                                <aura:if isTrue="{!and(v.data.currentvisit.PostPoned_Start_Time__c == null)}">
+                                                    <b>
+                                                        
+                                                        
+                                                        <lightning:textarea aura:id="field" 
+                                                                            label="Comments for the visit:" 
+                                                                            required="true" 
+                                                                            messageWhenValueMissing="Enter comments"  
+                                                                            value="{!v.data.currentvisit.Comments__c}" 
+                                                                            rows="2" />
+                                                        
+                                                    </b>
+                                                </aura:if>
+                                            </div>
+                                        </aura:if>
+                                        <aura:if isTrue="{!and(v.data.currentvisit.Actual_Start_Time__c != null,v.data.currentvisit.Actual_End_Time__c != null)}">
+                                            <div class="visitlayout"> 
+                                                Comments:
+                                                <ui:inputTextArea aura:id="comment1" disabled="True" value="{!v.data.currentvisit.Comments__c}" rows="2" />
+                                            </div>
+                                        </aura:if>
+                                        <aura:if isTrue="{!and(v.data.currentvisit.PostPoned_Start_Time__c != null)}">
+                                            <div class="visitlayout"> 
+                                                Missed Reason:
+                                                <ui:inputTextArea aura:id="comment2"  disabled="True" value="{!v.data.currentvisit.Missed_PostPone_Reason__c}" rows="2"/>
+                                            </div>
+                                        </aura:if>
+                                        <div>
+                                            <aura:if isTrue="{!v.showPhotos}">
+                                                 <!-- <c:photoUploadComponent1 recordId="{!v.data.currentvisit.Id}" />-->
+                                               <!-- <c:ShowPhotos visitId="{!v.data.currentvisit.Id}" />-->
+                                            </aura:if>
+                                            
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </aura:if>
+                        <!--================================ Visit list section =========================================-->
+                        <aura:if isTrue="{!v.showall}">
+                            <aura:iteration items="{!v.data.visits}" var="meet" indexVar="index">
+                                <div class="slds-media tm-view-all-blk slds-m-bottom--medium">
+                                    <div class="slds-media__figure">
+                                        <lightning:icon iconName="standard:account" size="small"/>
+                                    </div> 
+                                    <div class="slds-media__body">
+                                        <div style="position:relative;" onclick="{!c.navigatetovisit}">
+                                            <!--===================== Completed Things===================================-->
+                                            <aura:if isTrue="{!meet.Status__c == 'Completed'}">
+                                                
+                                                <aura:if isTrue="{!or(meet.Visit_for__c == 'Modern Trade',or(meet.Visit_for__c == 'Dealer',meet.Visit_for__c=='Distributor'))}">  
+                                                    <div data-value="{!index}" 
+                                                         data-record="{!meet.Account__r.Id}" 
+                                                         data-index="{!index}"  
+                                                         data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}" 
+                                                         name="{!index}" 
+                                                         class="slds-button slds-section__title-action" 
+                                                         style="background-color:#4bc076">
+                                                        <h3>
+                                                            <aura:if isTrue="{!meet.AccountName__c != null}">
+                                                                
+                                                                <b>{!meet.AccountName__c}</b> 
+                                                                <aura:set attribute="else">
+                                                                    <!--<b>{!meet.AccountName__c}</b>-->
+                                                                    <b>{!meet.Account1__r.Name}</b>
+                                                                </aura:set>
+                                                            </aura:if>
+                                                            
+                                                            
+                                                            <aura:if isTrue="{!meet.Revisit__c}">
+                                                                <lightning:icon iconName="utility:redo" style="margin-left:10px; margin-bottom:5px;" variant="Error" size="x-small"/>
+                                                            </aura:if>
+                                                        </h3>
+                                                    </div>
+                                                </aura:if>
+                                                
+                                                <aura:if isTrue="{!meet.Visit_for__c == 'Lead'}">
+                                                    <div data-value="{!index}" 
+                                                         data-record="{!meet.Account__r.Id}" 
+                                                         data-index="{!index}"  
+                                                         data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}" 
+                                                         name="{!index}" 
+                                                         class="slds-button slds-section__title-action" 
+                                                         style="background-color:#4bc076">
+                                                        <h3>
+                                                            <aura:if isTrue="{!meet.AccountName__c != null}">
+                                                                <b>{!meet.AccountName__c}</b> 
+                                                                <aura:set attribute="else">
+                                                                    <b>{!meet.Lead__r.Name}</b>  
+                                                                </aura:set>
+                                                            </aura:if>
+                                                        </h3>
+                                                    </div>
+                                                </aura:if>
+                                                
+                                                <aura:if isTrue="{!meet.Visit_for__c == 'Other'}">
+                                                    <div data-value="{!index}" 
+                                                         data-record="{!meet.meet.Retailer__r.Id}" 
+                                                         data-index="{!index}"  
+                                                         data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}" 
+                                                         name="{!index}" 
+                                                         class="slds-button slds-section__title-action" 
+                                                         style="background-color:#4bc076">
+                                                        
+                                                        <h3>
+                                                            <b>{!meet.Other_Visit__c}</b>    
+                                                        </h3>
+                                                    </div>
+                                                </aura:if>    
+                                                
+                                            </aura:if>
+                                             <!--===================== Planned Things  ===================================-->
+                                            <aura:if isTrue="{!meet.Status__c == 'Planned'}">
+                                                
+                                                <aura:if isTrue="{!or(meet.Visit_for__c == 'Modern Trade',or(meet.Visit_for__c == 'Dealer',meet.Visit_for__c=='Distributor'))}">
+                                                    <div data-value="{!index}" 
+                                                         data-record="{!meet.Account__r.Id}" 
+                                                         data-index="{!index}"  
+                                                         data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}" 
+                                                         name="{!index}" 
+                                                         class="slds-button slds-section__title-action" 
+                                                         style="background-color:#62b7ed">
+                                                        <h3>
+                                                            <aura:if isTrue="{!meet.AccountName__c != null}">
+                                                                
+                                                                <b>{!meet.AccountName__c}</b>
+                                                                <aura:set attribute="else">
+                                                                    
+                                                                    <b>{!meet.Account1__r.Name}</b>
+                                                                </aura:set>
+                                                            </aura:if>
+                                                            <aura:if isTrue="{!meet.Revisit__c}">
+                                                                <lightning:icon iconName="utility:redo" style="margin-left:10px; margin-bottom:5px;" variant="Error" size="x-small"/>
+                                                            </aura:if>
+                                                        </h3> 
+                                                        
+                                                    </div>
+                                                </aura:if>
+                                                
+                                                <aura:if isTrue="{!meet.Visit_for__c == 'Lead'}">
+                                                    <div data-value="{!index}" 
+                                                         data-record="{!meet.Account__r.Id}" 
+                                                         data-index="{!index}"  
+                                                         data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}" 
+                                                         name="{!index}" 
+                                                         class="slds-button slds-section__title-action" 
+                                                         style="background-color:#62b7ed">
+                                                        <h3>
+                                                            <aura:if isTrue="{!meet.AccountName__c != null}">
+                                                                <b>{!meet.AccountName__c}</b>
+                                                                <aura:set attribute="else">
+                                                                    <b>{!meet.Lead__r.Name}</b>   
+                                                                </aura:set>
+                                                            </aura:if>
+                                                           
+                                                        </h3>
+                                                    </div>
+                                                </aura:if>
+                                                
+                                                <aura:if isTrue="{!meet.Visit_for__c == 'Other'}">
+                                                    <div data-value="{!index}" 
+                                                         data-record="{!meet.meet.Retailer__r.Id}" 
+                                                         data-index="{!index}"  
+                                                         data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}" 
+                                                         name="{!index}" 
+                                                         class="slds-button slds-section__title-action" 
+                                                         style="background-color:#62b7ed">
+                                                        
+                                                        <h3>
+                                                            <b>{!meet.Other_Visit__c}</b>    
+                                                        </h3>
+                                                    </div>
+                                                </aura:if>    
+                                                
+                                            </aura:if>
+                                              <!--===================== In Progress ===================================-->
+                                            <aura:if isTrue="{!meet.Status__c == 'In Progress'}">
+                                                <aura:if isTrue="{!or(meet.Visit_for__c == 'Modern Trade',or(meet.Visit_for__c == 'Dealer',meet.Visit_for__c=='Distributor'))}">  
+                                                    <div data-value="{!index}" 
+                                                         data-record="{!meet.Account__r.Id}" 
+                                                         data-index="{!index}"  
+                                                         data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}" 
+                                                         name="{!index}" 
+                                                         class="slds-button slds-section__title-action" 
+                                                         style="background-color:#fe8f60">
+                                                        <h3>
+                                                            <aura:if isTrue="{!meet.AccountName__c != null}">
+                                                                
+                                                                <b>{!meet.AccountName__c}</b>
+                                                                <aura:set attribute="else">
+                                                                    
+                                                                    <b>{!meet.Account1__r.Name}</b>
+                                                                </aura:set>
+                                                            </aura:if>
+                                                            <aura:if isTrue="{!meet.Revisit__c}">
+                                                                <lightning:icon iconName="utility:redo" style="margin-left:10px; margin-bottom:5px;" variant="Error" size="x-small"/>
+                                                            </aura:if>
+                                                        </h3>
+                                                    </div>
+                                                </aura:if>
+                                                
+                                                <aura:if isTrue="{!meet.Visit_for__c == 'Lead'}">
+                                                    <div data-value="{!index}" 
+                                                         data-record="{!meet.Account__r.Id}" 
+                                                         data-index="{!index}"  
+                                                         data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}" 
+                                                         name="{!index}" 
+                                                         class="slds-button slds-section__title-action" 
+                                                         style="background-color:#fe8f60">
+                                                        <h3>
+                                                            <aura:if isTrue="{!meet.AccountName__c != null}">
+                                                                
+                                                                <b>{!meet.AccountName__c}</b>
+                                                                <aura:set attribute="else">
+                                                                    
+                                                                    <b>{!meet.Lead__r.Name}</b>   
+                                                                </aura:set>
+                                                            </aura:if>
+                                                            
+                                                        </h3>
+                                                    </div>
+                                                </aura:if>
+                                                
+                                                <aura:if isTrue="{!meet.Visit_for__c == 'Other'}">
+                                                    <div data-value="{!index}" 
+                                                         data-record="{!meet.meet.Retailer__r.Id}" 
+                                                         data-index="{!index}"  
+                                                         data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}" 
+                                                         name="{!index}" 
+                                                         class="slds-button slds-section__title-action" 
+                                                         style="background-color:#fe8f60">
+                                                        
+                                                        <h3>
+                                                            <b>{!meet.Other_Visit__c}</b>    
+                                                        </h3>
+                                                    </div>
+                                                </aura:if>  
+                                            </aura:if>
+                                             <!--===================== Missed Visits ===================================-->
+                                            <aura:if isTrue="{!meet.Status__c == 'Missed'}">
+                                                <aura:if isTrue="{!or(meet.Visit_for__c == 'Modern Trade',or(meet.Visit_for__c == 'Dealer',meet.Visit_for__c=='Distributor'))}">  
+                                                    <div data-value="{!index}" 
+                                                         data-record="{!meet.Account__r.Id}" 
+                                                         data-index="{!index}"  
+                                                         data-id="{!meet.EId__c}"
+                                                         onclick="{!c.navigatetovisit}" 
+                                                         name="{!index}"
+                                                         class="slds-button slds-section__title-action" 
+                                                         style="background-color:#ef7ead">
+                                                        <h3>
+                                                            <aura:if isTrue="{!meet.AccountName__c != null}">
+                                                                
+                                                                <b>{!meet.AccountName__c}</b>
+                                                                <aura:set attribute="else">
+                                                                    
+                                                                    <b>{!meet.Account1__r.Name}</b>
+                                                                </aura:set>
+                                                            </aura:if>
+                                                            <aura:if isTrue="{!meet.Revisit__c}">
+                                                                <lightning:icon iconName="utility:redo" style="margin-left:10px; margin-bottom:5px;" variant="Error" size="x-small"/>
+                                                            </aura:if>
+                                                        </h3>
+                                                    </div>
+                                                </aura:if>
+                                                
+                                                <aura:if isTrue="{!meet.Visit_for__c == 'Lead'}">
+                                                    <div data-value="{!index}" 
+                                                         data-record="{!meet.Account__r.Id}" 
+                                                         data-index="{!index}"  
+                                                         data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}" 
+                                                         name="{!index}" 
+                                                         class="slds-button slds-section__title-action" 
+                                                         style="background-color:#ef7ead">
+                                                        <h3>
+                                                            <aura:if isTrue="{!meet.AccountName__c != null}">
+                                                                
+                                                                <b>{!meet.AccountName__c}</b>
+                                                                <aura:set attribute="else">
+                                                                    
+                                                                    <b>{!meet.Lead__r.Name}</b> 
+                                                                </aura:set>
+                                                            </aura:if>
+                                                              
+                                                        </h3>
+                                                    </div>
+                                                </aura:if>
+
+                                                <aura:if isTrue="{!meet.Visit_for__c == 'Other'}">
+                                                    <div data-value="{!index}" 
+                                                         data-record="{!meet.meet.Retailer__r.Id}" 
+                                                         data-index="{!index}"  
+                                                         data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}" 
+                                                         name="{!index}" 
+                                                         class="slds-button slds-section__title-action" 
+                                                         style="background-color:#ef7ead">
+                                                        
+                                                        <h3>
+                                                            <b>{!meet.Other_Visit__c}</b>    
+                                                        </h3>
+                                                    </div>
+                                                </aura:if>  
+                                            </aura:if>
+                                            
+                                            <!--===================== For All ==========================-->
+                                            <aura:if isTrue="{!meet.Visit_for__c == 'Lead'}">
+                                                <p data-id="{!meet.EId__c}" onclick="{!c.navigatetovisit}">
+                                                    <b>Lead Preference:&nbsp;</b>
+                                                    <aura:if isTrue="{!meet.CustomerPreference__c != null}">
+                                                        <ui:outputText value="{!meet.CustomerPreference__c}" /><br/>
+                                                        <aura:set attribute="else">
+                                                            <ui:outputText value="{!meet.Lead__r.Lead_Preference__c}" /><br/>
+                                                        </aura:set>
+                                                    </aura:if> 
+                                                </p>
+                                            </aura:if>
+                                            
+                                            <aura:if isTrue="{!AND(meet.Visit_for__c != 'Lead' ,meet.Visit_for__c != 'Other')}">
+                                                <p data-id="{!meet.EId__c}" onclick="{!c.navigatetovisit}">
+                                                    <b>Customer Preference:&nbsp;</b>
+                                                    <aura:if isTrue="{!meet.CustomerPreference__c != null}">
+                                                        <ui:outputText value="{!meet.CustomerPreference__c}" /><br/>
+                                                        <aura:set attribute="else">
+                                                            <ui:outputText value="{!meet.Account1__r.Customer_Preference__c}" /><br/>
+                                                        </aura:set>
+                                                    </aura:if> 
+                                                </p>
+                                            </aura:if>
+                                            
+                                            <p data-id="{!meet.EId__c}" onclick="{!c.navigatetovisit}">
+                                                <b>Visit for: </b>
+                                                <ui:outputText value="{!meet.Visit_for__c}" />
+                                            </p>
+                                            <p  data-id="{!meet.EId__c}"  onclick="{!c.navigatetovisit}">
+                                                <b>Status:</b>
+                                                <ui:outputText value="{!meet.Status__c}" />
+                                            </p>
+                                        
+                                            
+                                            
+                                            
+                                            <aura:if isTrue="{!meet.Actual_Start_Time__c != null}">
+                                                <p data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}">
+                                                    <b>CheckIn Time:</b>
+                                                    <lightning:formattedDateTime value="{!meet.Actual_Start_Time__c}" year="numeric" month="numeric" day="numeric" hour="2-digit"
+                                                                                 minute="2-digit"  hour12="true"/>
+                                                </p>
+                                            </aura:if>
+                                            <aura:if isTrue="{!meet.Actual_End_Time__c != null}">
+                                                <p data-id="{!meet.EId__c}" 
+                                                         onclick="{!c.navigatetovisit}">
+                                                    <b>CheckOut Time: </b>
+                                                    <lightning:formattedDateTime value="{!meet.Actual_End_Time__c}" year="numeric" month="numeric" day="numeric" hour="2-digit"
+                                                                                 minute="2-digit"  hour12="true"/>
+                                                </p>
+                                            </aura:if>
+                                       
+                                        </div>
+                                    </div>
+                                </div> 
+                            </aura:iteration>
+                            
+                        </aura:if> 
+                        <!--==================================== buttons in current visit=================================== -->
+                       <aura:if isTrue="{!v.todayVisit}">
+                            <div class="slds-card__footer" >
+                                
+                                <aura:if isTrue="{!and(or(v.data.currentvisit.Status__c == 'Planned', v.data.currentvisit.Status__c == 'In Progress'),v.showall == false) }">
+                                    <aura:if isTrue="{!and(v.data.dailyLog != null,v.data.dailyLog.Day_ended_time__c  == null)}">
+                                        <!--=====================Planned ============================-->
+                                        <aura:if isTrue="{!and(v.data.currentvisit.Actual_Start_Time__c == null, v.data.currentvisit.Status__c == 'Planned')}">
+                                            <aura:if isTrue="{!not(empty(v.data.dailyLog))}">
+                                                <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 order" title="Checkin" onclick="{!c.getCheckin}" style="width: 85px;">Checkin</button>
+                                                <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 checkout" title="Missed" onclick="{!c.PostPoneClick}" style="width: 85px;">Missed</button>
+                                                
+                                            </aura:if>
+                                        </aura:if>
+                                        <!--=====================Inprogress =========================-->
+                                        <aura:if isTrue="{!and(v.data.currentvisit.Actual_Start_Time__c != null, v.data.currentvisit.Status__c == 'In Progress')}">
+                                            <br/>
+                                            <div class="visitlayout">
+                                                <aura:if isTrue="{!or(v.data.currentvisit.Visit_for__c == 'Modern Trade' ,or(v.data.currentvisit.Visit_for__c == 'Dealer', v.data.currentvisit.Visit_for__c == 'Distributor'))}">
+                                                    <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 order" title="Order" onclick="{!c.createOrder}"  style="{!$Browser.formFactor == 'DESKTOP' ? 'width:82px;' : 'width:72px;font-size:11px;'}">Order</button>
+                                                    <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 competitor" title="Competitor activity" onclick="{!c.createCompet}"   style="{!$Browser.formFactor == 'DESKTOP' ? 'width:82px;' : 'width:72px;font-size:11px;'}">C/A</button>
+                                                    <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 stock" title="New Stock" onclick="{!c.createStock}"  style="{!$Browser.formFactor == 'DESKTOP' ? 'width:82px;' : 'width:72px;font-size:11px;'}">Stock</button>
+                                                    
+                                                </aura:if>
+                                                <aura:if isTrue="{!or(v.data.currentvisit.Visit_for__c == 'Modern Trade', or(v.data.currentvisit.Visit_for__c == 'Dealer', v.data.currentvisit.Visit_for__c == 'Distributor'))}">
+                                                    <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 ticket" title="New Ticket" onclick="{!c.createTicket}"  style="{!$Browser.formFactor == 'DESKTOP' ? 'width:82px;' : 'width:72px;font-size:11px;'}">Ticket</button>
+                                                    <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 followup" title="Payment Followup" onclick="{!c.createFollowup}"   style="{!$Browser.formFactor == 'DESKTOP' ? 'width:82px;' : 'width:72px;font-size:11px;'}" >P/F</button>
+                                                    <aura:if isTrue="{!or(v.data.currentvisit.Visit_for__c == 'Modern Trade', v.data.currentvisit.Visit_for__c == 'Distributor')}">
+                                                        <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 followup" title="Get Outstand" onclick="{!c.getOutstand}"  style="{!$Browser.formFactor == 'DESKTOP' ? 'width:82px;' : 'width:72px;font-size:11px;'}" >O/S</button>
+                                                        <aura:set attribute="else">
+                                                            <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 checkout" title="Checkout" onclick="{!c.getCheckout}"  style="{!$Browser.formFactor == 'DESKTOP' ? 'width:82px;' : 'width:72px;font-size:11px;'}">Checkout</button>
+                                                        </aura:set>
+                                                    </aura:if>
+                                                    
+                                                </aura:if>
+                                                <aura:if isTrue="{!v.data.currentvisit.Visit_for__c != 'Dealer'}">
+                                                    <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 checkout" title="Checkout" onclick="{!c.getCheckout}"  style="{!$Browser.formFactor == 'DESKTOP' ? 'width:82px;' : 'width:72px;font-size:11px;'}">Checkout</button>
+                                                </aura:if>
+                                                <aura:if isTrue="{!v.data.currentvisit.Visit_for__c == 'Lead'}">
+                                                    <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 order" title="Order" onclick="{!c.createOrder}"  style="{!$Browser.formFactor == 'DESKTOP' ? 'width:82px;' : 'width:72px;font-size:11px;'}">Order</button>
+                                                    <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 checkout" title="Checkout" onclick="{!c.getCheckout}"  style="{!$Browser.formFactor == 'DESKTOP' ? 'width:82px;' : 'width:72px;font-size:11px;'}">Checkout</button>
+                                                </aura:if>
+ 
+                                                
+                                                
+                                                
+                                            </div>
+                                            
+                                            
+                                            
+                                            <aura:if isTrue="{!$Browser.formFactor == 'DESKTOP'}">
+                                                <div>
+                                                    <br/>
+                                                    <c:photoUploadComponent1 recordId="{!v.data.currentvisit.Id}" />
+                                                </div>
+                                            </aura:if>
+                                            
+                                            <aura:if isTrue="{!$Browser.formFactor != 'DESKTOP'}">
+                                                <br/>
+                                                
+                                                <c:captureImage_lwc recordId="{!v.data.currentvisit.Id}" />
+                                                
+                                            </aura:if>
+                                            
+                                         
+                                        </aura:if>  
+                                    </aura:if>
+                                </aura:if>
+                            </div> 
+                        </aura:if>
+                        
+                        
+                    </div>
+                </div>
+            </aura:if>
+            
+          
+            <!--======================================================= New Order ===============================================-->
+           <aura:if isTrue="{!v.showproductCardView}">   
+                
+                <div class="slds-align_absolute-left slds-theme_default slds-p-around_small" style="border-radius: 0.25rem;">
+                    <div class="border">
+                        <lightning:card class="slds-p-left_xx-small groove">
+                            <lightning:select class="slds-p-horizontal--small " required="true" name="CustomerPrefrecnce" label="Customer Preference"  value="{!v.CustomerPrefrecnce}" onchange="{!c.GetProducts}" >
+                                <option value="">Select Customer Preference</option>
+                                <aura:iteration items="{!v.customerPrefListModified}" var="value">
+                                    <option value="{!value}" >{!value}</option>
+                                </aura:iteration>
+                            </lightning:select> 
+                            <lightning:select class="slds-p-horizontal--small " required="true" name="Site" label="Site"  value="{!v.SiteName}" onchange="{!c.GetPrices}" >
+                                <option value="">Select Site</option>
+                                <aura:iteration items="{!v.SiteList}" var="value">
+                                    <option value="{!value.Id}" selected="{!value == ''}">{!value.Name}</option>
+                                </aura:iteration>
+                            </lightning:select> 
+                            
+                            <aura:if isTrue="{!v.data.currentvisit.Visit_for__c =='Modern Trade'}">   
+                                <lightning:select class="slds-p-horizontal--small " required="true" name="billing" label="Billing Address"  value="{!v.BillingAddress}"  >
+                                    <option value="">Select Billing Address</option>
+                                    <aura:iteration items="{!v.BillingAddressList}" var="value">
+                                        <option value="{!value.Id}" selected="{!value.Id == v.BillingAddress}"  title="{!value.Name + '\n' + value.Address_Line_1__c + '\n' + value.Address_Line_2__c + '\n' + value.Address_Line_3__c}">
+                                            {!value.Name} - {!value.Address_Line_1__c}
+                                        </option>
+                                    </aura:iteration>
+                                </lightning:select>
+                                
+                                <lightning:select class="slds-p-horizontal--small " required="true" name="Shipping" label="Shipping Address"  value="{!v.ShippingAddress}"  >
+                                    <option value="">Select Shipping Address</option>
+                                    <aura:iteration items="{!v.ShippingAddressList}"  var="value">
+                                        <option value="{!value.Id}" selected="{!value.Id == v.ShippingAddress}" class="multi-line-option" title="{!value.Name + '\n' + value.Address_Line_1__c + '\n' + value.Address_Line_2__c + '\n' + value.Address_Line_3__c}">
+                                            {!value.Name} - {!value.Address_Line_1__c}
+                                            
+                                        </option>
+                                    </aura:iteration>
+                                </lightning:select> 
+                                
+                                
+                                
+                            </aura:if>
+                            
+                        </lightning:card>
+                    </div>
+                    <aura:if isTrue="{!AND(v.SiteName != '',v.CustomerPrefrecnce != '')}">   
+                       
+                        <table >
+                            <tbody> 
+                                <aura:iteration items="{!v.ListProducts}" var="cat"  indexVar="index" >
+                                    <tr>
+                                        <td> 
+                                             <div class="border">
+                                            <lightning:card iconName="standard:work_order_item" class="slds-p-left_xx-small groove">
+                                                <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                                                    <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                                        <aura:if isTrue="{!and(cat.Product__c !='',cat.Product__c !=null)}">
+                                                            
+                                                            <lightning:input value="{!cat.Product_Name__c}" aura:id="enter-search" name="enter-search" label="{!index+1+(') Product Name')}" type="text" disabled="true"/>
+                                                            
+                                                            <aura:set attribute="else">
+                                                                
+                                                                <ul class="slds-lookup__list" role="listbox">
+                                                                    <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right"  data-record="{!index}" onchange="{!c.searchProductForOrder}" > 
+                                                                        <lightning:input value="{!cat.Product_Name__c}"  autocomplete="off" aura:id="enter-search" name="enter-search" label="{!index+1+(') Product Name')}"   type="search"/><br/>
+                                                                    </div>
+                                                                    <aura:if isTrue="{!v.searchProductOrderIndex == index}">
+                                                                        <aura:if isTrue="{!v.matchproducts}">
+                                                                            <div class="{!if(not(empty(v.matchproducts)), 'result-buttom','')}">
+                                                                                <aura:iteration items="{!v.matchproducts}" var="item">
+                                                                                    <li role="presentation" class="slds-listbox__item">
+                                                                                        <span class="slds-lookup__item-action slds-media slds-media--center" role="option">
+                                                                                            <div class="slds-media__body">
+                                                                                                <div class="slds-input-has-icon slds-input-has-icon--right">
+                                                                                                    <div class="slds-lookup__result-text" data-record="{!index}" data-id="{!item.Id}" onclick="{!c.update2 }">
+                                                                                                        <a role="option" >
+                                                                                                            <lightning:icon iconName="standard:record" size="xx-small"/>&nbsp;&nbsp;{!item.Name}
+                                                                                                        </a>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </span>
+                                                                                    </li>
+                                                                                </aura:iteration>
+                                                                            </div>
+                                                                        </aura:if>
+                                                                    </aura:if>
+                                                                </ul>
+                                                                
+                                                                
+                                                            </aura:set>
+                                                        </aura:if>
+                                                    </div>
+                                                    
+                                                    <!--============================Freezer // Other=============================-->
+                                                    
+                                                    <aura:if isTrue="{!OR(v.CustomerPrefrecnce =='Freezer',v.CustomerPrefrecnce =='Other')}">   
+                                                        
+                                                        <div class="slds-size_1-of-3 slds-p-horizontal_small"  data-record="{!index}" onchange="{!c.QuantityChangeOrd}">
+                                                            <lightning:input type="Number"  label="Quantity" disabled="{!OR(cat.Product__c =='',cat.Product__c ==null)}"   value="{!cat.Quantity__c}"   autocomplete="off"  pattern="[0-9]*" 
+                                                                             name="{!index}"/>
+                                                        </div>
+                                                        <div class="slds-size_1-of-3 slds-p-horizontal_small"  data-record="{!index}"  onkeyup="{!c.QuantityChangeOrd}">
+                                                            <lightning:input type="Number" label="Rate" 
+                                                                             value="{!cat.Unit_price__c}"   autocomplete="off" pattern="[0-9]*"  name="{!index}"/>
+                                                        </div>
+                                                        
+                                                        
+                                                        <div class="slds-size_1-of-3 slds-p-horizontal_small"  data-record="{!index}"  onkeyup="{!c.QuantityChangeOrd}">
+                                                            <lightning:input name="tax" type="number" formatter="percent-fixed" label="Tax" step="0.01"   value="{!cat.Tax__c}"/>
+                                                        </div>
+                                                        <div class="slds-size_1-of-3 slds-p-horizontal_small" >
+                                                            <lightning:input name="tax" type="number" formatter="currency" label="Tax Value" step="0.01"  value="{! (((cat.Quantity__c * cat.Unit_price__c) * cat.Tax__c)/100) }" disabled="true"/>
+                                                        </div>                                                
+                                                        
+                                                        
+                                                        <div class="slds-size_1-of-3 slds-p-horizontal_small"  data-record="{!index}">
+                                                            <lightning:input type="decimal" label="Total" formatter="currency" currencyCode="INR"  value="{! ((cat.Quantity__c * cat.Unit_price__c) + (((cat.Quantity__c * cat.Unit_price__c) * cat.Tax__c) / 100)) }" disabled="true" style="color:green;font-weight:bold"/>
+                                                        </div>
+                                                        
+                                                        
+                                                    </aura:if>
+                                                    
+                                                    
+                                                    <!--=========================Ice Cream// Whipping Cream==============================-->
+                                                    
+                                                    <aura:if isTrue="{!OR(v.CustomerPrefrecnce =='Ice Cream',v.CustomerPrefrecnce =='Whipping')}">   
+                                                        
+                                                        <aura:if isTrue="{!OR(v.data.currentvisit.Visit_for__c == 'Distributor',v.data.currentvisit.Visit_for__c =='Modern Trade')}">   
+                                                            <div class="slds-size_1-of-2 slds-p-horizontal_small"  data-record="{!index}"  onchange="{!c.SchemeDiscountAdding}">
+                                                                <lightning:select  name="Scheme Type" label="Scheme Type"  value="{!cat.Scheme__c}"  >
+                                                                    <option value="">None</option>
+                                                                    <aura:iteration items="{!cat.SchemeList}" var="value">
+                                                                        <option value="{!value.Id}" >{!value.Name}</option>
+                                                                    </aura:iteration>
+                                                                </lightning:select> 
+                                                            </div>
+                                                            <div class="slds-size_1-of-2 slds-p-horizontal_small"  data-record="{!index}">
+                                                                <lightning:input name="AvailableStock" type="number"  label="Available Stock" value="{!cat.Available_Stock__c}" disabled="true" /> 
+                                                            </div>
+                                                        </aura:if>
+                                                        
+                                                     
+                                                        
+                                                        
+                                                        
+                                                        
+                                                        <div class="slds-size_1-of-3 slds-p-horizontal_small" data-record="{!index}" onchange="{!c.QuantityChangeOrd}">
+                                                            <lightning:input type="Number"  label="Quantity"  autocomplete="off" value="{!cat.Quantity__c}"  min="{!cat.Minmum_eligibe_Quantity__c}"  
+                                                                             name="{!index}" messageWhenRangeUnderflow="Quantity is less than scheme minium eligible qantity"   disabled="{!OR(cat.Product__c =='',cat.Product__c ==null)}" /> 
+                                                        </div>
+                                                        <div class="slds-size_1-of-3 slds-p-horizontal_small" data-record="{!index}">
+                                                            <lightning:input type="Number" label="Rate"  formatter="currency" currencyCode="INR" 
+                                                                             value="{!cat.Unit_price__c}"  pattern="[0-9]*"  name="{!index}" disabled="true"/>
+                                                        </div>
+                                                        <div class="slds-size_1-of-3 slds-p-horizontal_small" data-record="{!index}" >
+                                                            <lightning:input name="Discount" type="number" formatter="percent-fixed" label="Discount (%)" step="0.01" disabled="true" value="{!cat.Discount__c}" />
+                                                        </div>
+                                                        
+                                                        
+                                                        <div class="slds-size_1-of-3 slds-p-horizontal_small" >
+                                                            <lightning:input name="tax" type="number" formatter="percent-fixed" label="Tax" step="0.01"  disabled="true"  value="{!cat.Tax__c}"/>
+                                                        </div>
+                                                        <div class="slds-size_1-of-3 slds-p-horizontal_small" >
+                                                            <lightning:input name="tax" type="number" formatter="currency" label="Tax Value" step="0.01" value="{!(((cat.Quantity__c * cat.Unit_price__c) - ((cat.Quantity__c * cat.Unit_price__c)*cat.Discount__c/100))*cat.Tax__c)/100}" disabled="true"/>
+                                                        </div>                                                
+                                                        
+                                                        
+                                                        <div class="slds-size_1-of-3 slds-p-horizontal_small"  data-record="{!index}">
+                                                            <lightning:input type="number" label="Total" formatter="currency" step="0.01" currencyCode="INR"  value="{!((cat.Quantity__c * cat.Unit_price__c)-((cat.Quantity__c * cat.Unit_price__c)*cat.Discount__c/100) + (((cat.Quantity__c * cat.Unit_price__c)-((cat.Quantity__c * cat.Unit_price__c)*cat.Discount__c/100))*cat.Tax__c)/100)}" disabled="true" style="color:green;font-weight:bold"/>
+                                                        </div>
+                                                        <aura:if isTrue="{!AND(cat.Product_Image_Url__c != undefined ,and(cat.Product_Image_Url__c !='',cat.Product_Image_Url__c !=null))}">
+                                                            <div class="slds-size_1-of-3 slds-p-horizontal_small">
+                                                                
+                                                                <img src="{!cat.Product_Image_Url__c}" style="padding-top:10%; max-width: 130px;max-height: 130px; object-fit: contain;margin: 0 auto; "></img>
+                                                                
+                                                            </div>
+                                                        </aura:if>
+                                                    </aura:if>
+                                                     
+                                                </div>
+                                                <aura:set attribute="actions" >
+                                                    <a onclick="{!c.removeRowOrder}" data-record="{!index}">
+                                                        <lightning:buttonIcon iconName="utility:delete" iconClass="red"  size="x-large" variant="destructive" alternativeText="Delete" />
+                                                    </a>
+                                                    <lightning:buttonIcon iconName="utility:add" iconClass="green"  size="x-large" variant="success" alternativeText="Add" onclick="{!c.addRow}"/>
+                                                    
+                                                </aura:set>
+                                            </lightning:card> 
+                                            </div>
+                                        </td> 
+                                    </tr>    
+                                  
+                                </aura:iteration>  
+                            </tbody>
+                        </table> 
+                         
+                    </aura:if>
+                    <div class="border">
+                    <lightning:card class="slds-p-left_xx-small groove">
+                        <div class="slds-p-top_small">
+                          
+                            &nbsp;&nbsp;
+                            <lightning:icon iconName="custom:custom17" size="x-small"/>
+                            &nbsp;&nbsp; 
+                            <b>Grand Total:</b>&nbsp; &nbsp;<span style="color:red; font-size:12px;font-weight:bold">₹{!v.GrandTotal}</span>
+                            <div class="slds-align_absolute-center slds-p-top_small slds-p-bottom_small">
+                                <lightning:button variant="brand" label="Cancel" title="Brand action" onclick="{!c.cancel}" /> &nbsp; &nbsp;
+                                <lightning:button  variant="brand" label="Save" title="Brand action" onclick="{!c.save}" />
+                                <aura:if isTrue="{!or(v.data.currentvisit.Visit_for__c=='Distributor',v.data.currentvisit.Visit_for__c=='Modern Trade')}">
+                                <lightning:button  variant="brand" label="Save And Send" title="Brand action" onclick="{!c.saveAndSent}" />
+                                    </aura:if>
+                            </div>
+                            
+                        </div>
+                    </lightning:card>
+                    </div>
+                </div> 
+            
+            </aura:if> 
+            
+            <!-- =====================================================New Order Cart Click =======================================-->
+            <aura:if isTrue="{!v.showorder}">
+                <table class="slds-theme_default">
+                    <aura:if isTrue="{!!v.editOrder}">  
+                        <div style="margin-top: 10px;margin-left: 15px;">
+                            <lightning:icon iconName="action:back" size="x-small" alternativeText="Back" title="Back" onclick="{!c.back}"/>
+                        </div>
+                    </aura:if>  
+                    <div class="slds-p-horizontal--small slds-scrollable" style="height:auto; max-height:340px;margin-top: 10px;" >
+                        <aura:iteration items="{!v.orderItemList}" var="cat"  indexVar="index">
+                            <div class="slds-p-horizontal--small">
+                                <div style="font-weight: bold; font-size: 12.5px;">{!cat.Name}</div>
+                                <p>{!cat.Item_Description__c}</p>
+                                
+                                <div class="slds-scrollable" style="height:auto; max-height:340px;">
+                                    <table>
+                                        <tr>
+                                            <th style="width:125px">
+                                                <lightning:input type="decimal" label="Quantity" value="{!cat.Quantity__c}" pattern="[0-9]*" onchange="{!c.qualityChg}" name="{!index}"/>
+                                            </th>
+                                            <th style="width:125px">
+                                                <lightning:input type="decimal" label="Rate" formatter="currency" currencyCode="INR" value="{!cat.List_Price__c}" pattern="[0-9]*" onchange="{!c.amountChg}" name="{!index}" disabled="{!(cat.List_Price__c > 0 ? true : false)}"/>
+                                            </th>
+                                            <th style="width:120px">
+                                                <lightning:input type="decimal" label="Total" formatter="currency" currencyCode="INR" value="{!cat.Total_Amount__c}" disabled="true"/>
+                                            </th>
+                                            <th style="vertical-align: bottom;">
+                                                <a onclick="{!c.removeRow}" data-record="{!index}" >
+                                                    <lightning:buttonIcon size="x-medium" iconName="utility:delete"/>
+                                                </a>
+                                            </th>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <hr style="border: 0.5px solid lightgrey; margin-top: 10px; margin-bottom: 10px;" />
+                        </aura:iteration>  
+                    </div>
+
+                    
+                </table>         
+                
+                
+                <div class="slds-p-top_small">
+                    <lightning:card  class="slds-p-left_xx-small groove" >
+                        <lightning:icon iconName="custom:custom17" size="x-small"/>
+                        &nbsp;&nbsp;
+                        <b>Grand Total:</b>&nbsp; &nbsp;<span style="color:red; font-size:12px;font-weight:bold">₹{!v.GrandTotal}</span>
+                    
+                    </lightning:card>
+                    
+                    <div class="slds-align_absolute-center slds-p-top_small ">
+                        <lightning:button variant="brand" label="Cancel" title="Brand action" onclick="{!c.cancel}" />
+                        <lightning:button  variant="brand" label="Save" title="Brand action" onclick="{!c.save}" disabled="{!v.disableCart}"/>
+                    </div>
+                </div>
+                
+            </aura:if>
+            
+            
+            <!--========================================================= New Invoice Cart Click ================================-->
+            <aura:if isTrue="{!v.showinvoice}">
+                <table class="slds-theme_default">
+                    
+                    <lightning:buttonIcon iconName="utility:back" iconClass="green"  size="x-large" variant="success" alternativeText="Back" onclick="{!c.back}"/>
+                    
+                    <div class="slds-scrollable" style="height:auto; max-height:340px;">
+                        <tr>
+                            <th style="width:200px;">Name </th>
+                            <th style="width:90px">Quantity</th>
+                            <th style="width:110px;" >RLP</th>
+                            <th style="width:125px;">Total Price</th>
+                        </tr>
+                        
+                        <aura:iteration items="{!v.orderItemList}" var="prd" indexVar="index1">
+                            
+                            
+                            <tr class="slds-hint-parent" data-record="{!index1}">
+                                <td role="gridcell" class="slds-cell-wrap" data-label="Name" style="width:200px;padding-top:0px;">
+                                    <div >{!prd.Product_Name__c} </div>
+                                    
+                                </td>
+                                
+                                <td role="gridcell" class="slds-cell-wrap" data-label="Quantity" style="width:90px;padding-top:0px; " onchange="{!c.calculateGrandTotal}">
+                                    <lightning:input type="Number" value="{!prd.Quantity__c}"  variant = "label-hidden" aura:id="myInput" name="myInput" pattern="[0-9]*" />
+                                </td>
+                                <td style="width:110px;padding-top:0px;"  role="gridcell" class="slds-cell-wrap" data-label="Role">
+                                    <lightning:input type="Number"   variant = "label-hidden" value="{!prd.Unit_Price__c}" default="0" step="0.01" disabled="true"/>  
+                                </td> 
+                                <td  style="width:125px; padding-top:0px;"  role="gridcell" class="slds-cell-wrap" data-label="Role" data-record="{!index1}"   >
+                                    <lightning:input type="Number"   variant = "label-hidden" value="{!(prd.Quantity__c * prd.Unit_Price__c)}" default="0" step="0.01" disabled="true"/>  
+                                </td>
+                                
+                            </tr> 
+                            
+                        </aura:iteration>
+                        
+                    </div>
+                    
+                </table>         
+                
+                
+                <div class="slds-p-top_small">
+                    <lightning:card  class="slds-p-left_xx-small groove" >
+                        <lightning:icon iconName="custom:custom17" size="x-small"/>
+                        &nbsp;&nbsp;
+                        <b>Grand Total:</b>&nbsp; &nbsp;<span style="color:red; font-size:12px;font-weight:bold">₹{!v.GrandTotal}</span>
+                        
+                    </lightning:card>
+                    
+                    <div class="slds-align_absolute-center slds-p-top_small ">
+                        <lightning:button variant="brand" label="Cancel" title="Brand action" onclick="{!c.cancel}" />
+                        <lightning:button  variant="brand" label="Submit" title="Brand action" onclick="{!c.saveInvoice}" />
+                    </div>
+                </div>
+                
+            </aura:if> 
+            
+            <!--================================================== New Payment Followup ============================================-->
+            
+            <aura:if isTrue="{!v.showPaymentPopup}">
+                <div class="slds-align_absolute-left slds-theme_default slds-p-around_small" style="border-radius: 0.25rem;">
+                    <div class="border">
+                        <lightning:card class="slds-p-left_xx-small groove">
+                            <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                <lightning:input name="amt"  type="number" formatter="currency"  autocomplete="off" required="true" step="0.01" value="{!v.Payment.Expected_Amount__c}"  label="Expected Amount" />
+                            </div>
+                            <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                <lightning:input name="date"  type="date"  value="{!v.Payment.Expected_Payment_Date__c}" required="true" step="1" label="Expected Payment Date" />
+                            </div>
+                            <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                <lightning:textarea label="Comments" value="{!v.Payment.Comments__c}" rows="2" required="true"/>
+                            </div>  
+                            
+                            
+                        </lightning:card>
+                    </div>
+                    <div class="border">
+                        <div class="slds-modal__footer slds-align_absolute-center slds-p-top_small"   style="margin:0" >
+                            <lightning:button variant="neutral" label="Cancel" title="Brand action" onclick="{!c.cancelFollowup}" />
+                            <lightning:button  variant="brand" label="Save" title="Brand action" onclick="{!c.saveFollowup}" />
+                            
+                        </div>
+                    </div>
+                </div>
+            </aura:if>
+            
+            <!--====================================================== New Competition ==============================================-->
+            <aura:if isTrue="{!v.showCompetPopup}">
+                <div class="slds-align_absolute-left slds-theme_default slds-p-around_small" style="border-radius: 0.25rem;">
+                    
+                    <aura:iteration items="{!v.Competitions}" var="comp" indexVar="index">
+                     
+                        
+                        <div class="slds-form-element" style="margin-bottom: 0;">
+                            <div class="border">
+                                <lightning:card class="slds-p-left_xx-small groove" iconName="standard:work_order_item">
+                                    <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small"> 
+                                        
+                                        <div class="{!$Browser.formFactor == 'DESKTOP' ? 'slds-size_1-of-2 slds-p-horizontal_small' : 'slds-size_1-of-1 slds-p-horizontal_small' }">
+                                            
+                                            
+                                            
+                                            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" data-record="{!index}" onchange="{!c.handleCompProductCat}" >
+                                                <lightning:input iconName="standard:search" 
+                                                                 label="Product Category"    
+                                                                 type="{!comp.Id != null ? 'text' : 'search'}" 
+                                                                 value="{!comp.Product_Category_Text__c}" 
+                                                                 placeholder="Search Category.."  
+                                                                 aura:id="VisitForSearch" 
+                                                                 autocomplete="off"
+                                                                 required="true"
+                                                                 disabled = "{!comp.Product_Category__c != ''}"/>
+                                                
+                                                <aura:if isTrue="{!v.searchCompProductCatIndex == index}">
+                                                    <div class="{!not(empty(v.searchCompProductCat)) ? 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open' : 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click' }" aura:id="open">
+                                                        <div id="listbox-id-1" class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid" role="listbox">
+                                                            <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                                                <aura:if isTrue="{!v.searchCompProductCat}">   
+                                                                    <aura:iteration items="{!v.searchCompProductCat}" var="item">
+                                                                        <li role="presentation" class="slds-listbox__item">
+                                                                            <div id="option1" class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" role="option">
+                                                                                <span class="slds-media__figure slds-listbox__option-icon">
+                                                                                    <span class="slds-icon_container slds-icon-standard-account">
+                                                                                        <lightning:icon iconName="standard:user" size="xx-small"/>&nbsp;
+                                                                                    </span>
+                                                                                </span>
+                                                                                <span class="slds-media__body">
+                                                                                    <div class="slds-lookup__result-text" data-id="{!item.Id}" data-name="{!item.Name}" data-productcat="{!item.ProductCat}" data-record="{!index}" onclick="{!c.UpdateCompProductCat }">
+                                                                                        <span class="slds-listbox__option-text slds-listbox__option-text_entity" style="white-space:normal">{!item.ProductCat}</span>
+                                                                                    </div>
+                                                                                </span>
+                                                                            </div>
+                                                                        </li>
+                                                                    </aura:iteration>
+                                                                    
+                                                                </aura:if>     
+                                                            </ul>
+                                                        </div>  
+                                                    </div>
+                                                </aura:if> 
+                                            </div>
+                                            
+                                            
+                                            <div class="slds-combobox_container"> 
+                                                <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right"  data-record="{!index}"  onchange="{!c.searchCompetitor}" >    
+                                                    <lightning:input 
+                                                                     value="{!comp.Competitor_Name__c}" 
+                                                                     aura:id="field1" 
+                                                                     name="enter-search" 
+                                                                     label="Competitor Name"   
+                                                                     type="{!comp.Id != null ? 'text' : 'search'}"
+                                                                     
+                                                                     required="true" 
+                                                                     id="combobox-id-1" 
+                                                                     aria-autocomplete="list" 
+                                                                     aria-controls="listbox-id-1" 
+                                                                     aria-expanded="false" 
+                                                                     aria-haspopup="listbox" 
+                                                                     autoComplete="off" 
+                                                                     role="combobox" 
+                                                                     placeholder="Search or Enter"
+                                                                     disabled="{!v.fileUploadInComp}"/>                                      
+                                                </div>
+                                                <aura:if isTrue="{!v.searchIndex == index}">
+                                                    <div class="{!not(empty(v.matchcompetitors)) ? 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open' : 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click' }" aura:id="open">
+                                                        <div id="listbox-id-1" class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid" role="listbox">
+                                                            <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                                                <aura:if isTrue="{!v.matchcompetitors}">   
+                                                                    <aura:iteration items="{!v.matchcompetitors}" var="item">
+                                                                        <li role="presentation" class="slds-listbox__item">
+                                                                            <div id="option1" class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" role="option">
+                                                                                <span class="slds-media__figure slds-listbox__option-icon">
+                                                                                    <span class="slds-icon_container slds-icon-standard-account">
+                                                                                        <lightning:icon iconName="standard:user" size="xx-small"/>&nbsp;
+                                                                                    </span>
+                                                                                </span>
+                                                                                <span class="slds-media__body">
+                                                                                    <div class="slds-lookup__result-text" data-id="{!item.Id}" data-name="{!item.Name}" data-record="{!index}" onclick="{!c.updateCompetitor }">
+                                                                                        <span class="slds-listbox__option-text slds-listbox__option-text_entity" style="white-space:normal">{!item.Name}</span>
+                                                                                    </div>
+                                                                                </span>
+                                                                            </div>
+                                                                        </li>
+                                                                    </aura:iteration>
+                                                                    
+                                                                </aura:if>     
+                                                            </ul>
+                                                        </div>  
+                                                    </div>
+                                                </aura:if>   
+                                            </div> 
+                                            
+                                            <lightning:select  name="todayPlan" 
+                                                              label="Display board" 
+                                                              value="{!comp.Display_boards__c}" disabled="{!v.fileUploadInComp}">
+                                                <aura:iteration items="{!v.compBordDis}" var="value">
+                                                    <option value="{!value}" selected="{!value == 'No'}">{!value}</option>
+                                                </aura:iteration>
+                                            </lightning:select>
+                                            
+                                            
+                                            
+                                        </div>
+                                        
+                                        <div class="{!$Browser.formFactor == 'DESKTOP' ? 'slds-size_1-of-2 slds-p-horizontal_small' : 'slds-size_1-of-1 slds-p-horizontal_small' }">
+                                            <div class="slds-combobox_container"> 
+                                                <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right"  data-record="{!index}" onchange="{!c.searchCompProduct}" >    
+                                                    <lightning:input  type="{!comp.Id != null ? 'text' : 'search'}"
+                                                                     required="false"
+                                                                     placeholder="Search Product.."
+                                                                     label="Product"   
+                                                                     autocomplete="off"
+                                                                     value="{!comp.Product_Text__c}" 
+                                                                     name="{!index}"
+                                                                     disabled="{!OR(comp.Product__c != '',comp.Product_Category__c == '')}"/>
+                                                    <aura:if isTrue="{!v.searchCompProIndex == index}">
+                                                        <div class="{!not(empty(v.searchCompProducts)) ? 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open' : 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click' }" aura:id="open">
+                                                            <div id="listbox-id-1" class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid" role="listbox" style="{!v.searchCompProducts.length >4 ?'height:182px':'' }">
+                                                                <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                                                    <aura:if isTrue="{!v.searchCompProducts}">   
+                                                                        <aura:iteration items="{!v.searchCompProducts}" var="item">
+                                                                            <li role="presentation" class="slds-listbox__item">
+                                                                                <div id="option1" class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" role="option">
+                                                                                    <span class="slds-media__figure slds-listbox__option-icon">
+                                                                                        <span class="slds-icon_container slds-icon-standard-account">
+                                                                                            <lightning:icon iconName="standard:user" size="xx-small"/>&nbsp;
+                                                                                        </span>
+                                                                                    </span>
+                                                                                    <span class="slds-media__body">
+                                                                                        <div class="slds-lookup__result-text" data-id="{!item.Id}" data-name="{!item.Name}" data-record="{!index}" onclick="{!c.UpdateCompProduct }">
+                                                                                            <span class="slds-listbox__option-text slds-listbox__option-text_entity" style="white-space:normal">{!item.Name}</span>
+                                                                                        </div>
+                                                                                    </span>
+                                                                                </div>
+                                                                            </li>
+                                                                        </aura:iteration>
+                                                                        
+                                                                    </aura:if>     
+                                                                </ul>
+                                                            </div>  
+                                                        </div>
+                                                    </aura:if>   
+                                                </div>
+                                            </div>
+                                            <lightning:select 
+                                                              name="todayPlan" 
+                                                              label="Special offers on going" 
+                                                              value="{!comp.Special_offer_going_on__c}" disabled="{!v.fileUploadInComp}">
+                                                <aura:iteration items="{!v.compOfferList}" var="value">
+                                                    <option value="{!value}" selected="{!value == 'No'}">{!value}</option>
+                                                </aura:iteration>
+                                            </lightning:select>
+                                            
+                                            <aura:if isTrue="{!comp.Special_offer_going_on__c == 'Yes'}">
+                                                <lightning:input 
+                                                                 value="{!comp.Special_offer_details__c}" 
+                                                                 aura:id="field1" 
+                                                                 name="enter-search" 
+                                                                 label="Special offer details" 
+                                                                 autocomplete="off"
+                                                                 type="text" disabled="{!v.fileUploadInComp}" />  
+                                            </aura:if>
+                                            
+                                            
+                                            
+                                        </div>
+                                        <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                            <aura:if isTrue="{!v.fileUploadInComp}">
+                                                <div>
+                                                    <br/>
+                                                    <c:photoUploadComponent1 recordId="{!comp.Id}" />
+                                                </div>
+                                            </aura:if>
+                                        </div>
+                                        
+                                        
+                                    </div> 
+                                    <aura:set attribute="actions" >
+                                        <aura:if isTrue="{!!v.fileUploadInComp}">
+                                            <a onclick="{!c.removeCRow}" data-record="{!index}">
+                                                <lightning:buttonIcon iconName="utility:delete" iconClass="red"  size="x-large" variant="destructive" alternativeText="Delete" />
+                                            </a>
+                                            <lightning:buttonIcon iconName="utility:add" iconClass="green"  size="x-large" variant="success" alternativeText="Add" onclick="{!c.addCRow}"/>
+                                        </aura:if>
+                                    </aura:set>
+                                </lightning:card>
+                            </div>
+                        </div>
+                      <!--  <aura:if isTrue="{!AND($Browser.formFactor != 'DESKTOP', index != (v.Competitions.length-1))}">
+                            <hr/>
+                        </aura:if>-->
+                       
+                        
+                    </aura:iteration>
+                    <div class="border">
+                        <div class="slds-modal__footer slds-align_absolute-center slds-p-top_small" style="margin:0" >
+                            
+                            <aura:if isTrue="{!v.fileUploadInComp}">
+                                <lightning:button  variant="brand" label="Done" title="Brand action" onclick="{!c.DoneCompetion}" />
+                                <aura:set attribute="else">
+                                    <lightning:button variant="neutral" label="Cancel" title="Brand action" onclick="{!c.cancelCompet}" />
+                                    <lightning:button variant="brand" label="Save" title="Brand action" onclick="{!c.saveCompetitions}" />
+                                </aura:set>
+                            </aura:if>
+                        </div>
+                    </div>
+                </div>
+            </aura:if>
+            
+            <!--======================================================= New Ticket ====================================================-->
+            <aura:if isTrue="{!v.showTicketPopup}">
+                 <div class="slds-align_absolute-left slds-theme_default slds-p-around_small" style="border-radius: 0.25rem;">
+                     <div class="border">
+                         <lightning:card class="slds-p-left_xx-small groove">
+                             <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                 <aura:if isTrue="{!v.data.currentvisit.AccountName__c != null}">
+                                     <lightning:input name="acc"  type="text" value="{!v.data.currentvisit.AccountName__c}"  label="Store" disabled="true" />
+                                     <aura:set attribute="else">
+                                         <lightning:input name="acc"  type="text" value="{!v.data.currentvisit.Account1__r.Name}"  label="Store"  disabled="true" />
+                                     </aura:set>
+                                 </aura:if>
+                                 
+                             </div>
+                             <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                 <lightning:select value="{!v.Ticket.Complaint_Type__c}" name="ctype" label="Complaint Type" required="true" disabled="{!v.fileUploadInticket}">
+                                     <option value="">choose one...</option>
+                                     <aura:iteration items="{!v.complaintTypes}" var="item">
+                                         <option value="{!item}">{!item}</option>
+                                     </aura:iteration>
+                                 </lightning:select>
+                             </div>
+                             <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                 <lightning:textarea label="Description" value="{!v.Ticket.Discription__c}" rows="2" required="true" disabled="{!v.fileUploadInticket}"/>
+                             </div>   
+                             <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                 <aura:if isTrue="{!v.fileUploadInticket}">
+                                     <div>
+                                         <br/>
+                                         <c:photoUploadComponent1 recordId="{!v.Ticket.Id}" />
+                                     </div>
+                                 </aura:if>
+                             </div>   
+                         </lightning:card>
+                     </div>
+                     <div class="border">
+                         <div class="slds-modal__footer slds-align_absolute-center slds-p-top_small" style="margin:0" >
+                             
+                             <aura:if isTrue="{!v.fileUploadInticket}">
+                                 <lightning:button variant="brand" label="Done" title="Brand action" onclick="{!c.DoneTicket}" />
+                                 <aura:set attribute="else">
+                                     <lightning:button variant="neutral" label="Cancel" title="Brand action" onclick="{!c.cancelTicket}" />
+                                     <lightning:button  variant="brand" label="Save" title="Brand action" onclick="{!c.saveTickets}" />
+                                 </aura:set>
+                             </aura:if>
+                             
+                         </div>
+                     </div>
+                </div>
+            </aura:if>
+            
+            <!--======================================================= New Stock ======================================================-->
+            <aura:if isTrue="{!v.showStockPopup}">
+                <div class="slds-align_absolute-left slds-theme_default slds-p-around_small" style="border-radius: 0.25rem;">
+                  
+                    <aura:iteration items="{!v.Stocks}" var="stk" indexVar="index">
+
+                        <div class="slds-form-element" style="margin-bottom: 0;">
+                             <div class="border">
+                            <lightning:card class="slds-p-left_xx-small groove"  iconName="standard:work_order_item">
+                                <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small"> 
+                                    
+                                    <div class="{!$Browser.formFactor == 'DESKTOP' ? 'slds-size_1-of-2 slds-p-horizontal_small' : 'slds-size_1-of-1 slds-p-horizontal_small' }">
+                                        <div class="slds-combobox_container"> 
+                                            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" data-record="{!index}" onchange="{!c.handleProductCat}" >
+                                                <lightning:input 
+                                                                 iconName="standard:search" 
+                                                                 label="Product Category"    
+                                                                 type="search"  
+                                                                 value="{!stk.Product_categorytext__c}" 
+                                                                 placeholder="Search Product Category"  
+                                                                 aura:id="VisitForSearch" 
+                                                                 required="true"
+                                                                 autocomplete="off"
+                                                                 onblur="{!c.handleBlur}"
+                                                                 disabled = "{!stk.Product_Category__c != ''}"/>
+                                            </div>
+                                            
+                                            <aura:if isTrue="{!v.searchProductCatIndex == index}">
+                                                <div class="{!not(empty(v.searchProductCat)) ? 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open' : 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click' }" aura:id="open" >
+                                                    <div id="listbox-id-1" class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid" role="listbox">
+                                                        <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                                            <aura:if isTrue="{!v.searchProductCat}">   
+                                                                <aura:iteration items="{!v.searchProductCat}" var="item">
+                                                                    <li role="presentation" class="slds-listbox__item">
+                                                                        <div id="option1" class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" role="option">
+                                                                            <span class="slds-media__figure slds-listbox__option-icon">
+                                                                                <span class="slds-icon_container slds-icon-standard-account">
+                                                                                    <lightning:icon iconName="standard:orders" size="xx-small"/>&nbsp;
+                                                                                </span>
+                                                                            </span>
+                                                                            <span class="slds-media__body">
+                                                                                <div class="slds-lookup__result-text" data-id="{!item.Id}" data-name="{!item.Name}" data-productcat="{!item.ProductCat}" data-record="{!index}" onclick="{!c.UpdateProductCat }">
+                                                                                    <span class="slds-listbox__option-text slds-listbox__option-text_entity" style="white-space:normal">{!item.ProductCat}</span>
+                                                                                </div>
+                                                                            </span>
+                                                                        </div>
+                                                                    </li>
+                                                                </aura:iteration>
+                                                                
+                                                            </aura:if>     
+                                                        </ul>
+                                                    </div>  
+                                                </div>
+                                            </aura:if> 
+                                        </div> 
+                                    </div>
+                                    
+                                    <div class="{!$Browser.formFactor == 'DESKTOP' ? 'slds-size_1-of-2 slds-p-horizontal_small' : 'slds-size_1-of-1 slds-p-horizontal_small' }">
+                                        <div class="slds-combobox_container"> 
+                                            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right"  data-record="{!index}" onchange="{!c.searchProduct}" >    
+                                                <lightning:input type="search" 
+                                                                 required="false"
+                                                                 placeholder="Search Product.."
+                                                                 label="Product" 
+                                                                 autocomplete="off"
+                                                                 value="{!stk.Product_Text__c}" 
+                                                                 name="{!index}"
+                                                                 disabled="{!OR(stk.Product__c != '',stk.Product_Category__c == '')}"/>
+                                            </div>
+                                            <aura:if isTrue="{!v.searchProIndex == index}">
+                                                <div class="{!not(empty(v.searchProducts)) ? 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open' : 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click' }" aura:id="open"  > 
+                                                    <div id="listbox-id-1" class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid" role="listbox"   style="{!v.searchProducts.length >5 ?'height:185px':'' }">
+                                                        <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                                            <aura:if isTrue="{!v.searchProducts}">   
+                                                                <aura:iteration items="{!v.searchProducts}" var="item">
+                                                                    <li role="presentation" class="slds-listbox__item">
+                                                                        <div id="option1" class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" role="option">
+                                                                            <span class="slds-media__figure slds-listbox__option-icon">
+                                                                                <span class="slds-icon_container slds-icon-standard-account">
+                                                                                    <lightning:icon iconName="standard:user" size="xx-small"/>&nbsp;
+                                                                                </span>
+                                                                            </span>
+                                                                            <span class="slds-media__body">
+                                                                                <div class="slds-lookup__result-text" data-id="{!item.Id}" data-name="{!item.Name}" data-record="{!index}" onclick="{!c.UpdateProduct }">
+                                                                                    <span class="slds-listbox__option-text slds-listbox__option-text_entity" style="white-space:normal">{!item.Name}</span>
+                                                                                </div>
+                                                                            </span>
+                                                                        </div>
+                                                                    </li>
+                                                                </aura:iteration>
+                                                                
+                                                            </aura:if>     
+                                                        </ul>
+                                                    </div>  
+                                                </div>
+                                            </aura:if>   
+                                        </div> 
+                                    </div>
+                                    
+                                    <div class="{!$Browser.formFactor == 'DESKTOP' ? 'slds-size_1-of-2 slds-p-horizontal_small' : 'slds-size_1-of-1 slds-p-horizontal_small' }">
+                                        <lightning:select name="UOM"  label="UOM" value="{!stk.UOM__c}">
+                                            <aura:iteration items="{!v.uoms}" var="value">
+                                                <option value="{!value}" >{!value}</option>
+                                            </aura:iteration>
+                                        </lightning:select>   
+                                    </div>
+                                    
+                                    
+                                    <div class="{!$Browser.formFactor == 'DESKTOP' ? 'slds-size_1-of-2 slds-p-horizontal_small' : 'slds-size_1-of-1 slds-p-horizontal_small' }">
+                                        <lightning:input type="Number" value="{!stk.Quantity__c}"   autocomplete="off" required ="true" label = "Current Stock" aura:id="myInput" name="myInput" pattern="[0-9]*" />
+                                    </div>
+                                    
+                                    
+                                    <div class="{!'slds-size_1-of-1 slds-p-horizontal_small' }">
+                                        <lightning:textarea label="Comments" value="{!stk.Comments__c}" rows="2" required="true"/>                                        
+                                    </div>
+                                    
+                    
+                                </div>
+                                <aura:set attribute="actions" >
+                                    
+                                    <a onclick="{!c.removeSRow}" data-record="{!index}">
+                                        <lightning:buttonIcon iconName="utility:delete" iconClass="red"  size="x-large" variant="destructive" alternativeText="Delete" />
+                                    </a>
+                                    <lightning:buttonIcon iconName="utility:add" iconClass="green"  size="x-large" variant="success" alternativeText="Add" onclick="{!c.addSRow}"/>
+                                    
+                                </aura:set>
+                            </lightning:card>
+                            </div>
+                        </div> 
+                       
+                    </aura:iteration>
+                    
+                    <div class="border">
+                        
+                        <div class="slds-modal__footer slds-align_absolute-center slds-p-top_small" style="margin:0" >
+                            <lightning:button variant="neutral" label="Cancel" title="Brand action" onclick="{!c.cancelStocks}" />
+                            <lightning:button  variant="brand" label="Save" title="Brand action" onclick="{!c.saveStocks}" />
+                        </div>
+                    </div>
+                </div>
+             
+            </aura:if>
+            
+             <!--=======================================================Outstanding ======================================================-->
+            <aura:if isTrue="{!v.outstandPopup}">
+                <div class="slds-align_absolute-left slds-theme_default slds-p-around_small" style="border-radius: 0.25rem;">
+                  
+                    
+                    
+                    <table class="slds-table slds-table_bordered slds-table_resizable-cols">
+                        <thead>
+                            <tr>
+                                <th class="slds-text-align_center" style="background-color: #f2f2f2;width: 26%;">Voucher Number</th>
+                                <th class="slds-text-align_center" style="background-color: #f2f2f2;width: 27%; padding-left: 10px;">PendingAmt</th>
+                                <th class="slds-text-align_center" style="background-color: #f2f2f2;width: 21%;padding-left: 10px;">Aging</th>
+                                <th class="slds-text-align_center" style="background-color: #f2f2f2;width: 22%;padding-left: 10px;">Due Date</th>
+                            </tr> 
+                        </thead>
+                        <tbody style="width: 100%;">
+                            <aura:iteration items="{!v.outstandingList}" var="itm">
+                                <tr>
+                                    <td class="slds-text-align_center" style="width: 26%;">{!itm.Voucher_Number}</td>
+                                    <td class="slds-text-align_center" style="width: 27%; padding-left: 10px; ">{!itm.Due_Amount_in_Domestic_Currency}</td>
+                                    <td class="slds-text-align_center" style="width: 21%;padding-left: 10px;">{!itm.OverDue_Days}</td>
+                                    <td class="slds-text-align_center" style="width: 22%;padding-left: 10px;">{!itm.Invoice_Due_date}</td>
+                                    
+                                   
+                                </tr>
+                            </aura:iteration>
+                        </tbody>
+                    </table>
+                    
+                    
+                    
+                    
+                </div>
+             
+            </aura:if>
+            
+            
+       
+            
+        </div>
+    </div>
+ 
+    
+    <!-- Creating new lead -->
+    <aura:if isTrue="{!v.isNewCreateLead}">
+        <c:NewLeadPopup onclickChange="{!c.onClickLead}"/>
+    </aura:if>
+
+    <!--============================================== spinner ================================================================================-->
+     <aura:if isTrue="{!v.spinner}"> 
+          <div aura:id="spinnerId" class="slds-spinner_container">
+            <div class="slds-spinner--brand  slds-spinner slds-spinner--large slds-is-relative" role="alert">
+                <span class="slds-assistive-text">Loading...</span>
+                <div class="slds-spinner__dot-a"></div>
+                <div class="slds-spinner__dot-b"></div>
+            </div>
+        </div>
+       <!--  <div >
+             
+             <lightning:spinner class="spins" size="large" variant="brand" alternativeText="Loading" style="height: 100%;" />
+         </div>-->
+    </aura:if>
+  
+</aura:component>

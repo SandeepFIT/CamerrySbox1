@@ -1,0 +1,160 @@
+:host {
+    display: block;
+    font-family: "Roboto", Arial, sans-serif;
+    background-color: #f9fafb;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* Header Section */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(45deg, #0070d2, #005fb2);
+    color: white;
+    padding: 15px 20px;
+    border-radius: 10px;
+}
+
+.header__logo {
+    height: 50px;
+}
+
+.header__title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-align: center;
+    flex: 1;
+}
+
+.header__profile lightning-icon {
+    background-color: white;
+    border-radius: 50%;
+    padding: 5px;
+}
+
+/* Stats Section */
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 20px 0;
+    justify-content: space-evenly;
+}
+
+.stats__card {
+    flex: 1;
+    max-width: 300px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.stats__icon {
+    margin-bottom: 10px;
+    color: #0070d2;
+    display: block;
+}
+
+.stats__card p {
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.stats__card h2 {
+    font-size: 1.8rem;
+    color: #333;
+}
+
+/* Actions Section */
+.actions-section_Desktop{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: space-between;
+    align-items: center;
+}
+.actions-section_Phone{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: space-between;
+    flex-direction: column;
+    align-items: center;
+}
+.search-bar {
+    flex: 2;
+    width: 100%;
+}
+
+.buttons{
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.buttons_Desktop{
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+.buttons_Phone{
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-direction: column;
+}
+
+.action-button {
+    flex: 1;
+}
+
+/* Toggle Section */
+/* .toggle-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+    justify-content: space-between;
+} */
+.toggle-section_Dekstop{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+    /* justify-content: space-between; */
+}
+.toggle-section_Phone{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+    flex-direction: column;
+    /* justify-content: space-between; */
+}
+
+.toggle-container {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+} 
+
+
+/* Table Section */
+.user-table-section {
+    margin-top: 20px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Refresh Button */
+.refresh-btn {
+    align-self: flex-end;
+}

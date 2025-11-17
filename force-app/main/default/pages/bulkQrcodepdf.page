@@ -1,0 +1,28 @@
+<apex:page extensions="QRCodePDFController" 
+           recordSetVar="qrList" 
+           standardController="QR_Code__c"  
+           renderAs="pdf" 
+           standardStylesheets="false" 
+           applyBodyTag="false" 
+           applyHtmlTag="false" 
+           showHeader="false" 
+           lightningStylesheets="false" 
+           >     
+    
+    <pre style="margin:0; line-height:1;">
+<apex:repeat value="{!qrList}" var="qr">
+^XA
+^SZ2^JMA
+^MCY^PMN
+^PW380
+^JZY
+^LH0,0^LRN
+^XZ
+^XA
+^FO128,56^BQN,2,5^FDLA,{!qr.id}/{!qr.Name}^FS
+^FT113,49^CI0^A0N,23,30^FD{!qr.Name}^FS
+^PQ1,0,1,Y
+^XZ
+</apex:repeat>
+</pre>
+</apex:page>

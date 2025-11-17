@@ -1,0 +1,352 @@
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes" access="global" 
+                controller="TargetVSActualCtrl">
+    
+    <aura:attribute name="spinner" type="boolean" default="false"/>
+    <aura:attribute name="periods" type="String[]"/>
+    <aura:attribute name="Cloneperiods" type="String[]"/>
+    <aura:attribute name="selPeriod" type="String"/>
+    <aura:attribute name="managers" type="String[]"/>
+    <aura:attribute name="selMgr" type="String"/>
+    <aura:attribute name="curUserId" type="String"/>
+    <aura:attribute name="users" type="Object[]"/>
+    <aura:attribute name="accounts" type="Object[]"/>
+    <aura:attribute name="logics" type="Object[]"/>
+    <aura:attribute name="targetList" type="object[]" /> 
+    <aura:attribute name="curTargets" type="object[]"/>
+    <aura:attribute name="subTargets" type="object[]"/>
+    <aura:attribute name="userName" type="String" />
+    <aura:attribute name="selTarget" type="String" />
+    <aura:attribute name="CurrentUserProfileName" type="String" />
+    
+    <!--Clone-->
+    <aura:attribute name="selTargetIdClone" type="String" />
+    <aura:attribute name="CloneselPeriod" type="String"/>
+    <aura:attribute name="indexval" type="String"/>
+    <aura:attribute name="targetListforClone" type="object[]" />
+    
+    
+    <aura:attribute name="NotcurUser" type="boolean" default="false"/>
+    <aura:attribute name="AdminLogin" type="boolean" default="false"/>
+    <aura:attribute name="TargetTotal" type="decimal" />
+    <aura:attribute name="oldTarget" type="decimal" />
+    <aura:attribute name="showSubTargets" type="boolean" default="false" />
+    <aura:attribute name="showUserTable" type="boolean" default="false" />
+    <aura:attribute name="showAccTable" type="boolean" default="false" />
+    <aura:attribute name="ClonePopUp" type="boolean" default="false" />
+    
+    <aura:attribute name="MainCat" type="string" default=""/>
+    <aura:attribute name="SelUserProfile" type="string"/>
+    
+    <!--Data Table attribute-->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler>
+    
+    <div class="slds-box slds-theme_default">
+        <!--======================================Heading======================================-->
+        <div class="slds-page-header">
+            <div class="slds-page-header__row">
+                <div class="slds-page-header__col-title slds-align-middle">
+                    <div class="slds-media">
+                        <div class="slds-media__figure">
+                            <lightning:icon size="Medium" iconName="standard:report"/>
+                        </div>
+                        <div class="slds-media__body slds-align-middle"><span style="font-size:18px;font-weight: bold;">Performance Target</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--=============================Buttons and Picklists=================================-->
+        <div class="slds-page-body">
+            <div class="slds-has-flexi-truncate">
+                <div class="slds-grid  slds-wrap slds-grid_pull-padded-xx-small slds-m-bottom--medium">
+                    
+                    <div class="slds-size_1-of-7 slds-p-horizontal_x-small">
+                        <legend class="slds-form-element__legend slds-form-element__label">Select Period</legend>
+                        <lightning:select value="{!v.selPeriod}" required="true"  onchange="{!c.ChangePeriodHndler}" disabled="{!v.selMgr==''}" >
+                            <option value="">choose one...</option>
+                            <aura:iteration items="{!v.periods}" var="item">
+                                <option value="{!item.Id}" selected="{!item.Id==v.selPeriod}">{!item.Name}</option>
+                            </aura:iteration>
+                        </lightning:select>
+                    </div>
+                    
+                    <div class="slds-size_1-of-7 slds-p-horizontal_x-small">
+                        <legend class="slds-form-element__legend slds-form-element__label">Select User</legend>
+                        <lightning:select value="{!v.selMgr}" aura:id="mgrSelect" name="mgrSelect" required="true" onchange="{!c.onSelect}" >
+                            <option value="">choose one...</option>
+                            <aura:iteration items="{!v.users}" var="item">
+                                <option value="{!item.Id}" selected="{!item.Id==v.curUserId}">{!item.Name}</option>
+                            </aura:iteration>
+                        </lightning:select>
+                    </div>
+                    
+                    <div class="slds-align_absolute-center slds-p-top_small btndiv">
+                        <lightning:button variant="destructive" label="Cancel" title="Cancel" onclick="{!c.CancelClick }" />
+                         <aura:if isTrue="{!!v.showSubTargets}">
+                        <lightning:button variant="brand" label="Save" title="Brand action"
+                                          onclick="{!c.save}" />
+                        </aura:if>
+                        
+                    </div>
+                    
+                    <aura:if isTrue="{!v.AdminLogin}">  
+                        <div class="slds-align_absolute-center slds-p-top_small btndiv">
+                            
+                            <lightning:button label="Add New Admin Target"  onclick="{!c.navigateToAddNewTarget}"/>
+                        </div></aura:if>
+                </div>
+                
+            </div>
+        </div>
+        <!--=====================================Tables========================================-->
+        <div class="c-container">
+            <lightning:layout >
+                <aura:if isTrue="{!v.selMgr != ''}">
+                    <div class="tablediv" style="height:500px;overflow:auto">
+                        <lightning:layoutItem >
+                            
+                            <div class="slds slds-p-around_small slds-card"> 
+                                <h2 style="font-size:15px; color:#000000">
+                                    <lightning:icon iconName="standard:lead" size="small" style='background-color:#2d8bc9' alternativeText="Preview" title="Preview" />
+                                    &nbsp;&nbsp;<b>Targets : {!v.userName} </b>
+                                </h2><br/>
+                                <table class="slds-table--cell-buffer c-table " style="border:1px #ddd solid;">
+                                    <thead>
+                                        <tr class="slds-text-heading--label">
+                                           <!--  <th style="background:#ffeded;" class="thd" width="5%">S.No</th>-->
+                                           <!-- <th style="background:#ffeded;" class="thd" width="20%">Clone</th>-->
+                                            <th style="background:#ffeded;" class="thd" width="20%">Target Name</th>
+                                            <th style="background:#ffeded;" class="thd" width="20%">Target Value</th>  
+                                            <th style="background:#ffeded;" class="thd" width="20%">Actual Value</th>                    
+                                            <th style="background:#ffeded;" class="thd" width="20%">Achieved Percentage</th>
+                                            
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <aura:if isTrue="{!v.curTargets.length == 0}">
+                                            <tr>
+                                                <th colspan="5">
+                                                    <div class="slds-truncate"  style="text-align:center">
+                                                        <span style="color:red;padding:10px;font-size:large">No records found!</span>
+                                                    </div>
+                                                </th>
+                                            </tr>
+                                            <aura:set attribute="else">
+                                                <aura:iteration items="{!v.curTargets}" var="t" indexVar="index">
+                                                    <aura:if isTrue="{!t.Account_Id__c == null }">
+                                                        <tr>
+                                                            
+                                                            <th class="thd" rowspan="3">
+                                                                <div class="slds-truncate" >
+                                                                    <a onclick="{!c.showTable}" data-record="{!index}" data-value="{!t.Target_Logic__c}"> {!t.Target_Logic__r.Name} </a>
+                                                                </div>
+                                                            </th>
+                                                            <td class="tdd">
+                                                                <div class="slds-truncate">
+                                                                    <span style="font-size:10px;font-weight:bold">Total: </span>
+                                                                    <lightning:input type="number" name="input2"  value="{!t.Target_Value__c}" disabled="true"/>
+                                                                </div>
+                                                            </td>
+                                                            <td class="tdd">
+                                                                <div class="slds-truncate">
+                                                                    <span style="font-size:10px;font-weight:bold">Total: </span>{!t.Total_Actual__c}
+                                                                </div>
+                                                            </td>
+                                                            <td class="tdd">
+                                                                <div class="slds-truncate">
+                                                                    <span style="font-size:10px;font-weight:bold">Total: </span>{!t.Achieved_Percentage__c}%
+                                                                </div>
+                                                            </td>
+                                                            
+                                                        </tr>
+                                                        <tr>
+                                                            <aura:if isTrue="{!AND(t.Team_s_Target__c != null, t.Team_s_Target__c != 0)}">
+                                                                <td class="tdd">
+                                                                    <div  class="slds-truncate">
+                                                                        <span style="font-size:10px;font-weight:bold">Team: </span>{!t.Team_s_Target__c}
+                                                                    </div>
+                                                                </td>
+                                                                <td class="tdd">
+                                                                    <div class="slds-truncate" >
+                                                                        <span style="font-size:10px;font-weight:bold">Team: </span>{!t.Team_s_Actual__c}
+                                                                    </div>
+                                                                </td>
+                                                                <td class="tdd">
+                                                                    <div  class="slds-truncate">
+                                                                        <span style="font-size:10px;font-weight:bold">Team: </span>
+                                                                        <lightning:formattedNumber value="{!t.Team_s_Actual__c / t.Team_s_Target__c}" style="percent" maximumFractionDigits="2"/>
+                                                                    </div>
+                                                                </td>
+                                                            </aura:if>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="tdd">
+                                                                <div class="slds-truncate" >
+                                                                    <span style="font-size:10px;font-weight:bold">My: </span>{!t.Self_Target__c}
+                                                                </div>
+                                                            </td>
+                                                            <td class="tdd">
+                                                                <div class="slds-truncate" >
+                                                                    <span style="font-size:10px;font-weight:bold">My: </span>{!t.Actual_Value__c}
+                                                                </div>
+                                                            </td>
+                                                            <td class="tdd">
+                                                                <div class="slds-truncate" >
+                                                                    <span style="font-size:10px;font-weight:bold">My: </span>
+                                                                    <lightning:formattedNumber value="{!t.Actual_Value__c / t.Self_Target__c}" style="percent" maximumFractionDigits="2"/>
+                                                                </div>
+                                                            </td>
+                                                            
+                                                        </tr>
+                                                    </aura:if>
+                                                </aura:iteration>
+                                            </aura:set> 
+                                        </aura:if>
+                                    </tbody>
+                                </table>
+                            </div> 
+                            
+                        </lightning:layoutItem>
+                    </div>
+                    
+                    <div class="tablediv" style="height:500px;overflow:auto">
+                        <aura:if isTrue="{!v.showSubTargets}">
+                            <lightning:layoutItem >
+                                
+                                <div class="slds slds-p-around_small slds-card"> 
+                                    <h2 style="font-size:15px; color:#000000;">
+                                        <lightning:icon iconName="standard:lead" size="small" style='background-color:#2d8bc9' alternativeText="Preview" title="Preview" />
+                                       &nbsp; &nbsp;<b>Targets : {!v.selTarget} </b>
+                                    </h2><br/>
+                                    <aura:if isTrue="{!v.subTargets.length != 0}">
+                                        
+                                        
+                                        
+                                        <div class="box-container"  data-option="Executive Target">
+                                            <p class="box-text"><b>Executive Target</b></p>
+                                        </div>
+                                        
+                                        <!--===============Executive Target Assignment==============-->                                      
+                                        <aura:if isTrue="{!v.showUserTable}">
+                                            <table class="slds-table--cell-buffer c-table" style="border:1px #ddd solid;">
+                                                <thead>
+                                                    <tr class="slds-text-heading--label">
+                                                        <th style="background:#ffeded;" class="thd" width="25%">User</th>
+                                                        <th style="background:#ffeded;" class="thd" width="25%">Target Value</th>  
+                                                        <th style="background:#ffeded;" class="thd" width="25%">Actual Value</th>   
+                                                        <th style="background:#ffeded;" class="thd" width="25%">Achieved Percentage</th>
+                                                        
+                                                    </tr>
+                                                </thead>
+                                                <tbody>                                                    
+                                                    <aura:iteration items="{!v.subTargets}" var="t" indexVar="index">
+                                                        <aura:if isTrue="{!AND(t.Account_Id__c == null,t.Executive_Id__c != null)}">
+                                                            <tr>
+                                                                <th  class="thd">
+                                                                    <div class="slds-truncate" >
+                                                                        <aura:if isTrue="{!t.Target__r.Executive__r.Name != null}">{!t.Target__r.Executive__r.Name}
+                                                                            <aura:set attribute="else">{!t.UserName} </aura:set>
+                                                                        </aura:if>
+                                                                    </div>
+                                                                </th>
+                                                                <td class="tdd">
+                                                                    <div class="slds-truncate"   data-record="{!index}"  onchange="{!c.handleTarget}">
+                                                                        <lightning:input type="number" name="input2"  value="{!t.Target_Value__c}"  disabled="{!v.NotcurUser}"/>
+                                                                    </div>
+                                                                </td>
+                                                                <td class="tdd">
+                                                                    <div class="slds-truncate">{!t.Total_Actual__c}</div>
+                                                                </td>
+                                                                <td class="tdd">
+                                                                    <div class="slds-truncate">{!t.Achieved_Percentage__c}%</div>
+                                                                </td>
+                                                            </tr>
+                                                        </aura:if>
+                                                    </aura:iteration>
+                                                </tbody>
+                                            </table>
+                                        </aura:if>
+                                        <!--===============Customer Target Assignment==============-->
+                                        <aura:if isTrue="{!v.showAccTable}">
+                                            <table class="slds-table--cell-buffer c-table" style="border:1px #ddd solid;">
+                                                <thead>
+                                                    <tr class="slds-text-heading--label">
+                                                        <!--  <th style="background:#ffeded;" class="thd" width="5%">S.No</th>-->
+                                                        <th style="background:#ffeded;" class="thd" width="25%">Customer</th>
+                                                        <th style="background:#ffeded;" class="thd" width="25%">Target Value</th>  
+                                                        <th style="background:#ffeded;" class="thd" width="25%">Actual Value</th>                    
+                                                        <th style="background:#ffeded;" class="thd" width="25%">Achieved Percentage</th>
+                                                        
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    
+                                                    
+                                                    <aura:iteration items="{!v.subTargets}" var="t" indexVar="index">
+                                                        <aura:if isTrue="{!t.Account_Id__c != null}">
+                                                            <tr>
+                                                                <th class="thd">
+                                                                    <div class="slds-truncate" >
+                                                                        <aura:if isTrue="{!t.Account__r.Name != null}">
+                                                                            {!t.Account__r.Name}<br/>
+                                                                            {!t.Account__r.Customer_Preference__c}
+                                                                            <aura:set attribute="else">
+                                                                                {!t.AccountName}<br/>
+                                                                                {!t.CustomerPref}
+                                                                                
+                                                                            </aura:set>
+                                                                        </aura:if>
+                                                                    </div>
+                                                                </th>
+                                                                <td class="tdd">
+                                                                    <div class="slds-truncate"  onchange="{!c.handleTarget}" data-record="{!index}">
+                                                                        <lightning:input type="number" name="input2"  value="{!t.Target_Value__c}"  disabled="{!v.NotcurUser}"/>
+                                                                    </div>
+                                                                </td>
+                                                                <td class="tdd">
+                                                                    <div class="slds-truncate">{!t.Actual_Value__c}</div>
+                                                                </td>
+                                                                <td class="tdd">
+                                                                    <div class="slds-truncate">{!t.Achieved_Percentage__c}%</div>
+                                                                </td>
+                                                            </tr>
+                                                        </aura:if>
+                                                    </aura:iteration>
+                                                    
+                                                </tbody>
+                                            </table>
+                                        </aura:if>
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        <div class="slds-align_absolute-center slds-p-top_small btndiv">
+                                           <button variant="brand" label="Done" title="Brand action" 
+                                                              class="slds-button slds-button_neutral slds-button_large custom-button-style1"
+                                                   onclick="{!c.doneClick}" style="width:82px;">Done</button>
+                                            
+                                        </div>
+                                        
+                                        <aura:set attribute="else">
+                                            <div class="slds-truncate"  style="text-align:center">
+                                                <span style="color:red;padding:10px;font-size:large">No records found!</span>
+                                            </div>
+                                        </aura:set>
+                                    </aura:if>
+                                </div> 
+                                
+                            </lightning:layoutItem> 
+                        </aura:if>
+                    </div>
+                </aura:if>
+            </lightning:layout>
+        </div>
+    
+        <!--====================================Spinner========================================-->
+        <aura:if isTrue="{!v.spinner}">
+            <lightning:spinner class="spins" size="small" variant="brand"  alternativeText="Loading" />
+            
+        </aura:if>
+    </div>
+    
+</aura:component>

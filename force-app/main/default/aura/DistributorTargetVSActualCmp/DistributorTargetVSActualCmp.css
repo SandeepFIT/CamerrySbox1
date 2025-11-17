@@ -1,0 +1,36 @@
+.THIS .box-container {
+    height: 30px; 
+    width: 100%; /* Width of the box */
+    background-color: #2d8bc9; /* Background color of the box */
+    box-sizing: border-box; /* Include border in width calculation */
+    margin: 0 auto; /* Center the box horizontally */
+     display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 20px;
+    cursor: pointer; 
+    margin-bottom: 5px;
+    margin-top: 5px;
+}
+.THIS .box-text {
+    color: white; /* Text color */
+}
+
+.THIS .custom-button-style1 {
+    color: #FDFEFE;
+    border: none; /* Remove button border */
+    border-radius: 20px; /* Add border radius for rounded corners */
+    padding: 10px 20px;
+    margin: 3px;
+    border-radius: 20px;
+    line-height: 1.0;
+}
+.THIS .custom-button-style1.save {
+      
+    background-color: #2980B9; /* Purple color for Ticket button */
+}
+
+.THIS .custom-button-style1.checkout {
+       
+    background-color: #D68910; /* Emerald color for Checkout button */
+}

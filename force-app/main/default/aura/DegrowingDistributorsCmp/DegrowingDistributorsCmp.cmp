@@ -1,0 +1,107 @@
+<aura:component controller="DegrowingDistributorsApex" 
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId" access="global" >
+    
+    <aura:attribute name="startDate1" type="Date" />
+    <aura:attribute name="endDate1" type="Date" />
+    <aura:attribute name="startDate2" type="Date" />
+    <aura:attribute name="endDate2" type="Date" />
+    <aura:attribute name="users" type="object[]" />
+    <aura:attribute name="LogList" type="object[]" />
+    <aura:attribute name="AttList" type="object[]" />
+    <aura:attribute name="AttList1" type="List" />
+    <aura:attribute name="UserName" type="String" />
+    <aura:attribute name="contnt" type="boolean"  default="true"/>
+    <aura:attribute name="productListExcel" type="object[]" />
+    <aura:attribute name="NoPrevious" type="boolean" default="false"/>
+    <aura:attribute name="NoNext" type="boolean" default="false"/>
+    <aura:attribute name="Spinner" type="boolean" default="false"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler>
+    <aura:attribute name="columns" type="List" default="[]"/>
+    
+    <aura:html tag="style">
+        .slds-modal__container {
+            max-width: 80rem !important;
+            width: 100% !important;
+            padding-top: 10px;
+        }
+        .slds-grid_align-end, .slds-grid--align-end {
+            justify-content: center;
+        }
+        .slds-th__action {
+            display: flex;
+            padding: var(--lwc-tableCellSpacing, 0.25rem 0.5rem);
+            height: 2rem;
+            align-items: center;
+            align-content: center;
+            text-align: center;
+            justify-content: center;
+            width: fit-content;
+        }
+        .custom-background {
+            background-color: #f4f6f9; /* Light grey background color */
+            padding: 20px; /* Padding for some spacing */
+            border-radius: 10px; /* Rounded corners */
+        }
+    </aura:html>
+    
+    <div class="slds-grid slds-grid_vertical slds-grid_align-center slds-p-around_medium custom-background">
+        <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate" style="text-align:center">
+            <b>Degrowing Distributors</b>
+        </h2>
+        <br/>
+
+        <div class="slds-grid slds-wrap">
+            <div class="slds-col slds-size_1-of-2">
+                <div class="slds-box slds-p-around_medium">
+                    <h3 class="slds-text-heading_small">Block 1</h3>
+                    <div class="slds-grid slds-gutters">
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning:input type="date" class="slds-inputselect-size slds-form-element__label ft-date-picker" label="Select Start Date" aura:id="mystartdate" value="{!v.startDate1}" onchange="{!c.newInput}" />
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning:input type="date" class="slds-inputselect-size slds-form-element__label ft-date-picker" label="Select End Date" aura:id="myEnddate" value="{!v.endDate1}" onchange="{!c.newInput}" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slds-col slds-size_1-of-2">
+                <div class="slds-box slds-p-around_medium">
+                    <h3 class="slds-text-heading_small">Block 2</h3>
+                    <div class="slds-grid slds-gutters">
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning:input type="date" class="slds-inputselect-size slds-form-element__label ft-date-picker" label="Select Start Date" aura:id="mystartdate2" value="{!v.startDate2}" onchange="{!c.newInput}" />
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning:input type="date" class="slds-inputselect-size slds-form-element__label ft-date-picker" label="Select End Date" aura:id="myEnddate2" value="{!v.endDate2}" onchange="{!c.newInput}" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slds-m-top_medium">
+            <aura:if isTrue="{!v.contnt}">  
+                <button class="slds-button slds-button_neutral" onclick="{!c.fetchSalesData}">Search</button>
+                <aura:set attribute="else">
+                    <button class="slds-button slds-button_brand" title="Brand action" onclick="{!c.abc}">Export</button>
+                </aura:set>
+            </aura:if> 
+        </div>
+        
+             <div><br/></div>
+       <!-- <aura:if isTrue="{!!v.contnt}">-->
+            <div class="TableCss">
+                <lightning:datatable aura:id="approvalRecordsTableId"
+                                     columns="{!v.columns}"
+                                     data="{!v.AttList}"
+                                     keyField="workItemId"
+                                     wrapText="true"
+                                     selectableRows="false"
+                                     hideCheckboxColumn="true"
+                                     showRowNumberColumn="true"></lightning:datatable>
+            </div>
+        <!--</aura:if>-->
+    </div>
+    
+</aura:component>

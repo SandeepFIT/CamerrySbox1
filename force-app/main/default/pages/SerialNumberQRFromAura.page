@@ -1,0 +1,8 @@
+<apex:page controller="SerialNumberQRFromAuraController" 
+           contentType="application/octet-stream" 
+           cache="true">
+    <apex:facet name="header"> 
+        <meta http-equiv="Content-Disposition" content="attachment; filename=SerialNumbers.txt"/>
+    </apex:facet>
+    <apex:outputText value="{!zplData}" escape="false"/>
+</apex:page>

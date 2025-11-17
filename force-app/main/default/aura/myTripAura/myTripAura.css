@@ -1,0 +1,189 @@
+.THIS .spins::after {
+    position: absolute;
+    content: 'Please wait while loading';
+    width: 100%;
+    text-align: center;
+    top: calc(50% + 3em);
+    font-weight: bold;
+    height: 100%;
+}
+.THIS.slds-spinner_container {  
+    z-index: 10000;
+    position: fixed;   
+}
+
+.THIS.multi-line-option {
+  white-space: nowrap; /* Prevent wrapping within dropdown */
+  overflow: hidden; /* Hide overflow text */
+  text-overflow: ellipsis; /* Add ellipsis (...) for truncation */
+}
+
+.THIS.border {
+    /* Add the border style here */
+    border-style: solid;
+    border-width: 0.5px;
+    border-color: rgba(50, 50, 93, 0.25);
+    border-radius: 5px;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
+}
+
+
+.THIS.image-container {
+    width: 20px; /* Fixed width for the container */
+    height:  10px; /* Let the height adjust according to the image */
+}
+.THIS.image-container img {
+    width: 50%; /* Make the image fill the container */
+    height: 50%; /* Ensure the image fills the container vertically */
+    object-fit: cover; /* Maintain aspect ratio while covering the container */
+}
+.THIS .customHeight{
+    height : 35rem;
+    max-height : 35rem;
+}
+.THIS .dropdown_lookdown  {
+    border: 1px solid #ccc;
+}
+.THIS .retWidth{
+    height: 21rem;
+}
+.THIS .slds_h3_height{
+    height: 33px;
+}
+.THIS .slds-combobox.slds-dropdown-trigger.slds-dropdown-trigger_click .slds-dropdown {
+    width: 600px; /* Set the width to be the same as the input field */
+}
+
+.THIS .slds-listbox {
+    max-width: 600px; /* Set the maximum width to be the same as the input field */
+}  
+
+.THIS .custom-button-style {
+    /* Add your custom button styles here */
+    background-color:#F39C12 ; /* Example background color */
+    color: #fff; /* Example text color */
+    border: none; /* Remove button border */
+    border-radius: 20px; /* Add border radius for rounded corners */
+    padding: 10px 20px; /* Adjust padding as needed */
+    margin: 0px;
+    line-height: 1.0;/* Add margin between buttons */
+}
+
+/* Optional: Add a specific style for the yellow background */
+.THIS .slds-button_neutral.custom-yellow-background {
+    background-color: #ff9900 !important;
+    color: #FFFFFF !important;
+    /* Add any additional styles as needed */
+}
+
+.THIS .custom-button-style1 {
+    color: #FDFEFE;
+    border: none; /* Remove button border */
+    border-radius: 20px; /* Add border radius for rounded corners */
+    padding: 10px 20px;
+    margin: 3px;
+    border-radius: 20px;
+    line-height: 1.0;
+}
+
+.THIS .custom-button-style1.order {
+    
+    background-color: #2980B9 ; /* Blue color for Order button */
+}
+
+.THIS .custom-button-style1.competitor {
+      
+    background-color: #2980B9; /* Red color for Competitor button */
+}
+
+.THIS .custom-button-style1.stock {
+      
+    background-color: #2980B9; /* Green color for Stock button */
+}
+
+.THIS .custom-button-style1.followup {
+     
+    background-color: #2980B9; /* Yellow color for Followup button */
+}
+
+.THIS .custom-button-style1.ticket {
+      
+    background-color: #2980B9; /* Purple color for Ticket button */
+}
+
+.THIS .custom-button-style1.checkout {
+       
+    background-color: #D68910; /* Emerald color for Checkout button */
+}
+
+.THIS .backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 999;
+}
+
+.THIS .popup {
+    position: absolute;
+    top: calc(50% + 50px); /* Adjust the value based on your desired position */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.5);
+    
+    /* Adjust width and height */
+    width: 300px; /* Adjust to your desired width */
+    max-height: 400px; /* Adjust to your desired max height */
+    overflow-y: auto; /* Add scrollbar if content exceeds max height */
+}
+
+
+.THIS .close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+
+.THIS .highlight-required-message {
+    color: #e60000; /* Red text color */
+    font-size: 0.75rem; /* Smaller text */
+    margin-top: 0.05rem;
+}
+
+
+
+
+          
+.THIS .slds-scrollable .icon-margin-down{
+    top:1rem;
+}
+/* Use inline CSS or static resource */
+.THIS .mobileCancel,
+.THIS .mobileTitle,
+.THIS .mobileSave {
+    font-family: var(--lwc-fontFamily);
+            font-style: normal;
+            font-weight: var(--lwc-fontWeightRegular, 400);
+                font-size: var(--slds-c-modal-heading-font-size, 1rem); /* 16px */
+                }
+                
+                
+.THIS.full-height {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+                
+.THIS .error-highlight {
+    border: 2px solid red;
+    border-radius: 6px;
+    padding: 4px;
+}

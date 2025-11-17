@@ -1,0 +1,157 @@
+<template>
+    <template lwc:if={isLoading}>
+        <c-on-loading-screen></c-on-loading-screen>
+    </template>
+    <template lwc:else>
+
+        <!-- Header Section -->
+        <div class="header">
+            <template lwc:if={isDesktop}>
+                <img src={logo} alt="Logo" class="header__logo" />
+            </template>
+            <h1 class="header__title">User Guide Management</h1>
+            <div class="header__profile">
+                <lightning-icon icon-name="utility:user" size="medium"></lightning-icon>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <template lwc:if={isDetailsToShow}>
+            <section class="stats">
+                <div class="stats__card">
+                    <lightning-icon icon-name="utility:chart" size="medium" class="stats__icon"></lightning-icon>
+                    <p>Total Licenses</p>
+                    <h2>{totalLicenses}</h2>
+                </div>
+                <div class="stats__card">
+                    <lightning-icon icon-name="utility:success" size="medium" class="stats__icon"></lightning-icon>
+                    <p>Used Licenses</p>
+                    <h2>{usedLicenses}</h2>
+                </div>
+                <div class="stats__card">
+                    <lightning-icon icon-name="utility:clock" size="medium" class="stats__icon"></lightning-icon>
+                    <p>Remaining Licenses</p>
+                    <h2>{pendingLicenses}</h2>
+                </div>
+            </section>
+        </template>
+
+        <!-- Search & Actions Section -->
+        <section class={actionButtonClass}>
+            <template lwc:if={isDetailsToShow}>
+                <div class="search-bar">
+                    <lightning-input
+                        class="search-input"
+                        placeholder="Search users (e.g., name, email, phone, employee code, state, rsm/zsm name)"
+                        type="search"
+                        value={searchUser}
+                        onchange={searchText}>
+                    </lightning-input>
+                </div>
+            </template>
+            <div class="buttons slds-m-top_small">
+                <lightning-button
+                    variant="neutral"
+                    label="Guide"
+                    icon-name="utility:download"
+                    class="action-button"
+                    onclick={handleDownloadGuide}>
+                </lightning-button>
+                <template lwc:if={isAdmin}>
+                    <template lwc:if={isDesktop}>
+                        <lightning-button
+                            variant="brand"
+                            label="User"
+                            icon-name="utility:add"
+                            class="action-button"
+                            onclick={navigateToUserNewPage}>
+                        </lightning-button>
+                        <lightning-button
+                            variant="neutral"
+                            label="Role"
+                            icon-name="utility:settings"
+                            class="action-button"
+                            onclick={navigateToRole}>
+                        </lightning-button>
+                    </template>
+                </template>
+            </div>
+        </section>
+
+        <!-- Active/Inactive Toggle Section -->
+        <template lwc:if={isDetailsToShow}>
+            <section class={statsCardClass}>
+                    <div class="toggle-container">
+                        <lightning-input
+                            class="toggle-switch"
+                            checked={isToggled}
+                            type="toggle"
+                            onchange={toggleButton}>
+                        </lightning-input>
+                        <lightning-button
+                            class="refresh-btn slds-m-bottom_x-small"
+                            icon-name="utility:refresh"                
+                            onclick={refreshUser}>
+                        </lightning-button>
+                        
+                    </div>
+                <div class="toggle-container">
+                    <template lwc:if={isAdmin}>
+                        <template lwc:if={isToggled}>
+
+                            <lightning-button
+                                    label="Deactivate Users"
+                                    icon-name="utility:ban"
+                                    variant="neutral"
+                                    class="slds-m-bottom_x-small"
+                                    disabled={isDeactiveUsers}
+                                    onclick={deactivateUser}>
+                                </lightning-button>
+        
+                            <lightning-button
+                                label="Reset Password"
+                                icon-name="utility:password"
+                                variant="brand"
+                                class="slds-m-bottom_x-small"
+                                disabled={isDeactiveUsers}
+                                onclick={resetPasswords}>
+                            </lightning-button>
+                        </template>
+                        <template if:false={isToggled}>
+                            <lightning-button
+                                label="Activate Users"
+                                icon-name="utility:check"
+                                variant="neutral"
+                                class="slds-m-bottom_x-small"
+                                disabled={isActiveUsers}
+                                onclick={activateUser}>
+                            </lightning-button>
+                        </template>
+                    </template>               
+                </div>
+                
+            </section>
+
+            <!-- User Table Section -->
+            <section class="user-table-section">
+                <lightning-datatable
+                    key-field="id"
+                    data={data}
+                    enable-infinite-loading
+                    onloadmore={handleLoadMore}
+                    row-number-offset={rowOffset}
+                    suppress-bottom-bar
+                    hide-checkbox-column={hideCheckBox}
+                    columns={columns}
+                    onrowaction={handleRowAction}
+                    onrowselection={settingIds}
+                    
+                    default-sort-direction={defaultSortDirection}
+                    sorted-direction={sortDirection}
+                    sorted-by={sortedBy}
+                    onsort={onHandleSort}>
+                </lightning-datatable>
+            </section>
+        </template>
+    </template>
+</template>

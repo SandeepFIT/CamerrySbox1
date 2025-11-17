@@ -1,0 +1,354 @@
+<aura:component controller="ExpenseNew"
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickActionWithoutHeader,lightning:actionOverride"  access="global" >
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler>
+    <aura:attribute name="options" type="List" default="[{ label: 'Auto', value: 'Auto' },{ label: 'Bike', value: 'Bike' },{ label: 'Bus', value: 'Bus' },{ label: 'Car', value: 'Car' },{ label: 'Flight', value: 'Flight' },{ label: 'Others', value: 'Others' }]"/>
+    <aura:attribute name="mindate" type="Date" />
+    
+    <aura:attribute name="recordId" type="string" />
+    <aura:attribute name="showexpense" type="boolean" default="true"/>
+    <aura:attribute name="showUpdate" type="boolean" default="false"/>
+    <aura:attribute name="yesterdayExp" type="boolean" default="false"/>
+    <aura:attribute name="showUpload" type="boolean" default="false"/>
+    <aura:attribute name="currentsetp" type="integer" default="1"/>
+    <aura:attribute name="inprogress" type="integer" />
+    <aura:attribute name="planned" type="integer" />
+    <aura:attribute name="listId" type="string"/>
+    <aura:attribute name="Expense" type="object" default="{}" /> 
+    <aura:attribute name="expItems" type="Object[]" default="[]"/>
+    <aura:attribute name="expTypes" type="Object[]" />
+    <aura:attribute name="ModTrans" type="Object[]" />
+    <aura:attribute name="AllowanceTypes" type="Object[]" />
+    <aura:attribute name="PriceperKM" type="Map"/>
+    <aura:attribute name="expCity" type="Object[]" />
+    <aura:attribute name="expLimit" type="List" />
+    <aura:attribute name="GrandTotal" type="Decimal" default="0.00" />
+    <aura:attribute name="newExpense" type="boolean" default="true"/>
+    <aura:attribute name="Isdisabled" type="boolean" default="false"/>
+    <aura:attribute name="OrgFrmDate" type="Date" />
+    <aura:attribute name="DeleteExpLine" type="List"/>
+    <aura:attribute name="IsButtondisabled" type="boolean" default="false"/>
+    
+    
+    
+    <aura:attribute name="LodgingAmount" type="integer" />
+    <aura:attribute name="SpecialAllownace" type="integer" />
+    <aura:attribute name="explimitval" type="integer" />
+    <aura:attribute name="ProfileName" type="string" />
+    <aura:attribute name="DailyLogs" type="Object[]" default="[]"/>
+    <aura:attribute name="BackDatedEntry" type="String" />
+    <aura:attribute name="currentUserID" type="String" />
+    <aura:attribute name="Approver" type="String" />
+    <aura:attribute name="perKMChargeCar" type="integer" />
+    <aura:attribute name="perKMChargeBike" type="integer" />
+    <aura:attribute name="DAAmount" type="integer" />
+    <aura:attribute name="startDateMax" type="Date" />
+    <aura:attribute name="disableStartDate" type="boolean" default="false"/>
+    
+    
+    <aura:attribute name="WhippingCreamTeam" type="boolean" default="false"/>
+    <aura:attribute name="StayType" type="Object[]" default="[]" />
+    <aura:attribute name="WithStayDA"  type="integer" default="0"/>
+    <aura:attribute name="WithoutStayDA"  type="integer" default="0"/>
+    <aura:attribute name="OwnerDepartment"  type="string" default=""/>
+    <aura:attribute name="spinner" type="boolean" default="false"/>
+    
+    <force:recordData aura:id="recordLoader"
+                      recordId="{!v.recordId}"
+                      fields="Id,Name,Expense_From_Date__c,Expense_To_Date__c,TA_Amount__c,DA_Amount__c,others_Amount__c,	Total_Expense_Amount__c,Total_Amount__c,Comments__c"
+                      targetFields="{!v.Expense}"
+                      mode="EDIT"
+                      />
+    
+    <aura:html tag="style">
+        .slds-p-around–medium {
+        padding: 0rem !important;
+        }
+        .slds-modal__content{
+        overflow-y:hidden !important;
+        height:unset !important;
+        max-height:unset !important;
+        }
+        .cuf-content {
+        padding: 0 0rem !important;
+        }
+        .toastMessage.forceActionsText{
+        white-space : pre-line !important;
+        }
+        .slds-card__container-custom {
+        background-color: #f3f3f2;
+        box-shadow: none;
+        padding-top:0;
+        padding-bottom:0;
+        margin-top:0;
+        margin-bottom:0;
+        }
+        @media only screen and (max-width: 768px) {
+        .border {
+        /* Add the border style here */
+        border-style: solid;
+        border-width: 0.5px;
+        border-color: rgba(50, 50, 93, 0.25);
+        border-radius: 5px;
+        box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
+        }
+        }
+    </aura:html>
+   
+    
+    <div class="modal-header slds-modal__header slds-size_1-of-1" >
+        <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate"> <b> New Expense</b></h2><br/>
+        <lightning:progressIndicator currentStep="{!v.currentsetp}" type="path" variant="base">
+            <lightning:progressStep label="Expense Details" value="1"/>
+            <lightning:progressStep label="Upload Files" value="2"/>
+        </lightning:progressIndicator>
+        
+    </div>
+    
+    <div class="slds-modal__content slds-p-around--medium">
+        <!--header-->
+        <div class="border">
+            <lightning:card class="{!$Browser.formFactor=='DESKTOP' ? 'slds-p-horizontal_x-small groove' :'slds-p-horizontal_x-small groove border'}"  >
+                <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                    <div class="slds-size_1-of-2 slds-p-horizontal_x-small">
+                        <lightning:input  aura:id="field1" label="Start Date" type="date" required="true" value="{!v.Expense.Expense_From_Date__c}" messageWhenValueMissing="Please Enter Expense Start Date" disabled="{!OR(v.Isdisabled,v.disableStartDate)}" onchange="{!c.ValidateDate}"/>
+                    </div>
+                    <div class="slds-size_1-of-2 slds-p-horizontal_x-small">
+                        <lightning:input label="End Date" type="date"  value="{!v.Expense.Expense_To_Date__c}" disabled="true"/>
+                    </div>
+                </div>
+                
+                <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                    <div class="slds-size_1-of-1 slds-p-horizontal_x-small">
+                        <lightning:textarea aura:id="field1" name="Expense Comments" value="{!v.Expense.Comments__c}" label="Expense Comments"  disabled="{!v.Isdisabled}"/>
+                    </div>
+                </div>
+                
+                <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                    <div class="slds-size_1-of-2 slds-p-horizontal_x-small">
+                        <lightning:input label="TA Amount" type="number" disabled="true" value="{!v.Expense.TA_Amount__c}" formatter="currency" step="0.01"/>
+                    </div>
+                    <div class="slds-size_1-of-2 slds-p-horizontal_x-small">
+                        <lightning:input label="DA Amount" type="number" disabled="true" value="{!v.Expense.DA_Amount__c}" formatter="currency" step="0.01"/>
+                    </div>
+                </div>
+                
+                <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                    <div class="slds-size_1-of-2 slds-p-horizontal_x-small">
+                        <lightning:input label="Other Expense Amount" type="number" disabled="true" value="{!v.Expense.others_Amount__c}" formatter="currency" step="0.01"/>
+                    </div>
+                    <div class="slds-size_1-of-2 slds-p-horizontal_x-small">
+                        <lightning:input label="Total Expense Amount" type="number" disabled="true" value="{!v.Expense.Total_Expense_Amount__c}" formatter="currency" step="0.01"/>
+                    </div>
+                </div>
+                
+            </lightning:card>
+        </div> 
+        <!--Day by Expense -->
+        <div class="slds_CustomClass slds-m-vertical_medium " >
+            <div class="slds-text-color_inverse slds-text-align_center">Day by expense</div>
+        </div>
+        <!--Expense LineItems-->
+        <aura:iteration items="{!v.expItems}" var="exp" indexVar="index">
+            <div class="border">
+                <div class="slds-m-around_small" style="margin:0">
+                    <lightning:card class="slds-p-horizontal_x-small groove" >
+                        
+                        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                            <!--Expense Date-->
+                            <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}"  data-index="{!index}" data-id="{!index}">
+                                <lightning:input label="Expense Date"  aura:id="field1" value="{!exp.Expense_Date__c}" title="{!index}" min="{!v.Expense.Expense_From_Date__c}"  max="{!v.Expense.Expense_To_Date__c}" type="date" required="true"  messageWhenValueMissing="Please Enter Date" disabled="{!v.Isdisabled}" onchange="{!c.ValidateLog1}"/>
+                            </div>
+                            
+                            <!--Expense Type-->
+                            <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}"  data-index="{!index}" data-id="{!index}" >
+                                <lightning:select label="Expense Type"   value="{!exp.Expense_Type__c}"    required="true"  messageWhenValueMissing="Select Expense Type" title="{!index}" disabled="true">
+                                    <option value="">Select Expense Type</option>
+                                    <aura:iteration items="{!v.expTypes}" var="val">
+                                        <option value="{!val}"> {!val}</option>
+                                    </aura:iteration>
+                                </lightning:select>
+                            </div>
+                           
+                            <!--From-->
+                            <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}"  data-index="{!index}" data-id="{!index}">
+                                <lightning:input  aura:id="field1"  label="From " type="text" value="{!exp.City__c}"  required="true"  messageWhenValueMissing="Please enter from location" disabled="{!v.Isdisabled}"/>
+                            </div>
+                           
+                            <!--To-->
+                            <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}"  data-index="{!index}" data-id="{!index}">
+                                <lightning:input  aura:id="field2" label="To" type="text" value="{!exp.Area_Name__c}"  messageWhenValueMissing="Please enter to location" disabled="{!v.Isdisabled}"/>
+                            </div>
+                           
+                            <!--Allownce Type-->
+                            <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}"  data-index="{!index}" data-id="{!index}">
+                                <lightning:select label="Allowance Type"  aura:id="field1" value="{!exp.Allowance_Type__c}"   required="true"  messageWhenValueMissing="Select Allowance Type" title="{!index}" onchange="{!c.RecalculateAmount}"  disabled="{!OR(exp.Expense_Type__c == '',v.Isdisabled)}">
+                                    <option value="">Select Allowance Type</option>
+                                    <aura:iteration items="{!v.AllowanceTypes}" var="val">
+                                        <option value="{!val}"> {!val}</option>
+                                    </aura:iteration>
+                                </lightning:select>
+                            </div>
+                           
+                            <!--TA Type Mode of Transport -->
+                            <aura:if isTrue="{!exp.Allowance_Type__c == 'TA'}">
+                                <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}" >
+                                    <lightning:select label="Mode of Transport" title="{!index}" aura:id="field1" value="{!exp.Mode_of_transport__c}"   required="true"  messageWhenValueMissing="Select Mode of Transport" onchange="{!c.calculateAmount}" disabled="{!OR(exp.Allowance_Type__c == '',v.Isdisabled)}">
+                                        <option value="">Select Mode of Transport</option>
+                                        <aura:iteration items="{!v.ModTrans}" var="val">
+                                            <option value="{!val}"> {!val}</option>
+                                        </aura:iteration>
+                                    </lightning:select> 
+                                </div>
+                            </aura:if>
+                            
+							<!--When Mode of Transport is Car or Bike-->
+                            <aura:if isTrue="{!AND(exp.Allowance_Type__c == 'TA',OR(exp.Mode_of_transport__c == '',OR(exp.Mode_of_transport__c == 'Car',exp.Mode_of_transport__c == 'Bike')))}">
+                                <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}" >
+                                   <!-- <label class="slds-form-element__label">Distance Travelled
+
+                                    </label>
+                                           <lightning:helptext
+                                                            content="You can manually adjust the calculated distance by entering a value greater than the system-calculated distance. 
+                                                                     For example, if the system calculated distance is 100 kilometers, you can enter a value of 120 kilometers to account
+                                                                 for additional distance traveled."
+                                                        style="padding-bottom: 10px;"  /> -->
+                                    
+                                    <lightning:input aura:id="field1" label="Distance Travelled" required="true" type="number" value="{!exp.Total_KM__c}" title="{!index}"  onchange="{!c.calculateAmount}" 
+                                                     messageWhenValueMissing="Enter total distance travelled" disabled="{!OR(exp.Mode_of_transport__c == '',v.Isdisabled)}"/>
+                                </div>
+                                
+                                <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}"   >
+                                    <lightning:input label="Amount" type="number" value="{!exp.Amount__c}" formatter="currency" step="0.01"  disabled="true"/>
+                                </div>
+                                <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}" >
+                                    <lightning:input label="System Calculated Distance" type="number"  step="0.01"  value="{!exp.Calculated_KM__c}"  disabled="true"/>
+                                </div>
+    
+                            </aura:if>
+                           
+                            <!--When Mode of Transport is not car and bike-->
+                            <aura:if isTrue="{!AND(exp.Allowance_Type__c == 'TA',AND(exp.Mode_of_transport__c != '',AND(exp.Mode_of_transport__c != 'Car',exp.Mode_of_transport__c != 'Bike')))}">
+                                <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}" data-index="{!index}"  onkeyup="{!c.getGrandTotal}" >
+                                    <lightning:input label="Amount" type="number" value="{!exp.Amount__c}"  required="true"   formatter="currency" step="0.01"  disabled="{!OR(exp.Mode_of_transport__c == '',v.Isdisabled)}"/>
+                                </div>
+                            </aura:if>
+                           
+                            <!--DA for Whipping Cream Team-->
+                            <aura:if isTrue="{!AND(OR(v.OwnerDepartment=='Whipping Cream', AND(v.ProfileName!='Area Sales Officer',v.ProfileName!='Area Sales Manager')),exp.Allowance_Type__c == 'DA')}">
+                                <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small ' : 'slds-size_1-of-2 slds-p-horizontal_small'}" data-index="{!index}" data-id="{!index}">
+                                    <lightning:select label="Stay Type"  aura:id="field1" value="{!exp.Stay_Type__c}" required="true" 
+                                                      messageWhenValueMissing="Select stay type" title="{!index}" onchange="{!c.StayTypeChange}" 
+                                                      disabled="{!OR(exp.Allowance_Type__c == '',v.Isdisabled)}">
+                                        <option value="">Select stay type</option>
+                                        <aura:iteration items="{!v.StayType}" var="val">
+                                            <option value="{!val}">{!val}</option>
+                                        </aura:iteration>
+                                    </lightning:select>
+                                </div>
+                                <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}" data-index="{!index}" >
+                                    <lightning:input  aura:id="field1" label="Amount" type="number" value="{!exp.Amount__c}" formatter="currency" step="0.01" required="true"   messageWhenValueMissing="Enter Amount" disabled="true"/>
+                                </div>
+                           
+                                
+                            </aura:if>
+                           
+                            <!--DA for IceCream Team ASM,ASO-->   
+                            <aura:if isTrue="{!AND(OR(v.ProfileName=='Area Sales Officer',v.ProfileName=='Area Sales Manager'), AND(exp.Allowance_Type__c == 'DA',v.OwnerDepartment !='Whipping Cream'))}">
+                                <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}" data-index="{!index}" onkeyup="{!c.getGrandTotal}">
+                                    <lightning:input  aura:id="field1" label="Amount" type="number" value="{!exp.Amount__c}" formatter="currency" step="0.01" required="true"   messageWhenValueMissing="Enter Amount" disabled="true"/>
+                                </div>
+                            </aura:if>
+                           
+                            <!--Other Amount-->
+                            <aura:if isTrue="{!OR(exp.Allowance_Type__c == 'Other',exp.Allowance_Type__c == 'Accommodation')}">
+                                <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}"  data-index="{!index}" onkeyup="{!c.getGrandTotal}">
+                                    <lightning:input  aura:id="field1" label="Amount" type="number" value="{!exp.Amount__c}" formatter="currency" step="0.01" required="true"   messageWhenValueMissing="Enter Amount" disabled="{!OR(exp.Allowance_Type__c == '',v.Isdisabled)}"/>
+                                </div>
+                            </aura:if>
+                           
+                            <!--Companinon-->
+                            <aura:if isTrue ="{!exp.With_Companion__c == 'Yes'}">
+                                <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-3 slds-p-horizontal_small' : 'slds-size_1-of-2 slds-p-horizontal_small'}" >
+                                    <lightning:input label="Companion Name" type="text" value="{!exp.Colleague_Name_2__c}"  disabled="true"/>
+                                </div>
+                            </aura:if>
+                           
+                            <!--Description-->
+                            <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                <lightning:textarea aura:id="field1"  name="Description" value="{!exp.Description__c}" label="Description"  messageWhenValueMissing="Enter Description" disabled="{!v.Isdisabled}"/>
+                            </div>
+                           
+                            <!--File Upload-->
+                            <aura:if isTrue="{!v.showUpload}">
+                                <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                    <br/>
+                                    <c:photoUploadComponent1 recordId="{!exp.Id}" />
+                                </div>
+                            </aura:if>
+                        </div>
+                        
+                        <aura:set attribute="actions" >
+                            <aura:if isTrue="{!!v.Isdisabled}">
+                                <aura:if isTrue="{!exp.Id == null}">
+                                    <a onclick="{!c.removeRow}" data-record="{!index}">
+                                        <lightning:buttonIcon iconName="utility:delete" iconClass="red"  size="x-large" variant="destructive" alternativeText="Delete" />
+                                    </a>
+                                </aura:if>
+                                <a onclick="{!c.addRow}" data-record="{!index}">
+                                    <lightning:buttonIcon iconName="utility:add" iconClass="green"  size="x-large" variant="success" alternativeText="Add" />
+                                </a>
+                            </aura:if>
+                        </aura:set>
+                        <aura:set attribute="title">
+                            <div style="margin-right: 10px;">{!(index+1)}) </div>
+                            
+                        </aura:set>
+                    </lightning:card>
+                </div>
+            </div>
+        </aura:iteration>
+        
+        <!--Spinner-->
+        <aura:if isTrue="{!v.spinner}"> 
+            <div aura:id="spinnerId" class="slds-spinner_container">
+                <div class="slds-spinner--brand  slds-spinner slds-spinner--large slds-is-relative" role="alert">
+                    <span class="slds-assistive-text">Loading...</span>
+                    <div class="slds-spinner__dot-a"></div>
+                    <div class="slds-spinner__dot-b"></div>
+                </div>
+            </div>
+        </aura:if>
+    </div>
+    
+    <!--Footer-->
+    <div class="modal-footer slds-modal__footer slds-size_1-of-1" style="background-color: #ffffff;">
+        <lightning:card class="slds-p-horizontal_x-small groove slds-card__container-custom">
+            <b>Grand Total:</b>&nbsp; &nbsp;
+            <span style="color:red; font-size:15px;font-weight:bold;padding:20px;">₹{!v.GrandTotal}</span>
+            <br/><br/>
+            
+            <aura:if isTrue="{!v.showexpense}">
+                <button class="slds-button slds-button_neutral" onclick="{!c.closeExpense}">Cancel</button>
+                <aura:if isTrue="{!!v.showUpdate}">
+                    <button class="slds-button slds-button_brand" onclick="{!c.dosave}" disabled="{!v.IsButtondisabled}">Save and Next</button>
+                </aura:if>
+                <aura:if isTrue="{!v.showUpdate}">
+                    <!--<button class="slds-button slds-button_neutral" onclick="{!c.donext}">Next</button>-->
+                    <button class="slds-button slds-button_brand" onclick="{!c.dosave}" disabled="{!v.IsButtondisabled}">Update and Next</button>
+                </aura:if>
+            </aura:if>
+            
+            <aura:if isTrue="{!v.showUpload}">
+                <button class="slds-button slds-button_neutral" onclick="{!c.doPrevious}">Previous</button>
+                <button class="slds-button slds-button_brand" onclick="{!c.gotoRecord}">Done</button>
+                
+                <!--<button class="slds-button slds-button_brand" onclick="{!c.doSubmit}">Submit for Approval</button>-->
+            </aura:if>
+            
+        </lightning:card>
+    </div>
+    
+    
+    
+</aura:component>

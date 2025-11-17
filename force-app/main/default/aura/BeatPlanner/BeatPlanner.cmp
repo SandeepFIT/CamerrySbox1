@@ -1,0 +1,770 @@
+<aura:component controller="BeatPlanner"
+                implements="force:lightningQuickActionWithoutHeader,force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId" access="global" >
+    <!--<lightning:spinner variant="brand" size="large"/>-->
+    <aura:attribute name="users" type="object[]" />
+    <aura:attribute name="Routes" type="String[]" />
+    <aura:attribute name="userId" type="String" />
+    <aura:attribute name="NextUserId" type="String" />
+    <aura:attribute name="routeName" type="String" />
+    <aura:attribute name="SEId" type="String" />
+    <aura:attribute name="routeId" type="String" />
+    <aura:attribute name="beatId" type="String" />
+    <aura:attribute name="Btype" type="String" />
+    <aura:attribute name="startdate" type="Date" />
+    <aura:attribute name="Today" type="Date" />
+    <aura:attribute name="selectType" type="String" />
+    <aura:attribute name="specialization" type="String" />
+    
+    <aura:attribute name="timeValuesAcc" type="time"/>
+    <aura:attribute name="timeValuesCC" type="time"/>
+    
+    
+    <aura:attribute name="isAndroid" type="boolean" />
+    <aura:attribute name="isIphone" type="boolean" />
+    <aura:attribute name="selected" type="boolean" default="false"/>
+    
+    <aura:attribute name="showBeats" type="boolean" default="false"/>
+    <aura:attribute name="showvisits" type="boolean" default="false"/> 
+    <aura:attribute name="showupcoming" type="boolean" default="false"/>
+    <aura:attribute name="showrecent" type="boolean" default="false"/> 
+    <aura:attribute name="spinner" type="boolean" default="false"/>
+    <aura:attribute name="showData" type="boolean" default="false"/>
+    <!-- lookup attributes -->
+    <aura:attribute name="allroutes" type="object[]" default="[]"/>
+    <aura:attribute name="matchallroutes" type="object[]" default="[]"/>
+    <aura:attribute name="allUsers" type="object[]" default="[]"/>
+    <aura:attribute name="searchText" type="string" default=""/>
+    <aura:attribute name="matchRoutes" type="object[]" default="[]"/>
+    <!-- data tabel attributes -->
+    <aura:attribute name="searchList" type="List" />
+    
+    <aura:attribute name="PreviewListLead" type="List" />
+    <aura:attribute name="PreviewListDealer" type="List" />
+    <aura:attribute name="PreviewListDis" type="List" />
+    <aura:attribute name="PreviewListModren" type="List" />
+    
+    <aura:attribute name="mydata" type="Object"/>
+    <aura:attribute name="mydataCC" type="Object"/>
+    <aura:attribute name="mycolumns" type="List"/>
+    <aura:attribute name="mycolumnsCC" type="List"/>
+    <aura:attribute name="mydata1" type="Object"/>
+    <aura:attribute name="mycolumns1" type="List"/>
+    <aura:attribute name="mydata3" type="Object"/>
+    <aura:attribute name="mycolumns3" type="List"/>
+    <aura:attribute name="mycolumns5" type="List"/>
+    <aura:attribute name="mycolumns6" type="List"/>
+    <aura:attribute name="mydata5" type="Object"/>
+    <aura:attribute name="mydata6" type="Object"/>
+    <aura:attribute name="mydata2" type="Object"/>
+    <aura:attribute name="mycolumns2" type="List"/>
+    <aura:attribute name="selectedList" type="List"/>
+    <aura:attribute name="selectedRowsCount2" type="Integer" default="0"/>
+    <aura:attribute name="selectedstores2" type="List" />
+    <aura:attribute name="mydata4" type="Object"/>
+    <aura:attribute name="mycolumns4" type="List"/>
+    <aura:attribute name="selectedRowsCount4" type="Integer" default="0"/>
+    <aura:attribute name="selectedstores4" type="List" />
+    <aura:attribute name="selectedstores5" type="List" />
+    <aura:attribute name="selectedLeads1" type="List" />
+    <aura:attribute name="selectedRowsCount" type="Integer" default="0"/>
+    <aura:attribute name="selectedRowsCountAcc" type="Integer" default="0"/>
+    <aura:attribute name="selectedRowsCount5" type="Integer" default="0"/>
+    <aura:attribute name="selectedRowsCountAcc1" type="Integer" default="0"/>
+    <aura:attribute name="selectedItems"  type="String"/>
+    <aura:attribute name="searchReco" type="String" default=""/>
+    <aura:attribute name="RecordsList" type="List" />
+    
+    <aura:attribute name="selectedstores" type="List" />
+    <aura:attribute name="selectedleads" type="List" />
+    <aura:attribute name="selectedaccounts" type="List" />
+    <aura:attribute name="selectedaccounts1" type="List" />
+    <aura:attribute name="CurrentUser" type="Object"/>
+    <aura:attribute name="Edit" type="boolean" default="false"/>
+    <aura:attribute name="addButtonClicked" type="boolean" default="false" />
+    
+    <aura:attribute name="StatePicklist" type="String[]" />
+    <aura:attribute name="DistPicklist" type="String[]" default="--None--"/> 
+    <aura:attribute name="state" type="String" />
+    <aura:attribute name="routeSelected" type="String" />
+    <aura:attribute name="userSelected" type="String" />
+    <aura:attribute name="district" type="String" />
+    <aura:attribute name="daySelected" type="String" />
+    <aura:attribute name="dateSelected" type="Date" />
+    <aura:attribute name="nextDayDate" type="Date" />
+    
+    <aura:attribute name="buttonName" type="String" default="Add Leads/Accounts"/>
+    
+    <aura:attribute name="addLeadAccount" type="boolean" default="false"/>
+    <aura:attribute name="showMap" type="boolean" default="false"/>
+    <aura:attribute name="showCC" type="boolean" default="false"/>
+    <aura:attribute name="showFields" type="boolean" default="true"/>
+    <aura:attribute name="showPreview" type="boolean" default="false"/>
+    <aura:attribute name="selectedRecordIndex" type="String" />
+    
+    <aura:attribute name="showAcc" type="boolean" default="false"/>
+    <aura:attribute name="showCCs" type="boolean" default="false"/>
+    <aura:attribute name="showHead" type="boolean" default="false"/>
+    <aura:attribute name="showModren" type="boolean" default="false"/>
+    
+    <aura:attribute name="Speciali" type="String[]" default=""/>
+    <aura:attribute name="radius" type="decimal" default="4000"/>
+    <aura:attribute name="spe" type="String" default="Select Specialization"/>
+    <aura:attribute name="iframeurl" type="String" default="https://fitplus-orange-dev-ed--c.vf.force.com/apex/BeatMap"/>
+    <aura:attribute name="recordId" type="String" default=""/>
+    <aura:attribute name="sObjectName" type="String" default=""/>
+    <aura:attribute name="searchRoute" type="String" default=""/>
+    <!-- NEW-->
+    <aura:attribute name="isLoading" type="Boolean" default="false" />
+    <aura:attribute name="renderedData" type="List[]" />
+    <aura:attribute name="allDoctorsData" type="List[]" />
+    
+    <aura:attribute name="LeadDatab" type="List[]" />
+    <aura:attribute name="DealerDatab" type="List[]" />
+    <aura:attribute name="DistributorDatab" type="List[]" />
+    <aura:attribute name="ModernTradeDatab" type="object[]" />
+    
+    <aura:attribute name="LeadDatabc" type="List[]" />
+    <aura:attribute name="DealerDatabc" type="List[]" />
+    <aura:attribute name="DistributorDatabc" type="List[]" />
+    <aura:attribute name="ModernTradeDatac" type="object[]" />
+    
+    <aura:attribute name="LeadData" type="object[]" />
+    <aura:attribute name="DealerData" type="object[]" />
+    <aura:attribute name="DistributorData" type="object[]" />
+    <aura:attribute name="ModernTradeData" type="object[]" />
+    
+    <aura:attribute name="filteredAccounts" type="List[]" />
+    <aura:attribute name="deleteList" type="List"/>
+    <aura:attribute name="showInfo" type="boolean" default="false"/>
+    <aura:attribute name="visitsData" type="object[]" />
+    <aura:attribute name="Saving" type="boolean" default="false"/>
+    
+    <aura:attribute name="ButtonAccess" type="boolean" default="false"/>
+     <aura:attribute name="SelectedRoute" type="String" default=""/>
+    
+    <force:recordData recordId="{!$SObjectType.CurrentUser.Id}"
+                      fields="Profile.Name"
+                      targetFields="{!v.CurrentUser}"/> 
+    <aura:attribute name="beatRecord" type="Object" />
+    <aura:attribute name="recordLoadError" type="String"/>
+    <force:recordData aura:id="recordLoader"
+                      recordId="{!v.recordId}" 
+                      fields="Name,Executive__c,Select_Executive__c,Number_Days__c,From_Day__c,To_Day__c,OwnerId,Start_Date__c,End_Date__c,Month_Name__c,Month__c,	Year__c"
+                      targetFields="{!v.beatRecord}"
+                      targetError="{!v.recordLoadError}"
+                      recordUpdated="{!c.updateUserId}"
+                      mode="EDIT"
+                      />
+    <!--<c:diablePullRefresh/>-->
+    <!-- <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler> -->
+    <aura:handler name="change" value="{!v.beatRecord}" action="{!c.doInit}"></aura:handler>
+    <!--<aura:handler name="change" value="{!v.users}" action="{!c.selectUsers}"></aura:handler>-->
+    <!--<aura:handler name="change" value="{!v.allroutes}" action="{!c.selectRoute}"></aura:handler>-->
+   <!-- <aura:handler name="change" value="{!v.searchRoute}" action="{!c.searchRouteVal}"></aura:handler> -->
+    <aura:handler name="change" value="{!v.SelectedRoute}" action="{!c.selectRoute}"></aura:handler>
+    <div ontouchmove="{!c.handleTouchMove}" aura:id="mainContainer" class="{!$Browser.formFactor!='DESKTOP' ? 'mainContainer ' : ''}">
+        <div class="{!$Browser.formFactor!='DESKTOP' ? 'childContainer ' : ''}">
+            <lightning:card>
+                 <aura:if isTrue="{!v.spinner}">
+                <lightning:spinner variant="brand" size="medium"/>
+                </aura:if>
+                <!-- ===============Heading============-->
+                <aura:if isTrue="{!v.showFields}">
+                    <!--====================================Heading things======================================-->
+                    <div class="slds-has-flexi-truncate slds-grid">  
+                        <div class="slds-size_1-of-2 slds-p-horizontal_x-small">
+                            <lightning:input type="date" label="Select date" name="input5" value="{!v.dateSelected}" min="{!v.beatRecord.Start_Date__c}" max="{!v.beatRecord.End_Date__c}"  onchange="{!c.getTodaysData}" ></lightning:input>
+                        </div>
+                        <div class="slds-size_1-of-2 slds-p-horizontal_x-small"> 
+                            <lightning:select  name="select1" value = "{!v.selectType}"  disabled="{!!v.dateSelected}" label="Visit Type" required="true" onchange="{!c.getData}">
+                                <option value="">Select</option>  
+                                <option value="Lead">Lead</option>
+                                <option value="Dealer">Dealer</option>
+                                <option value="Distributor">Distributor</option>
+                                <option value="Modern Trade">Modern Trade</option>
+                            </lightning:select>
+                        </div>
+                    </div>
+                    <div class="slds-has-flexi-truncate slds-grid">  
+                        <aura:if isTrue="{!Or(v.selectType == 'Lead',v.selectType == 'Dealer' )}">
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small"> 
+                                <lightning:select  value="{!v.SelectedRoute}" label="Select Route"  disabled="{!AND(v.selectType != 'Lead',v.selectType != 'Dealer' )}">       
+                                    <option value="">Select Route</option> 
+                                    <!--<option value="All">All Routes</option>--> 
+                                    <aura:iteration items="{!v.allroutes}" var="s">
+                                        <option value="{!s.Id}">{!s.Name}</option>
+                                    </aura:iteration> 
+                                </lightning:select>
+                            </div>
+                        </aura:if>
+                        
+                        <div class="slds-size_1-of-2 slds-p-horizontal_x-small"> 
+                            <lightning:input aura:id="enter-search" name="enter-search" label="Search By Name"
+                                             type="search" placeholder="Enter Name" value="{!v.searchReco}"
+                                             onchange="{!c.searchRecords}"/>
+                        </div> 
+                    </div>
+                    <!-- ===================================Selected Number======================================-->
+                    <div class="slds-has-flexi-truncate slds-grid"> 
+                        <div class="slds-clearfix slds-m-left_small">
+                            <div class="slds-float_left">
+                                <aura:if isTrue="{!v.selectedItems}">
+                                    <p class="productDetails slds-m-around_xx-small"><b>Selected: <ui:outputText value="{!v.selectedItems}"/></b></p>
+                                    <!--<lightning:button  variant="brand" onclick="{!c.PreviClick}" label="Preview" />-->
+                                </aura:if>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ===================================Next and Add Visits======================================-->
+                    <div class="slds-clearfix  slds-m-right_small slds-m-bottom_small">
+                        <div class="slds-float_right slds-p-top_small ">
+                            <button class="slds-button slds-button_neutral"  onclick="{!c.closePopup}" aria-label="Cancel and close">Cancel</button>
+                            <aura:if isTrue="{!v.selectedItems > 0}">
+                                <button  class="slds-button slds-button_brand"  onclick="{!c.nextClick}">Next</button>
+                            </aura:if>
+                            <aura:if isTrue="{!v.showPreview}">
+                                <lightning:button variant="brand" label="Back" onclick="{!c.Back}" />
+                                <button class="slds-button slds-button_brand" onclick="{!c.saveVisits}">Add Visits</button>
+                            </aura:if>
+                        </div>
+                    </div>
+                </aura:if>
+                
+                <div style="height: 45em">
+                    <!-- =================================Table Data ================================-->
+                    <aura:if isTrue="{!v.showData}">
+                        <lightning:card>
+                            <aura:if isTrue="{!v.selectType == 'Lead'}">
+                                <div class="slds-scrollable" >
+                                    <div class="slds-grid slds-wrap"> 
+                                        <aura:if isTrue="{!empty(v.LeadData)}">
+                                            <div class="slds-size_1-of-1 slds-text-align_center" style="font-size: var(--lwc-fontSize9, 1.75rem);font-weight: 700;color: darkgrey;">
+                                                Oops! No Data Found....
+                                            </div>
+                                        </aura:if>
+                                        <aura:iteration items="{!v.LeadData}" var="sl" indexVar="index" start="0" end="20"> 
+                                            <div  class="slds-size_1-of-1 slds-box " style="padding:0.75em">
+                                                <div class="border">
+                                                    <div class="slds-m-around_small" style="margin:0">
+                                                        <lightning:card>
+                                                            <aura:set attribute="title">
+                                                                <lightning:icon iconName="custom:custom86" size="small"/>
+                                                                &nbsp;<b>{!sl.Name}</b>
+                                                            </aura:set>
+                                                            <aura:set attribute="actions">
+                                                                <aura:if isTrue="{!sl.isSelected == false}">
+                                                                    <a role="option" data-record="{!index}" data-value="{!sl.recId}" onclick="{!c.addtoList}">
+                                                                        <lightning:buttonIcon aura:id="addIcon" iconName="utility:new" size="medium" variant="brand" alternativeText="New" title="Items" />
+                                                                    </a>
+                                                                </aura:if>
+                                                                <aura:if isTrue="{!sl.isSelected}">
+                                                                    <a role="option" data-record="{!index}" data-value="{!sl.recId}" onclick="{!c.removefromList}">
+                                                                        <lightning:buttonIcon aura:id="deleteIcon" iconName="utility:delete" size="medium" variant="border-filled" alternativeText="Delete" title="Items" />
+                                                                    </a>
+                                                                </aura:if> 
+                                                            </aura:set>
+                                                            <p class="slds-p-horizontal_small">
+                                                                <div>
+                                                                    <ul class="slds-p-around_small" style="padding:0">
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">Route Name : </span> <span class="productParaInfo ">{!sl.Route}</span></h2>
+                                                                        </li>
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">Lead Preference : </span> <span class="productParaInfo ">{!sl.CustomerPrefence}</span></h2>
+                                                                        </li>
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">City : </span> <span class="productParaInfo ">{!sl.city}</span></h2>
+                                                                        </li>
+                                                                         
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">No. of Visits Scheduled : </span> <span class="productParaInfo ">{!sl.thisMonthSchdules} </span> 
+                                                                                <aura:if isTrue="{!sl.thisMonthSchdules != 0}"> 
+                                                                                    <div style="display:inline-block;margin-right:10px"  data-record="{!index}"   data-customer-type="{!sl.CustomerType}" data-value="{!sl.recId}" onclick="{!c.showVisits}">
+                                                                                        &nbsp; <lightning:icon iconName="utility:preview" alternativeText="Connected" size="x-small" title="Show Planned Visits"  style="cursor:pointer" />
+                                                                                    </div>
+                                                                                </aura:if>
+                                                                            </h2>
+                                                                        </li>
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">Owner : </span> <span class="productParaInfo ">{!sl.recOwner}</span></h2>
+                                                                        </li>
+                                                                    </ul>
+                                                                </div>
+                                                            </p>
+                                                        </lightning:card>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </aura:iteration>
+                                    </div>
+                                </div>
+                            </aura:if>
+                            <aura:if isTrue="{!v.selectType == 'Dealer'}">
+                                <div class="slds-scrollable" >
+                                    <div class="slds-grid slds-wrap"> 
+                                         <aura:if isTrue="{!empty(v.DealerData)}">
+                                            <div class="slds-size_1-of-1 slds-text-align_center" style="font-size: var(--lwc-fontSize9, 1.75rem);font-weight: 700;color: darkgrey;">
+                                                Oops! No Data Found....
+                                            </div>
+                                        </aura:if>
+                                        <aura:iteration items="{!v.DealerData}" var="sl" indexVar="index" start="0" end="20"> 
+                                            <div  class="slds-size_1-of-1 slds-box " style="padding:0.75em">
+                                                <div class="border">
+                                                    <div class="slds-m-around_small" style="margin:0">
+                                                        <lightning:card>
+                                                            <aura:set attribute="title">
+                                                                <lightning:icon iconName="custom:custom86" size="small"/>
+                                                                &nbsp;<b>{!sl.Name}</b>
+                                                            </aura:set>
+                                                            <aura:set attribute="actions">
+                                                                <aura:if isTrue="{!sl.isSelected == false}">
+                                                                    <a role="option" data-record="{!index}" data-value="{!sl.recId}" onclick="{!c.addtoList}">
+                                                                        <lightning:buttonIcon aura:id="addIcon" iconName="utility:new" size="medium" variant="brand" alternativeText="New" title="Items" />
+                                                                    </a>
+                                                                </aura:if>
+                                                                <aura:if isTrue="{!sl.isSelected}">
+                                                                    <a role="option" data-record="{!index}" data-value="{!sl.recId}" onclick="{!c.removefromList}">
+                                                                        <lightning:buttonIcon aura:id="deleteIcon" iconName="utility:delete" size="medium" variant="border-filled" alternativeText="Delete" title="Items" />
+                                                                    </a>
+                                                                </aura:if> 
+                                                            </aura:set>
+                                                            <p class="slds-p-horizontal_small">
+                                                                <div>
+                                                                    <ul class="slds-p-around_small" style="padding:0">
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">Route Name : </span> <span class="productParaInfo ">{!sl.Route}</span></h2>
+                                                                        </li>
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">Customer Preference : </span> <span class="productParaInfo ">{!sl.CustomerPrefence}</span></h2>
+                                                                        </li>
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">City : </span> <span class="productParaInfo ">{!sl.city}</span></h2>
+                                                                        </li>
+                                                                        
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">No. of Visits Scheduled : </span> <span class="productParaInfo ">{!sl.thisMonthSchdules} </span> 
+                                                                                <aura:if isTrue="{!sl.thisMonthSchdules != 0}"> 
+                                                                                    <div style="display:inline-block;margin-right:10px"    data-customer-type="{!sl.CustomerType}"  data-record="{!index}" data-value="{!sl.recId}" onclick="{!c.showVisits}">
+                                                                                        &nbsp; <lightning:icon iconName="utility:preview" alternativeText="Connected" size="x-small" title="Show Planned Visits"  style="cursor:pointer" />
+                                                                                    </div>
+                                                                                </aura:if>
+                                                                            </h2>
+                                                                        </li>
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">Owner : </span> <span class="productParaInfo ">{!sl.recOwner}</span></h2>
+                                                                        </li>
+                                                                    </ul>
+                                                                </div>
+                                                            </p>
+                                                        </lightning:card>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </aura:iteration>
+                                    </div>
+                                </div>
+                            </aura:if>
+                            <aura:if isTrue="{!v.selectType == 'Distributor'}">
+                                <div class="slds-scrollable" >
+                                    <div class="slds-grid slds-wrap"> 
+                                         <aura:if isTrue="{!empty(v.DistributorData)}">
+                                            <div class="slds-size_1-of-1 slds-text-align_center" style="font-size: var(--lwc-fontSize9, 1.75rem);font-weight: 700;color: darkgrey;">
+                                                Oops! No Data Found....
+                                            </div>
+                                        </aura:if>
+                                        <aura:iteration items="{!v.DistributorData}" var="sl" indexVar="index" start="0" end="20"> 
+                                            <div  class="slds-size_1-of-1 slds-box " style="padding:0.75em">
+                                                <div class="border">
+                                                    <div class="slds-m-around_small" style="margin:0">
+                                                        <lightning:card>
+                                                            <aura:set attribute="title">
+                                                                <lightning:icon iconName="custom:custom86" size="small"/>
+                                                                &nbsp;<b>{!sl.Name}</b>
+                                                            </aura:set>
+                                                            <aura:set attribute="actions">
+                                                                <aura:if isTrue="{!sl.isSelected == false}">
+                                                                    <a role="option" data-record="{!index}" data-value="{!sl.recId}" onclick="{!c.addtoList}">
+                                                                        <lightning:buttonIcon aura:id="addIcon" iconName="utility:new" size="medium" variant="brand" alternativeText="New" title="Items" />
+                                                                    </a>
+                                                                </aura:if>
+                                                                <aura:if isTrue="{!sl.isSelected}">
+                                                                    <a role="option" data-record="{!index}" data-value="{!sl.recId}" onclick="{!c.removefromList}">
+                                                                        <lightning:buttonIcon aura:id="deleteIcon" iconName="utility:delete" size="medium" variant="border-filled" alternativeText="Delete" title="Items" />
+                                                                    </a>
+                                                                </aura:if> 
+                                                            </aura:set>
+                                                            <p class="slds-p-horizontal_small">
+                                                                <div>
+                                                                    <ul class="slds-p-around_small" style="padding:0">
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">Route Name : </span> <span class="productParaInfo ">{!sl.Route}</span></h2>
+                                                                        </li>
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">Customer Preference : </span> <span class="productParaInfo ">{!sl.CustomerPrefence}</span></h2>
+                                                                        </li>
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">City : </span> <span class="productParaInfo ">{!sl.city}</span></h2>
+                                                                        </li>
+                                                                        
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">No. of Visits Scheduled : </span> <span class="productParaInfo ">{!sl.thisMonthSchdules} </span> 
+                                                                                <aura:if isTrue="{!sl.thisMonthSchdules != 0}"> 
+                                                                                    <div style="display:inline-block;margin-right:10px"  data-customer-type="{!sl.CustomerType}" data-record="{!index}" data-value="{!sl.recId}" onclick="{!c.showVisits}">
+                                                                                        &nbsp; <lightning:icon iconName="utility:preview" alternativeText="Connected" size="x-small" title="Show Planned Visits"  style="cursor:pointer" />
+                                                                                    </div>
+                                                                                </aura:if>
+                                                                            </h2>
+                                                                        </li>
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">Owner : </span> <span class="productParaInfo ">{!sl.recOwner}</span></h2>
+                                                                        </li>
+                                                                    </ul>
+                                                                </div>
+                                                            </p>
+                                                        </lightning:card>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </aura:iteration>
+                                    </div>
+                                </div>
+                            </aura:if>
+                            <aura:if isTrue="{!v.selectType == 'Modern Trade'}">
+                                <div class="slds-scrollable" >
+                                    <div class="slds-grid slds-wrap"> 
+                                         <aura:if isTrue="{!empty(v.ModernTradeData)}">
+                                            <div class="slds-size_1-of-1 slds-text-align_center" style="font-size: var(--lwc-fontSize9, 1.75rem);font-weight: 700;color: darkgrey;">
+                                                Oops! No Data Found....
+                                            </div>
+                                        </aura:if>
+                                        <aura:iteration items="{!v.ModernTradeData}" var="sl" indexVar="index" start="0" end="20"> 
+                                            <div  class="slds-size_1-of-1 slds-box " style="padding:0.75em">
+                                                <div class="border">
+                                                    <div class="slds-m-around_small" style="margin:0">
+                                                        <lightning:card>
+                                                            <aura:set attribute="title">
+                                                                <lightning:icon iconName="custom:custom86" size="small"/>
+                                                                &nbsp;<b>{!sl.Name}</b>
+                                                            </aura:set>
+                                                            <aura:set attribute="actions">
+                                                                <aura:if isTrue="{!sl.isSelected == false}">
+                                                                    <a role="option" data-record="{!index}" data-value="{!sl.recId}" onclick="{!c.addtoList}">
+                                                                        <lightning:buttonIcon aura:id="addIcon" iconName="utility:new" size="medium" variant="brand" alternativeText="New" title="Items" />
+                                                                    </a>
+                                                                </aura:if>
+                                                                <aura:if isTrue="{!sl.isSelected}">
+                                                                    <a role="option" data-record="{!index}" data-value="{!sl.recId}" onclick="{!c.removefromList}">
+                                                                        <lightning:buttonIcon aura:id="deleteIcon" iconName="utility:delete" size="medium" variant="border-filled" alternativeText="Delete" title="Items" />
+                                                                    </a>
+                                                                </aura:if> 
+                                                            </aura:set>
+                                                            <p class="slds-p-horizontal_small">
+                                                                <div>
+                                                                    <ul class="slds-p-around_small" style="padding:0">
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">Route Name : </span> <span class="productParaInfo ">{!sl.Route}</span></h2>
+                                                                        </li>
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">Customer Preference : </span> <span class="productParaInfo ">{!sl.CustomerPrefence}</span></h2>
+                                                                        </li>
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">City : </span> <span class="productParaInfo ">{!sl.city}</span></h2>
+                                                                        </li>
+                                                                         
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">No. of Visits Scheduled : </span> <span class="productParaInfo ">{!sl.thisMonthSchdules} </span> 
+                                                                                <aura:if isTrue="{!sl.thisMonthSchdules != 0}"> 
+                                                                                    <div style="display:inline-block;margin-right:10px"  data-customer-type="{!sl.CustomerType}" data-record="{!index}" data-value="{!sl.recId}" onclick="{!c.showVisits}">
+                                                                                        &nbsp; <lightning:icon iconName="utility:preview" alternativeText="Connected" size="x-small" title="Show Planned Visits"  style="cursor:pointer" />
+                                                                                    </div>
+                                                                                </aura:if>
+                                                                            </h2>
+                                                                        </li>
+                                                                        <li>
+                                                                            <h2><span class="slds-p-around_xx-small">Owner : </span> <span class="productParaInfo ">{!sl.recOwner}</span></h2>
+                                                                        </li>
+                                                                    </ul>
+                                                                </div>
+                                                            </p>
+                                                        </lightning:card>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </aura:iteration>
+                                    </div>
+                                </div>
+                            </aura:if>
+                            <aura:if isTrue="{!v.showInfo}">
+                                <div class="slds-backdrop slds-backdrop_open">
+                                    <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open slds-modal_xx_small">
+                                        <div class="slds-modal__container" >
+                                            <lightning:card title="All Scheduled Visits">
+                                                <div class="slds-scrollable_y" style="height:460px;" tabindex="0">
+                                                    <aura:iteration items="{!v.visitsData}" var="vis" indexVar="index"> 
+                                                        <div  class="slds-size_1-of-1 slds-box ">
+                                                            <div class="slds-p-around_xx-small">
+                                                                <div class="border">
+                                                                    <div class="slds-m-around_small">
+                                                                        <lightning:layout >
+                                                                            <lightning:layoutItem class="slds-align_absolute-left" flexibility="auto" size="8">
+                                                                                <div>
+                                                                                    <ul class="slds-p-around_small">
+                                                                                        <li>
+                                                                                            <h2 class="slds-p-around_xx-small">{!vis.Name}</h2>
+                                                                                        </li>
+                                                                                        <li>
+                                                                                            <h2><span class="slds-p-around_xx-small">Planned Time: </span> <span class="productParaInfo ">
+                                                                                                <lightning:formattedDateTime aura:id="dt" value="{!vis.Planned_Start_Time__c}" month="short"
+                                                                                                                             day="numeric" year="numeric" hour="2-digit"
+                                                                                                                             minute="2-digit" second="2-digit" hour12="true"
+                                                                                                                             timeZone="{!$Locale.timezone}"/>
+                                                                                                </span></h2>
+                                                                                        </li>
+                                                                                        <li>
+                                                                                            <h2><span class="slds-p-around_xx-small">Status: </span> <span class="productParaInfo ">{!vis.Status__c}</span></h2>
+                                                                                        </li>
+                                                                                    </ul>
+                                                                                </div>
+                                                                            </lightning:layoutItem>
+                                                                        </lightning:layout>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </aura:iteration>
+                                                </div>
+                                                <div class="slds-align_absolute-center slds-p-top_small ">
+                                                    <lightning:button variant="brand" label="Close" title="Brand action" onclick="{!c.close}" />
+                                                </div>
+                                            </lightning:card>
+                                        </div>
+                                    </section>
+                                </div>
+                            </aura:if>
+                        </lightning:card>
+                    </aura:if>
+                    <!--==================================After clicking on Add Visits=================-->
+                    <aura:if isTrue="{!v.showPreview}">
+                        <div class="slds-align_absolute-center slds-p-top_small ">
+                            <button class="slds-button slds-button_neutral"  onclick="{!c.closePopup}" aria-label="Cancel and close">Cancel</button>
+                            <lightning:button variant="brand" label="Back" onclick="{!c.Back}" />
+                            <button class="slds-button slds-button_brand" disabled="{!v.Saving}" onclick="{!c.saveVisits}">Save</button>
+                        </div>
+                    </aura:if>
+                    <!--================Data Tables=================-->
+                    <aura:if isTrue="{!v.showPreview}">
+                        <lightning:card>
+                            <div class="slds-scrollable_y" style="height:45em">
+                                <div class="slds-page-body slds-lookup_list">
+                                    <ul class="" role="listbox">
+                                        <!--=====================Leads===============-->
+                                        <div class="slds-grid slds-wrap"> 
+                                            <aura:if isTrue="{!v.showAcc}">
+                                                <div class="slds-text-heading--large heading">
+                                                    Leads
+                                                </div>
+                                                <aura:iteration items="{!v.PreviewListLead}" var="vis" indexVar="index">
+                                                    <div class="slds-size_1-of-1 slds-box"  style="padding:0.75em">
+                                                        <div class="border">
+                                                            <div class="slds-m-around_small" style="margin:0">
+                                                                <lightning:card>
+                                                                    <aura:set attribute="title">
+                                                                        <lightning:icon iconName="custom:custom86" size="small"/>
+                                                                        &nbsp;<b>{!vis.Name}</b>
+                                                                    </aura:set>
+                                                                    <aura:set attribute="actions">
+                                                                        <a role="option" data-record="{!index}" data-value="{!vis.recId}" onclick="{!c.remove}">
+                                                                            <lightning:buttonIcon variant="bare" iconName="utility:delete" alternativeText="Delete" class="slds-button_icon-small slds-button_icon-inverse" size="medium" />
+                                                                        </a>
+                                                                    </aura:set>
+                                                                    <p class="slds-p-horizontal_small">
+                                                                        <div>
+                                                                            <ul class="slds-p-around_small" style="padding:0">
+                                                                                <li>
+                                                                                    <h2><span class="slds-p-around_xx-small">Route Name : </span> <span class="productParaInfo ">{!vis.Route}</span></h2>
+                                                                                </li>
+                                                                                <li>
+                                                                                    <h2><span class="slds-p-around_xx-small">Lead Preference : </span> <span class="productParaInfo ">{!vis.CustomerPrefence}</span></h2>
+                                                                                </li>
+                                                                                <li>
+                                                                                    <h2><span class="slds-p-around_xx-small">City : </span> <span class="productParaInfo ">{!vis.city}</span></h2>
+                                                                                </li>
+                                                                         
+                                                                                <li>
+                                                                                    <div data-value="{!vis.recId}" data-record="{!index}" >
+                                                                                        <lightning:input type="datetime" aura:id="timeFieldAcc" value="{!vis.plannedTime}" disabled="true" min="{!v.dateSelected}" max="{!v.nextDayDate}"/>
+                                                                                    </div>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </div>
+                                                                    </p>
+                                                                </lightning:card>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </aura:iteration>
+                                            </aura:if>
+                                        </div>
+                                        <!--=================Dealers====================-->
+                                        <div class="slds-grid slds-wrap"> 
+                                            <aura:if isTrue="{!v.showCCs}">
+                                                <div class="slds-text-heading--large heading">
+                                                    Dealers
+                                                </div>
+                                                <aura:iteration items="{!v.PreviewListDealer}" var="vis" indexVar="index">
+                                                    <div class="slds-size_1-of-1 slds-box"  style="padding:0.75em">
+                                                        <div class="border">
+                                                            <div class="slds-m-around_small" style="margin:0">
+                                                                <lightning:card>
+                                                                    <aura:set attribute="title">
+                                                                        <lightning:icon iconName="custom:custom86" size="small"/>
+                                                                        &nbsp;<b>{!vis.Name}</b>
+                                                                    </aura:set>
+                                                                    <aura:set attribute="actions">
+                                                                        <a data-value="{!vis.recId}" data-record="{!index}" onclick = "{!c.remove}" >
+                                                                            <div class="slds-float_right">
+                                                                                <lightning:buttonIcon variant="bare" iconName="utility:delete" alternativeText="Delete"
+                                                                                                      class="slds-button_icon-small slds-button_icon-inverse"
+                                                                                                      size="medium" />
+                                                                            </div>
+                                                                        </a> 
+                                                                    </aura:set>
+                                                                    <p class="slds-p-horizontal_small">
+                                                                        <div>
+                                                                            <ul class="slds-p-around_small" style="padding:0">
+                                                                                <li>
+                                                                                    <h2><span class="slds-p-around_xx-small">Route Name :  </span> <span class="productParaInfo ">{!vis.Route}</span></h2>
+                                                                                </li>
+                                                                                <li>
+                                                                                    <h2><span class="slds-p-around_xx-small">Customer Preference : </span> <span class="productParaInfo ">{!vis.CustomerPrefence}</span></h2>
+                                                                                </li>
+                                                                                <li>
+                                                                                    <h2><span class="slds-p-around_xx-small">City : </span> <span class="productParaInfo ">{!vis.city}</span></h2>
+                                                                                </li>
+                                                                                <li>
+                                                                                    <div data-value="{!vis.recId}" data-record="{!index}" >
+                                                                                        <lightning:input type="datetime" aura:id="timeFieldAcc" disabled="true" value="{!vis.plannedTime}" min="{!v.dateSelected}" max="{!v.nextDayDate}"/>
+                                                                                    </div>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </div>
+                                                                    </p>
+                                                                </lightning:card>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </aura:iteration>
+                                            </aura:if>
+                                        </div>
+                                        <!--==================Distributors ==============-->
+                                        <div class="slds-grid slds-wrap"> 
+                                            <aura:if isTrue="{!v.showHead}">
+                                                <div class="slds-text-heading--large heading">
+                                                    Distributors
+                                                </div>
+                                                <aura:iteration items="{!v.PreviewListDis}" var="vis" indexVar="index">
+                                                    <div class="slds-size_1-of-1 slds-box"  style="padding:0.75em">
+                                                        <div class="border">
+                                                            <div class="slds-m-around_small" style="margin:0">
+                                                                <lightning:card>
+                                                                    <aura:set attribute="title">
+                                                                        <lightning:icon iconName="custom:custom86" size="small"/>
+                                                                        &nbsp;<b>{!vis.Name}</b>
+                                                                    </aura:set>
+                                                                    <aura:set attribute="actions">
+                                                                        <a data-value="{!vis.recId}" data-record="{!index}" onclick = "{!c.remove}" >
+                                                                            <div class="slds-float_right">
+                                                                                <lightning:buttonIcon variant="bare" iconName="utility:delete" alternativeText="Delete"
+                                                                                                      class="slds-button_icon-small slds-button_icon-inverse"
+                                                                                                      size="medium" />
+                                                                            </div>
+                                                                        </a> 
+                                                                    </aura:set>
+                                                                    <p class="slds-p-horizontal_small">
+                                                                        <div>
+                                                                            <ul class="slds-p-around_small" style="padding:0">
+                                                                                <li>
+                                                                                    <h2><span class="slds-p-around_xx-small">Route Name :  </span> <span class="productParaInfo ">{!vis.Route}</span></h2>
+                                                                                </li>
+                                                                                <li>
+                                                                                    <h2><span class="slds-p-around_xx-small">Customer Preference : </span> <span class="productParaInfo ">{!vis.CustomerPrefence}</span></h2>
+                                                                                </li>
+                                                                                <li>
+                                                                                    <h2><span class="slds-p-around_xx-small">City : </span> <span class="productParaInfo ">{!vis.city}</span></h2>
+                                                                                </li>
+                                                                                <li>
+                                                                                    <div data-value="{!vis.recId}" data-record="{!index}" >
+                                                                                        <lightning:input type="datetime" aura:id="timeFieldAcc" value="{!vis.plannedTime}" disabled="true" min="{!v.dateSelected}" max="{!v.nextDayDate}"/>
+                                                                                    </div>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </div>
+                                                                    </p>
+                                                                </lightning:card>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </aura:iteration>
+                                            </aura:if>
+                                        </div>
+                                        <!--==================Modren Trade ==============-->
+                                        <div class="slds-grid slds-wrap"> 
+                                            <aura:if isTrue="{!v.showModren}">
+                                                <div class="slds-text-heading--large heading">
+                                                    Modren Trade
+                                                </div>
+                                                <aura:iteration items="{!v.PreviewListModren}" var="vis" indexVar="index">
+                                                    <div class="slds-size_1-of-1 slds-box"  style="padding:0.75em">
+                                                        <div class="border">
+                                                            <div class="slds-m-around_small" style="margin:0">
+                                                                <lightning:card>
+                                                                    <aura:set attribute="title">
+                                                                        <lightning:icon iconName="custom:custom86" size="small"/>
+                                                                        &nbsp;<b>{!vis.Name}</b>
+                                                                    </aura:set>
+                                                                    <aura:set attribute="actions">
+                                                                        <a data-value="{!vis.recId}" data-record="{!index}" onclick = "{!c.remove}" >
+                                                                            <div class="slds-float_right">
+                                                                                <lightning:buttonIcon variant="bare" iconName="utility:delete" alternativeText="Delete"
+                                                                                                      class="slds-button_icon-small slds-button_icon-inverse"
+                                                                                                      size="medium" />
+                                                                            </div>
+                                                                        </a> 
+                                                                    </aura:set>
+                                                                    <p class="slds-p-horizontal_small">
+                                                                        <div>
+                                                                            <ul class="slds-p-around_small" style="padding:0">
+                                                                                <li>
+                                                                                    <h2><span class="slds-p-around_xx-small">Route Name :  </span> <span class="productParaInfo ">{!vis.Route}</span></h2>
+                                                                                </li>
+                                                                                <li>
+                                                                                    <h2><span class="slds-p-around_xx-small">Customer Preference : </span> <span class="productParaInfo ">{!vis.CustomerPrefence}</span></h2>
+                                                                                </li>
+                                                                                <li>
+                                                                                    <h2><span class="slds-p-around_xx-small">City : </span> <span class="productParaInfo ">{!vis.city}</span></h2>
+                                                                                </li>
+                                                                                <li>
+                                                                                    <div data-value="{!vis.recId}" data-record="{!index}" >
+                                                                                        <lightning:input type="datetime" aura:id="timeFieldAcc" disabled="true" value="{!vis.plannedTime}" min="{!v.dateSelected}" max="{!v.nextDayDate}"/>
+                                                                                    </div>
+                                                                                </li>
+                                                                            </ul>
+                                                                        </div>
+                                                                    </p>
+                                                                </lightning:card>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </aura:iteration>
+                                            </aura:if>
+                                        </div>
+                                    </ul>
+                                </div>
+                            </div>
+                        </lightning:card>
+                    </aura:if>
+                </div>
+            </lightning:card> 
+        </div>
+    </div>
+</aura:component>

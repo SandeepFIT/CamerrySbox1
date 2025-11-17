@@ -1,0 +1,13 @@
+.THIS .bold-cell {
+    font-weight: bold !important;
+}
+.THIS.blue-cell {
+    color: blue  !important;
+}
+.THIS .last-row .slds-row-number {
+    display: none !important;/* Hide the row number for the last row */
+}
+
+.THIS .last-row {
+    background-color: #f3f3f3 !important; /* Change this to the color you want for highlighting */
+}

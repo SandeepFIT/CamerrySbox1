@@ -1,0 +1,18 @@
+.THIS .custom-button-style1 {
+    color: #FDFEFE;
+    border: none; /* Remove button border */
+    border-radius: 20px; /* Add border radius for rounded corners */
+    padding: 10px 20px;
+    margin: 3px;
+    border-radius: 20px;
+    line-height: 1.0;
+}
+
+.THIS .custom-button-style1.order {
+    
+    background-color: #2980B9 ; /* Blue color for Order button */
+}
+.THIS .custom-button-style1.checkout {
+       
+    background-color: #D68910; /* Emerald color for Checkout button */
+}

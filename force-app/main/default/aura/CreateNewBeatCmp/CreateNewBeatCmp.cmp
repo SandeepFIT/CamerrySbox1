@@ -1,0 +1,410 @@
+<aura:component controller="CreateNewBeatCmpApexController"
+                implements="force:lightningQuickActionWithoutHeader,force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,lightning:actionOverride" access="global" >
+
+    <aura:attribute name="selectedMonth" type="String" />
+    <aura:attribute name="selectedYear" type="String" />
+    <aura:attribute name="selectedUser" type="String" />
+    <aura:attribute name="weeks" type="List" default="[]"/> 
+    <aura:attribute name="showFields" type="boolean" default="true" />
+    <aura:attribute name="years" type="String[]" />
+    <aura:attribute name="months" type="String[]" />
+    <aura:attribute name="beatTemplates" type="object[]" default="[]"/>
+    <aura:attribute name="allUsers" type="object[]" default="[]"/>
+    <aura:attribute name="matchedUsers" type="object[]" default="[]"/>
+    <aura:attribute name="textSearch" type="String" default=""/>
+    <aura:attribute name="searchBeatTemplateIndex" type="Integer" />
+    <aura:attribute name="matchedBeatTemplates" type="object[]" default="[]"/>
+    <aura:attribute name="showPreview" type="boolean" default="false" />
+    <aura:attribute name="templateCustomers" type="object[]" default="[]"/>
+    <aura:attribute name="groupedDays" type="List" default="[]" />
+    <aura:attribute name="spinner" type="boolean" default="false" />
+    <aura:attribute name="listId" type="string"/>
+    <aura:attribute name="visits" type="object[]" default="[]"/>
+    <aura:attribute name="deleteVisits" type="List" default="[]" />
+    <!-- Handlers -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler>
+
+    
+    
+    <div ontouchmove="{!c.handleTouchMove}"  aura:id="mainContainer" class="{!$Browser.formFactor!='DESKTOP' ? 'mainContainer ' : ''}">
+        <div class="{!$Browser.formFactor!='DESKTOP' ? 'childContainer ' : ''}">
+            <lightning:card class="maincard">
+                <aura:if isTrue="{!v.spinner}">
+                    <lightning:spinner variant="brand" size="medium"/>
+                </aura:if>
+             
+                <aura:if isTrue="{!v.showFields}">
+                    <!-- ====================================Heading=====================================-->
+                    <div style="padding-bottom:8px">
+                        <div class="header">
+                            <div class="header_logo-container" style="display: flex;" >
+                                <!-- Logo -->
+                                <img alt="Logo" class="header_logo" src="{!$Resource.BeatTemplate}" />
+                                
+                                <!-- Title -->
+                                <h1 class="header_title">
+                                    <aura:if isTrue="{!AND(v.recordId != '',AND(v.recordId != null ,v.recordId != undefined))}">
+                                          Edit Beat
+                                        <aura:set attribute="else" >
+                                           New Beat 
+                                        </aura:set>
+                                    </aura:if>
+                                 
+                                </h1>
+                            </div>
+                        </div> 
+                    </div>
+                    <!--====================================Filters======================================-->
+                    <aura:if isTrue="{!$Browser.formFactor == 'DESKTOP'}">
+                        <div class="slds-has-flexi-truncate slds-grid" > 
+                            <!--Year-->
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small"> 
+                                <lightning:select label="Year" value="{!v.selectedYear}" onchange="{!c.yearChangeHandler}"
+                                                     disabled="{!AND(v.recordId != null, v.recordId != undefined)}">
+                                    <option value="">--Select Year--</option>
+                                    <aura:iteration items="{!v.years}" var="year">
+                                        <option value="{!year}"  selected="{!year == v.selectedYear}" >{!year}</option>
+                                    </aura:iteration>
+
+                                </lightning:select>
+                            </div>
+                            <!--Month-->
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small" style="padding-left:0px">
+                                <lightning:select label="Month" value="{!v.selectedMonth}" onchange="{!c.monthChangeHandler}"
+                                                      disabled="{!OR(OR(v.selectedYear == undefined,v.selectedYear == ''),
+                                                                AND(v.recordId != null, v.recordId != undefined))
+                                                                }">
+                                    <option value="">--Select Month--</option>
+                                    <option value="1">January</option>
+                                    <option value="2">February</option>
+                                    <option value="3">March</option>
+                                    <option value="4">April</option>
+                                    <option value="5">May</option>
+                                    <option value="6">June</option>
+                                    <option value="7">July</option>
+                                    <option value="8">August</option>
+                                    <option value="9">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                                </lightning:select>
+                            </div>
+                        
+                            <!--User Search-->
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small"  style="padding-right:0px"> 
+                                <div class="slds-combobox_container"> 
+                                    <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right"  >
+                                        <lightning:input 
+                                                         iconName="standard:search" 
+                                                         label="User" 
+                                                         type="{!v.recordId != null ? 'text':'search'}"  
+                                                         value="{!v.textSearch}" 
+                                                         placeholder="Search User"  
+                                                         required="true"
+                                                         onchange="{!c.handleUserSearch}" 
+                                                         disabled="{!OR(
+                                                                       OR(
+                                                                       v.selectedMonth == '', 
+                                                                       v.selectedYear == ''
+                                                                       ),
+                                                                       OR( 
+                                                                       AND(v.selectedUser != '', v.selectedUser != undefined), 
+                                                                       AND(v.recordId != null, v.recordId != undefined) 
+                                                                       )
+                                                                    )}"/>
+                                    </div>
+                                    
+                                    
+                                    <div class="{!not(empty(v.matchedUsers)) ? 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open' : 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click' }" aura:id="open">
+                                        <div id="listbox-id-1" class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid" role="listbox"  style="{!v.matchedUsers.length >6 ?'height:230px':'' }">
+                                            <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                                <aura:if isTrue="{!v.matchedUsers}">   
+                                                    <aura:iteration items="{!v.matchedUsers}" var="item">
+                                                        <li role="presentation" class="slds-listbox__item">
+                                                            <div id="option1" class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" role="option">
+                                                                <span class="slds-media__figure slds-listbox__option-icon">
+                                                                    <span class="slds-icon_container slds-icon-standard-account">
+                                                                        <lightning:icon iconName="standard:orders" size="xx-small"/>&nbsp;
+                                                                    </span>
+                                                                </span>
+                                                                <span class="slds-media__body">
+                                                                    <div class="slds-lookup__result-text" data-id="{!item.Id}" data-name="{!item.Name}" onclick="{!c.updateUser }">
+                                                                        <span class="slds-listbox__option-text slds-listbox__option-text_entity" style="white-space:normal">{!item.Name}</span>
+                                                                        
+                                                                    </div>
+                                                                </span>
+                                                            </div>
+                                                        </li>
+                                                    </aura:iteration>
+                                                    
+                                                </aura:if>     
+                                            </ul>
+                                        </div>  
+                                    </div>
+                                    
+                                </div>  
+                            </div>
+                        </div>
+                    </aura:if>
+                    <aura:if isTrue="{!$Browser.formFactor != 'DESKTOP'}">
+                        <div class="slds-has-flexi-truncate slds-grid" > 
+                            <!--Year-->
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small"> 
+                                <lightning:select label="Year" value="{!v.selectedYear}" onchange="{!c.yearChangeHandler}"
+                                                  disabled="{!AND(v.recordId != null, v.recordId != undefined)}">
+                                    <option value="">--Select Year--</option>
+                                    <aura:iteration items="{!v.years}" var="year">
+                                        <option value="{!year}">{!year}</option>
+                                    </aura:iteration>
+                                </lightning:select>
+                            </div>
+                            <!--Month-->
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small" >
+                                <lightning:select label="Month" value="{!v.selectedMonth}" onchange="{!c.monthChangeHandler}"
+                                                    disabled="{!OR(OR(v.selectedYear == undefined,v.selectedYear == ''),
+                                                                AND(v.recordId != null, v.recordId != undefined))
+                                                                }">
+                                    <option value="">--Select Month--</option>
+                                    <option value="1">January</option>
+                                    <option value="2">February</option>
+                                    <option value="3">March</option>
+                                    <option value="4">April</option>
+                                    <option value="5">May</option>
+                                    <option value="6">June</option>
+                                    <option value="7">July</option>
+                                    <option value="8">August</option>
+                                    <option value="9">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                                </lightning:select>
+                            </div>
+                          
+                        
+                        </div>
+                        <div class="slds-has-flexi-truncate slds-grid" > 
+                            <!--User Search-->
+                            <div class="slds-size_1-of-1 slds-p-horizontal_x-small" > 
+                                <div class="slds-combobox_container"> 
+                                    <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right"  >
+                                        <lightning:input 
+                                                         iconName="standard:search" 
+                                                         label="User" 
+                                                         type="{!v.recordId != null ? 'text':'search'}"  
+                                                         value="{!v.textSearch}" 
+                                                         placeholder="Search User"  
+                                                         required="true"
+                                                         onchange="{!c.handleUserSearch}" 
+                                                         disabled="{!OR(
+                                                                   OR(
+                                                                   v.selectedMonth == '', 
+                                                                   v.selectedYear == ''
+                                                                   ),
+                                                                   OR( 
+                                                                   AND(v.selectedUser != '', v.selectedUser != undefined), 
+                                                                   AND(v.recordId != null, v.recordId != undefined) 
+                                                                   )
+                                                                   )}"/>
+                                     
+                                    </div>
+                                    
+                                    
+                                    <div class="{!not(empty(v.matchedUsers)) ? 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open' : 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click' }" aura:id="open">
+                                        <div id="listbox-id-1" class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid" role="listbox"  style="{!v.matchedUsers.length >6 ?'height:230px':'' }">
+                                            <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                                <aura:if isTrue="{!v.matchedUsers}">   
+                                                    <aura:iteration items="{!v.matchedUsers}" var="item">
+                                                        <li role="presentation" class="slds-listbox__item">
+                                                            <div id="option1" class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" role="option">
+                                                                <span class="slds-media__figure slds-listbox__option-icon">
+                                                                    <span class="slds-icon_container slds-icon-standard-account">
+                                                                        <lightning:icon iconName="standard:orders" size="xx-small"/>&nbsp;
+                                                                    </span>
+                                                                </span>
+                                                                <span class="slds-media__body">
+                                                                    <div class="slds-lookup__result-text" data-id="{!item.Id}" data-name="{!item.Name}" onclick="{!c.updateUser }">
+                                                                        <span class="slds-listbox__option-text slds-listbox__option-text_entity" style="white-space:normal">{!item.Name}</span>
+                                                                        
+                                                                    </div>
+                                                                </span>
+                                                            </div>
+                                                        </li>
+                                                    </aura:iteration>
+                                                    
+                                                </aura:if>     
+                                            </ul>
+                                        </div>  
+                                    </div>
+                                    
+                                </div>  
+                            </div>
+                        </div>
+                    </aura:if>
+                    
+                </aura:if>
+                <div style="{!AND(v.selectedUser != '', v.selectedUser != undefined) 
+                            ? 'padding-top:20px;padding-bottom:20px;' 
+                            : ($Browser.formFactor == 'DESKTOP' 
+                            ? 'padding-top:20px;padding-bottom:20px;height:420px;' 
+                            : 'padding-top:20px;padding-bottom:20px;height:480px;') }">
+
+                    <!-- =================================Table Data ================================-->
+                    <aura:if isTrue="{!AND(v.selectedUser != '',v.selectedUser != undefined)}">
+                   
+                        <div class="slds-scrollable" >
+                            <div class="slds-grid slds-wrap"> 
+                                <!-- Iterate through Weeks -->
+                                <aura:iteration items="{!v.weeks}" var="week" indexVar="index"> 
+                                 
+                                    <div class="slds-col slds-size_1-of-1 slds-box slds-theme_default"  style="padding-top:0px">
+                                        <!-- Lightning Card for each Week -->
+                                        <lightning:card >   
+                                            <div class="slds-grid slds-wrap slds-grid_align-spread">
+                                                <!-- Week Label -->
+                                                <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-col slds-size_1-of-4 slds-p-horizontal_x-small' : 'slds-col slds-size_1-of-1 slds-p-horizontal_x-small'}"
+                                                     style="{!$Browser.formFactor=='DESKTOP'? 'padding-top:22px': ''}">
+                                                    
+                                                    <lightning:icon iconName="custom:custom86" size="small" />&nbsp;&nbsp;
+                                                    <lightning:formattedText value="{!week.Name}" />
+                                                    
+                                                    <aura:if isTrue="{!AND($Browser.formFactor == 'DESKTOP',AND(week.Beat_Template__c != undefined ,AND(week.Beat_Template__c != '',week.Beat_Template__c !=null)))}">
+                                                        <div style="display:inline-block;margin-right:10px"  onclick="{!c.showBeatTemplatePreview}" data-id="{!week.Beat_Template__c}">
+                                                            &nbsp; <lightning:icon iconName="utility:preview" alternativeText="Connected" size="x-small" title="Show Beat Templates"  style="cursor:pointer" />
+                                                        </div>
+                                                    </aura:if>
+                                                    
+                                                </div>
+                                                
+                                                <!-- Search Box -->
+                                                <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-col slds-size_3-of-4 slds-p-horizontal_x-small' : 'slds-col slds-size_1-of-1 slds-p-horizontal_x-small'}" >
+                                                    <div class="slds-combobox_container"> 
+                                                        <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right"  data-record="{!index}" data-week="{!week.Week__c}"
+                                                             onchange="{!c.searchBeatTemplate}" >    
+                                                            <lightning:input  type="{!recordId != null ? 'text' : 'search'}"
+                                                                             required="false"
+                                                                             placeholder="Search beat template"
+                                                                             autocomplete="off"
+                                                                             value="{!week.Beat_Template_Name__c}" 
+                                                                             name="{!index}"
+                                                                             disabled="{!AND(week.Beat_Template__c != undefined, AND(week.Beat_Template__c != '',week.Beat_Template__c != null))}"/>
+                                                            <aura:if isTrue="{!v.searchBeatTemplateIndex == index}">
+                                                                <div class="{!not(empty(v.matchedBeatTemplates)) ? 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open' : 'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click' }" aura:id="open">
+                                                                    <div id="listbox-id-1" class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid" role="listbox" style="{!v.matchedBeatTemplates.length >4 ?'height:182px':'' }">
+                                                                        <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                                                                            <aura:if isTrue="{!v.matchedBeatTemplates}">   
+                                                                                <aura:iteration items="{!v.matchedBeatTemplates}" var="item">
+                                                                                    <li role="presentation" class="slds-listbox__item">
+                                                                                        <div id="option1" class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta" role="option">
+                                                                                            <span class="slds-media__figure slds-listbox__option-icon">
+                                                                                                <span class="slds-icon_container slds-icon-standard-account">
+                                                                                                    <lightning:icon iconName="standard:user" size="xx-small"/>&nbsp;
+                                                                                                </span>
+                                                                                            </span>
+                                                                                            <span class="slds-media__body">
+                                                                                                <div class="slds-lookup__result-text" data-templatecustomers="{!item.TemplateCustomes}" data-weekstartdate="{!week.Start_Date__c}" 
+                                                                                                     data-weekenddate="{!week.End_Date__c}" data-week="{!week.Week__c}"
+                                                                                                     data-id="{!item.Id}" data-name="{!item.Name}" data-record="{!index}" onclick="{!c.updateBeatTemplate }">
+                                                                                                    <span class="slds-listbox__option-text slds-listbox__option-text_entity" style="white-space:normal">{!item.Name}</span>
+                                                                                                </div>
+                                                                                            </span>
+                                                                                        </div>
+                                                                                    </li>
+                                                                                </aura:iteration>
+                                                                                
+                                                                            </aura:if>     
+                                                                        </ul>
+                                                                    </div>  
+                                                                </div>
+                                                            </aura:if>   
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <!--PreviewFor Mobile-->
+                                                <aura:if isTrue="{!AND($Browser.formFactor != 'DESKTOP',AND(week.Beat_Template__c != undefined ,AND(week.Beat_Template__c != '',week.Beat_Template__c !=null)))}">
+                                                    <div class="slds-col slds-size_1-of-1 slds-p-around_small"  data-id="{!week.Beat_Template__c}"  onclick="{!c.showBeatTemplatePreview}" >
+                                                        <lightning:button label="Beat Template Preview" 
+                                                                          variant="brand" 
+                                                                          class="slds-button_stretch" />
+                                                    </div>
+                                                </aura:if>
+                                                
+                                            </div>
+                                        </lightning:card>
+                                    </div>
+                                    <aura:if isTrue="{!AND(v.weeks.length == (index+1), AND(v.matchedBeatTemplates.length >1,v.searchBeatTemplateIndex == index))}">
+                                        <div style="height:250px">
+                                        </div>
+                                    </aura:if>
+                                </aura:iteration>
+                            </div>
+                        </div>
+                        <aura:set attribute="else">
+                            <div class="slds-clearfix  slds-m-right_small slds-m-bottom_small">
+                                <div class="slds-float_right slds-p-top_small ">
+                                    <button class="slds-button slds-button_neutral"  onclick="{!c.cancel}" aria-label="Cancel and close">Cancel</button>
+                                </div>
+                            </div>
+                        </aura:set>
+                    </aura:if>
+                    <aura:if isTrue="{!v.showPreview}">
+                        <div class="slds-backdrop slds-backdrop_open">
+                            <section  role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open slds-modal_large">
+                                <div class="slds-modal__container">
+                                
+                                    <lightning:card class="backgroudcolor">
+                                        <div  style="padding-right: 1rem;padding-left:1rem;padding-top:0px;padding-bottom:0px">
+                                            
+                                            <div class="slds-align_absolute-center" style="font-size:20px;padding-bottom:10px;border-radius: 5px;">
+                                                <h2>Beat Template Preview </h2> 
+                                            </div>  
+                                            <div class="slds-scrollable_y" style="height:460px;overflow-x:hidden;" tabindex="0">
+                                                
+                                                <!-- Accordion for each day -->
+                                                <lightning:accordion allowMultipleSectionsOpen="true"  class="custom-accordion">
+                                                    <aura:iteration items="{!v.groupedDays}" var="dayItem">
+                                                        <lightning:accordionSection label="{!dayItem.Name}"  class="custom-section" >
+                                                            <!-- Customers for the Day -->
+                                                            <div class="slds-grid slds-wrap slds-p-around_small ">
+                                                                <aura:iteration items="{!dayItem.TemplateCustomers}" var="customer">
+                                                                    <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-col slds-size_1-of-3' : 'slds-col slds-size_1-of-1'}"
+                                                                         >
+                                                                        <div class="slds-box slds-theme_default custombackgroudcolor">
+                                                                            <p><strong>Name : </strong> {!customer.Customer_Name__c}</p>
+                                                                            <p><strong>Type : </strong> {!customer.Customer_Type__c}</p>
+                                                                        </div>
+                                                                    </div>
+                                                                </aura:iteration>
+                                                            </div>
+                                                        </lightning:accordionSection>
+                                                    </aura:iteration>
+                                                </lightning:accordion>
+                                            </div>
+                                            <!-- Close Button -->
+                                            <div class="slds-align_absolute-center slds-p-top_small" style="border-radius: 5px;">
+                                                <lightning:button variant="brand" label="Close" title="Close" onclick="{!c.close}" />
+                                            </div>
+                                        </div>
+                                    </lightning:card>
+                                    
+                                </div>
+                            </section>
+                        </div>
+                    </aura:if>
+                    
+                    
+                    
+                    
+                </div>
+                <aura:if isTrue="{!AND(v.selectedUser != '',v.selectedUser != undefined)}">
+                    <div class="header" style="padding-top:10px">
+                        <div class="header_logo-container" style="display: flex;" >
+                            <lightning:button  label="Cancel" title="Cancel" onclick="{!c.cancel}" />
+                            <lightning:button variant="brand" label="Save" title="Save" onclick="{!c.saveVisits}" />
+                        </div>
+                    </div>
+                </aura:if>
+            </lightning:card> 
+        </div>
+    </div>
+</aura:component>

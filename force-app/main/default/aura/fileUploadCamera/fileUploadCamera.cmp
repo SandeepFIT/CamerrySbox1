@@ -1,0 +1,53 @@
+<aura:component implements="flexipage:availableForRecordHome,force:hasRecordId,force:appHostable,force:lightningQuickAction">
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="showCaptureButton" type="Boolean" default="false" />
+    <aura:attribute name="showStartButton" type="Boolean" default="true" />
+    <aura:attribute name="showSaveButton" type="Boolean" default="false" />
+    <aura:attribute name="showSpinner" type="Boolean" default="false" />
+    <aura:attribute name="buttonLabel" type="String" default="Take Photo" />
+
+    <div class="camera-wrapper">
+        <aura:if isTrue="{!v.showStartButton}">
+            <div class="icon-container" onclick="{!c.initCamera}">
+                <lightning:icon iconName="action:add_photo_video" size="small" class="icon" />
+                <div class="icon-label">{!v.buttonLabel}</div>
+            </div>
+        </aura:if>
+
+        <aura:if isTrue="{!v.showCaptureButton}">
+            <div class="icon-container" onclick="{!c.stopCamera}">
+                <lightning:icon iconName="action:remove" size="small" class="icon" />
+                <div class="icon-label">Stop Camera</div>
+            </div>
+            <div class="icon-container" onclick="{!c.captureImage}">
+                <lightning:icon iconName="action:add_photo_video" size="small" class="icon" />
+                <div class="icon-label">Capture Image</div>
+            </div>
+            <div class="icon-container" onclick="{!c.toggleCamera}">
+                <lightning:icon iconName="action:refresh" size="small" class="icon" />
+                <div class="icon-label">Switch Camera</div>
+            </div>
+        </aura:if>
+
+        <aura:if isTrue="{!v.showSaveButton}">
+            <div class="icon-container" onclick="{!c.saveImage}">
+                <lightning:icon iconName="action:upload" size="small" class="icon" />
+                <div class="icon-label">Upload Image</div>
+                <aura:if isTrue="{!v.showSpinner}">
+                    <div class="spinner-overlay">
+                        <lightning:spinner alternativeText="Uploading" variant="brand" size="large" />
+                    </div>
+                </aura:if>
+            </div>
+        </aura:if>
+    </div>
+
+    <div class="slds-grid slds-gutters camera-container">
+        <div class="slds-col">
+            <canvas class="slds-hide canvas"></canvas>
+            <img src="" class="slds-hide imageElement" alt="captured image" />
+            <video class="videoElement" autoplay="autoplay"></video>
+        </div>
+    </div>
+
+</aura:component>

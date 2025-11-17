@@ -1,0 +1,5 @@
+<aura:component implements="force:lightningQuickAction,force:hasRecordId,force:hasSObjectName" access="global">
+    <aura:attribute name="recordIds" type="List" />
+    
+    <lightning:button label="Generate QR PDF" onclick="{!c.handleGeneratePDF}" />
+</aura:component>

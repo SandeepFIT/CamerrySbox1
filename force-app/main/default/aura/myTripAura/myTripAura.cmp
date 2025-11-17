@@ -1,0 +1,1371 @@
+<aura:component Controller="myTripController"
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId" access="global" >
+    
+    <!-- Trip Management Core Attributes -->
+    <lightning:overlayLibrary aura:id="overlayLib"/>
+    
+    <aura:attribute name="spinner" type="Boolean" default="false"/>
+    <aura:attribute name="tripStarted" type="Boolean" default="false"/>
+    <aura:attribute name="dispatchSummary" type="Map" default="{}"/>
+    <aura:attribute name="plannedCount" type="Integer" default="0"/>
+    <aura:attribute name="completedCount" type="Integer" default="0"/>
+    <aura:attribute name="inProgressCount" type="Integer" default="0"/>
+    <aura:attribute name="missedCount" type="Integer" default="0"/>
+    <aura:attribute name="currentTrip" type="Trip__c"/>
+    <aura:attribute name="dispatchItems" type="List"/>
+    <aura:attribute name="dispatchItemPopup" type="Boolean" default="false"/>
+    <aura:attribute name="Daystarted" type="Boolean" default="false"/>
+    <aura:attribute name="selectedDispatchItem" type="Dispatch_Items__c"/>
+    <aura:attribute name="selecteddispatchItems" type="List"/>
+    <aura:attribute name="selectedDispatch" type="Dispatch__c"/>
+    <aura:attribute name="currentDispatchList" type="List"/>
+    <aura:attribute name="currentDispatch" type="Dispatch__c"/>
+    <aura:attribute name="onlineStatus" type="Boolean" default="true"/>
+    <aura:attribute name="offlineCount" type="Integer" default="0"/>
+    <aura:attribute name="showall" type="Boolean" default="true"/>
+    <aura:attribute name="visitsView" type="Boolean" default="true"/>
+    <aura:attribute name="todayVisit" type="Boolean" default="true"/>
+    <aura:attribute name="Today" type="Datetime"/>
+    
+    <!-- Popup/Modal Controls -->
+    <aura:attribute name="showEndDay" type="Boolean" default="false"/>
+    <aura:attribute name="showDayWarning" type="Boolean" default="false"/>
+    <aura:attribute name="showVisit" type="Boolean" default="false"/>
+    <aura:attribute name="isPopup" type="Boolean" default="false"/>
+    <aura:attribute name="showPhotos" type="Boolean" default="false"/>
+    <aura:attribute name="showPhotosButtonLable" type="String" default="Show Photos"/>
+    <aura:attribute name="showPostpone" type="Boolean" default="false"/>
+    <aura:attribute name="isPopup3" type="Boolean" default="false"/>
+    <aura:attribute name="showLocationUpdate" type="Boolean" default="false"/>
+    <aura:attribute name="StartButtonDisable" type="Boolean" default="false"/>
+    <aura:attribute name="unSavedUsers" type="object[]" default="[]"/>
+    
+    <!-- Data Attributes -->
+    <aura:attribute name="data" type="object"/>
+    <aura:attribute name="Trip" type="object" default="{}"/>
+    <aura:attribute name="visit" type="object" default="{}"/>
+    
+    <!-- Lookup and Search Attributes -->
+    <aura:attribute name="textSearch1" type="String" default=""/>
+    <aura:attribute name="searchcompanion" type="object[]" default="[]"/>
+    
+    <!-- Picklist Attributes for Trip Modal -->
+    <aura:attribute name="ModeOfTransport" type="String[]"/>
+    <aura:attribute name="todaysPlan" type="String[]"/>
+    <aura:attribute name="VisitType" type="String[]"/>
+    <aura:attribute name="VehiclUsed" type="String[]"/>
+    <aura:attribute name="TripType" type="String[]"/>
+   <aura:attribute name="WithCompanion" type="String[]" default="['Yes', 'No']" />
+
+    
+    <!-- Trip Fields (for Modal) -->
+    <aura:attribute access="PUBLIC" name="tripFields" type="sObject"  default="{ 'sobjectType': 'Trip__c',
+                                                                               'With_Companion__c': null,
+                                                                               'Mode_of_transport__c': null,
+                                                                               'Vehicle_Used__c': null,
+                                                                               'Other_Plan__c': null,
+                                                                               'Trip_Type__c': null,
+                                                                               'Todays_Plan__c': null,
+                                                                               'User__c': null,
+                                                                               'Start_Odo_Meter__c':null,
+                                                                               'End_Odo_Meter_Reading__c':null,
+                                                                               'Companion_with__c':null,
+                                                                               'Clock_In_Location__Latitude__s': null,
+                                                                               'Clock_In_Location__Longitude__s': null,
+                                                                               'Start_Date__c': null,
+                                                                               'End_Date__c': null,
+                                                                               'Tyres_Checked__c': null,
+                                                                               'Checked_Brake_Oil__c': null,
+                                                                                'Wiper_Fluid_Checked__c': null,
+                                                                                'Uniform_Checked__c': null,
+                                                                                'Engine_Oil_Checked__c': null,
+                                                                                'Verify_Vehicle_Number_with_Invoice__c': null,
+                                                                               'Id': null
+                                                                               }" />
+    
+    <aura:attribute name="endOdoMeter" type="Integer"/>
+    
+    <!-- Trip Selection Attributes -->
+    <aura:attribute name="isTripCompleted" type="Boolean" default="false"/>
+<aura:attribute name="showTripSelection" type="boolean" default="false"/>
+<aura:attribute name="selectedTripId" type="String" default=""/>
+<aura:attribute name="tripList" type="List" default="[]"/>
+    
+    <!-- Handler Attributes -->
+    <aura:attribute name="checkedIn" type="object"/>
+    <aura:attribute name="checkedOut" type="object"/>
+    <aura:attribute name="clockIn" type="object"/>
+    <aura:attribute name="clockOut" type="object"/>
+    <aura:attribute name="showVisitDropDown" type="Boolean" default="false"/>
+    <aura:attribute name="isShowAllButtons" type="boolean" default="false"/>
+    <aura:attribute name="noPending" type="boolean" default="true"/>
+    
+    
+    <!-- Handlers -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <aura:handler name="change" value="{!v.checkedIn}" action="{!c.checkinClick}"/>
+    <aura:handler name="change" value="{!v.checkedOut}" action="{!c.checkoutClick}"/>
+    <aura:handler name="change" value="{!v.clockIn}" action="{!c.startDayClick}"/>
+    <aura:handler name="change" value="{!v.clockOut}" action="{!c.endDayClick}"/>
+    <aura:handler name="change" value="{!v.showall}" action="{!c.sortByStatus}"/>
+    <aura:handler name="change" value="{!v.textSearch1}" action="{!c.textSearch1}"/>
+    
+    <aura:attribute name="showChecklist" type="Boolean" default="false"/>
+    <aura:attribute name="brakeOilCheck" type="String" default="Yes"/>
+    <aura:attribute name="showSummary" type="Boolean" default="false"/>
+    <aura:attribute name="tripSummary" type="Trip__c"/>
+    <aura:attribute name="currentStep" type="Integer" default="1" />
+    
+    
+    
+    
+    <aura:html tag="style">
+        @media only screen and (max-width: 768px) {
+        .border {
+        /* Add the border style here */
+        border-style: solid;
+        border-width: 0.5px;
+        border-color: rgba(50, 50, 93, 0.25);
+        border-radius: 5px;
+        box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
+        }
+        }
+        .divCon {
+        display: flex;
+        flex-direction: row;
+        padding-bottom: 22rem;
+        }
+        .slds-border{
+        padding: 0.5rem;
+        border: 1px solid #ccc;
+        }
+        .modal-half {
+        flex: 1;
+        padding: 16px; /* Adjust the padding as needed */ 
+        box-sizing: border-box;
+        }
+        .custom-center-icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-right: 5px;
+        padding-left: 12px;
+        }
+        
+        
+         /* Trip Card Styling */
+    .trip-card {
+        border: 2px solid #e5e5e5;
+        border-radius: 0.5rem;
+        background-color: #ffffff;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .trip-card:hover {
+        border-color: #1589ee;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    .trip-card-selected {
+        border-color: #1589ee;
+        background-color: #f3f9ff;
+        box-shadow: 0 0 0 2px #1589ee;
+    }
+    
+    .trip-card-selected:hover {
+        transform: translateY(0);
+    }
+    
+    /* Status Bar */
+    .status-bar {
+        height: 4px;
+        width: 100%;
+    }
+    
+    /* Card Content */
+    .trip-card-content {
+        padding: 1rem;
+    }
+    
+    /* Selection Checkmark */
+    .selection-check {
+        color: #1589ee;
+    }
+    
+    /* Legend Styling */
+    .status-legend {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .status-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+    
+    /* Mobile Specific */
+    @media (max-width: 48em) {
+        .slds-modal__content {
+            max-height: 70vh !important;
+        }
+        
+        .trip-card-content {
+            padding: 0.75rem;
+        }
+    }
+    
+    /* Scrollbar Styling */
+    .slds-modal__content::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    .slds-modal__content::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+    
+    .slds-modal__content::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+    }
+    
+    .slds-modal__content::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+        
+        
+    </aura:html>
+    
+    <!--============================================= Missed popup ========================================================================-->
+    <div>
+        <aura:if isTrue="{!v.isPopup3}">
+            <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-missedtrip"
+                     aria-modal="true" class="slds-modal slds-fade-in-open" style="height: 100vh;">
+                
+                <div class="{!($Browser.isPhone) ? 'slds-card full-height' : 'slds-modal__container full-height'}"
+                     style="height: 100vh; display: flex; flex-direction: column;">
+                    
+                    <!-- Mobile Header -->
+                    <aura:if isTrue="{!$Browser.isPhone}">
+                        <div class="slds-card__header slds-gutters">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate slds-modal__header">
+                                <div class="slds-col">
+                                    <button class="slds-button slds-float_left mobileCancel"
+                                            onclick="{!c.closePostpone}">Cancel</button>
+                                </div>
+                                <div class="slds-col slds-align_absolute-center">
+                                    <h1 id="modal-heading-missedtrip"
+                                        class="slds-modal__title slds-hyphenate mobileTitle">
+                                        Missed Trip
+                                    </h1>
+                                </div>
+                                <div class="slds-col">
+                                    <button class="slds-button slds-float_right mobileSave"
+                                            onclick="{!c.doPostpone}">Save</button>
+                                </div>
+                            </header>
+                        </div>
+                    </aura:if>
+                    
+                    <!-- Desktop Header -->
+                    <aura:if isTrue="{!$Browser.isDesktop}">
+                        <header class="slds-modal__header">
+                            <h2 id="modal-heading-missedtrip"
+                                class="slds-modal__title slds-truncate slds-text-heading_medium">
+                                Missed Trip
+                            </h2>
+                            <lightning:buttonIcon iconName="utility:close"
+                                                  class="slds-modal__close"
+                                                  onclick="{!c.closePostpone}"
+                                                  alternativeText="Close"/>
+                        </header>
+                    </aura:if>
+                    
+                    <!-- Scrollable Content -->
+                    <div class="slds-modal__content slds-scrollable_y"
+                         style="flex: 1; overflow-y: auto;">
+                        <div class="slds-p-around_medium">
+                            
+                            <!-- Dispatch No -->
+                            <aura:if isTrue="{!not(empty(v.currentDispatch.Name))}">
+                                <lightning:input label="Dispatch No"
+                                                 type="text"
+                                                 disabled="true"
+                                                 value="{!v.currentDispatch.Name}" />
+                            </aura:if>
+                            
+                            <!-- Missed Reason -->
+                            <lightning:textarea label="Missed Reason"
+                                                value="{!v.currentDispatch.Missed_Reason__c}"
+                                                rows="2"
+                                                required="true"
+                                                aura:id="field"
+                                                messageWhenValueMissing="Enter missed reason"/>
+                        </div>
+                    </div>
+                    
+                    <!-- Desktop Footer -->
+                    <aura:if isTrue="{!$Browser.isDesktop}">
+                        <footer class="slds-modal__footer">
+                            <lightning:button label="Cancel" onclick="{!c.closePostpone}" variant="neutral"/>
+                            <lightning:button label="Save" onclick="{!c.doPostpone}" variant="brand"/>
+                        </footer>
+                    </aura:if>
+                    
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </aura:if>
+        
+    </div>
+    <!--============================================= day start warning===================================================================--> 
+    <aura:if isTrue="{!v.showDayWarning }">
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true"
+                 aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+            <div class="{!$Browser.isPhone ? 'slds-card' : 'slds-modal__container'}">
+                
+                <!-- Header -->
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-modal__close slds-button--icon-inverse"
+                            title="Close" onclick="{!c.startDayNo}">
+                        X <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">Start Trip</h2>
+                </header>
+                
+                <!-- Body -->
+                <div class="slds-modal__content slds-p-around_large" id="modal-content-id-1">
+                    
+                    <!-- Odometer Reading -->
+                    <lightning:input 
+                                     class="slds-p-bottom--medium slds-size--1-of-1"
+                                     type="number"
+                                     name="odoStart"
+                                     label="Odometer Start Reading"
+                                     value="{!v.tripFields.Start_Odo_Meter__c}"
+                                     required="true" />
+                    
+                    <!-- With Companion Picklist -->
+                    <lightning:select class="slds-p-bottom--medium slds-size--1-of-1" name="todayPlan" label="With Companion" value="{!v.tripFields.With_Companion__c}">
+                        <aura:iteration items="{!v.WithCompanion}" var="value">
+                            <option value="{!value}" selected="{!value == 'No'}">{!value}</option>
+                        </aura:iteration>
+                    </lightning:select>
+                    
+                    <!-- If Yes → Free Text -->
+                    <aura:if isTrue="{!v.tripFields.With_Companion__c == 'Yes'}">
+                        <lightning:input class="slds-p-bottom--medium slds-size--1-of-1"
+                                         type="text"
+                                         name="companionName"
+                                         label="Companion Name(s)"
+                                         placeholder="Enter companion name(s)"
+                                         value="{!v.tripFields.Companion_with__c}" />
+                    </aura:if>
+                    
+                    
+                    
+                    <!-- File Upload (after Status) -->
+                    <aura:if isTrue="{!$Browser.formFactor == 'DESKTOP'}">
+                        <div class="slds-size_1-of-1 slds-p-horizontal_small slds-m-top_small">
+                            <label class="slds-form-element__label" >Odometer Photo</label>
+                           <c:captureImage_lwc recordId="{!v.currentTrip.Id}"   categoryName="_Starttrip" />
+                        </div>
+                    </aura:if>
+                    <aura:if isTrue="{!$Browser.formFactor != 'DESKTOP'}">
+                        <div class="slds-size_1-of-1 slds-p-horizontal_small slds-m-top_small">
+                            <label class="slds-form-element__label" >Odometer Photo</label>
+                            <c:captureImage_lwc recordId="{!v.currentTrip.Id}"   categoryName="_Starttrip" />
+                        </div>
+                    </aura:if>
+                    
+                </div>
+                
+                <!-- Footer -->
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" onclick="{!c.startDayNo}">Cancel</button>
+                    <button class="slds-button slds-button_brand"
+                            disabled="{!v.StartButtonDisable}"
+                            onclick="{!c.getclockIn}">Next</button>
+                </footer>
+                
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+    <!--============================================= next popup=======================================================================--> 
+    
+    <aura:if isTrue="{!v.showChecklist}">
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-02" aria-modal="true"
+                 aria-describedby="modal-content-id-2" class="slds-modal slds-fade-in-open">
+            <div class="{!$Browser.isPhone ? 'slds-card' : 'slds-modal__container'}">
+                
+                <!-- Header -->
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-modal__close slds-button--icon-inverse"
+                            title="Close" onclick="{!c.closeChecklist}">
+                        X <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="modal-heading-02" class="slds-modal__title slds-hyphenate">Checklist</h2>
+                </header>
+                
+                <!-- Body -->
+                <div class="slds-modal__content slds-p-around_large" id="modal-content-id-2">
+                    
+                    <!-- Checked Brake Oil -->
+                    <lightning:select name="brakeOil" label="Checked Brake Oil"
+                                      class="slds-p-bottom--medium slds-size--1-of-1"
+                                      value="{!v.tripFields.Checked_Brake_Oil__c}">
+                         
+                        <option value="Yes" >Yes</option>
+                        <option value="No" selected="true">No</option>
+                      
+                    </lightning:select>
+                    
+                    <!-- Add more checklist items here if required -->
+                    <lightning:select name="tyreCheck" label="Tyres Checked"
+                                      class="slds-p-bottom--medium slds-size--1-of-1"
+                                      value="{!v.tripFields.Tyres_Checked__c}">
+                        <option value="Yes" >Yes</option>
+                        <option value="No" selected="true">No</option>
+                       
+                    </lightning:select>
+                     <!-- Engine Oil Checked -->
+                <lightning:select name="engineOil" label="Engine Oil Checked"
+                                  class="slds-p-bottom--medium slds-size--1-of-1"
+                                  value="{!v.tripFields.Engine_Oil_Checked__c}">
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected="true">No</option>
+                </lightning:select>
+
+                <!-- Wiper Fluid Checked -->
+                <lightning:select name="wiperFluid" label="Wiper Fluid Checked"
+                                  class="slds-p-bottom--medium slds-size--1-of-1"
+                                  value="{!v.tripFields.Wiper_Fluid_Checked__c}">
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected="true">No</option>
+                </lightning:select>
+
+                <!-- Uniform Checked -->
+                <lightning:select name="uniformChecked" label="Uniform Checked"
+                                  class="slds-p-bottom--medium slds-size--1-of-1"
+                                  value="{!v.tripFields.Uniform_Checked__c}">
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected="true">No</option>
+                </lightning:select>
+
+                <!-- Verify Vehicle Number with Invoice -->
+                <lightning:select name="verifyVehicleInvoice" label="Verify Vehicle Number with Invoice"
+                                  class="slds-p-bottom--medium slds-size--1-of-1"
+                                  value="{!v.tripFields.Verify_Vehicle_Number_with_Invoice__c}">
+                    <option value="Yes">Yes</option>
+                    <option value="No" selected="true">No</option>
+                </lightning:select>
+                    
+                </div>
+                
+                <!-- Footer -->
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" onclick="{!c.closeChecklist}">Cancel</button>
+                    <button class="slds-button slds-button_brand"
+                            onclick="{!c.saveChecklist}">Save</button>
+                </footer>
+                
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+    <!--============================================= day End warning=======================================================================--> 
+   <aura:if isTrue="{!v.showEndDay}">
+    <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true"
+             aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+        
+        <!-- Match Start Trip: responsive container -->
+        <div class="{!$Browser.isPhone ? 'slds-card' : 'slds-modal__container'}">
+            
+            <!-- Header -->
+            <header class="slds-modal__header">
+                <button class="slds-button slds-modal__close slds-button--icon-inverse"
+                        title="Close" onclick="{!c.EndDayNo}">
+                    X <span class="slds-assistive-text">Close</span>
+                </button>
+                <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">End Trip</h2>
+            </header>
+            
+            <!-- Body -->
+            <div class="slds-modal__content slds-p-around_large" id="modal-content-id-1">
+                <p class="slds-text-align_center slds-m-bottom_medium">
+                    You are about to End the Day, Are you Sure?
+                </p>
+                
+                <!-- End Odometer Reading -->
+                <lightning:input 
+                                 name="endOdo" 
+                                 label="End Odometer Reading" 
+                                 type="number" 
+                                 value="{!v.endOdoMeter}" 
+                                 required="true"/>
+                
+                <!-- Odometer Photo (desktop vs mobile, same component) -->
+                <aura:if isTrue="{!$Browser.formFactor == 'DESKTOP'}">
+                    <div class="slds-size_1-of-1 slds-p-horizontal_small slds-m-top_small">
+                        <label class="slds-form-element__label">Odometer Photo</label>
+                        <c:captureImage_lwc recordId="{!v.currentTrip.Id}" categoryName="_EndTrip"/>
+                    </div>
+                </aura:if>
+                <aura:if isTrue="{!$Browser.formFactor != 'DESKTOP'}">
+                    <div class="slds-size_1-of-1 slds-p-horizontal_small slds-m-top_small">
+                        <label class="slds-form-element__label">Odometer Photo</label>
+                        <c:captureImage_lwc recordId="{!v.currentTrip.Id}" categoryName="_EndTrip"/>
+                    </div>
+                </aura:if>
+            </div>
+            
+            <!-- Footer -->
+            <footer class="slds-modal__footer">
+                <button class="slds-button slds-button_neutral" onclick="{!c.EndDayNo}">No</button>
+                <button class="slds-button slds-button_brand" 
+                        onclick="{!c.getclockOut}">Yes</button>
+            </footer>
+        </div>
+    </section>
+    <div class="slds-backdrop slds-backdrop_open"></div>
+</aura:if>
+    <!--=============================================GEOLOCATION UPDATE POPUP=============================================================== -->
+    <aura:if isTrue="{!v.showLocationUpdate}">
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header slds-theme_warning">
+                    <button class="slds-button slds-modal__close slds-button--icon-inverse"
+                            title="Close" onclick="{!c.locationUpdateNo}">
+                        X <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">Update Location</h2>
+                </header>
+                
+                <div class="slds-modal__content slds-p-around_large slds-text-align--left" id="modal-content-id-1">
+                    Your current location is far from the customer location. Are you sure that you want to update the location?
+                </div>
+                
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" onclick="{!c.locationUpdateNo}">No</button>
+                    <button class="slds-button slds-button_neutral slds-button_brand" variant="brand" onclick="{!c.locationUpdateYes}">Yes</button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+    <!--============================================= Trip Selection Popup ====================================================================-->
+<aura:if isTrue="{!v.showTripSelection}">
+    <section role="alertdialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+        <div class="{!$Browser.isPhone ? 'slds-card' : 'slds-modal__container'}">
+            
+            <!-- Mobile Header -->
+            <aura:if isTrue="{!($Browser.isPhone)}">
+                <div class="slds-card__header slds-gutters">
+                    <header class="slds-media slds-media_center slds-has-flexi-truncate slds-modal__header">
+                        <div class="slds-col slds-align_absolute-center">
+                            <h1 class="slds-modal__title slds-hyphenate mobileTitle">Select Trip</h1>
+                        </div>
+                    </header>
+                </div>
+            </aura:if>
+            
+            <!-- Desktop Header -->
+            <aura:if isTrue="{!($Browser.isDesktop)}">
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium slds-hyphenate">Select Trip</h2>
+                </header>
+            </aura:if>
+            
+            <!-- Modal Content with Scrolling -->
+            <div class="slds-modal__content slds-p-around_medium" style="max-height: 60vh; overflow-y: auto;">
+                
+                <!-- Legend -->
+                <div class="slds-p-bottom_medium slds-text-align_center">
+                    <span class="status-legend">
+                        <span class="status-indicator" style="background-color:#ff9800;"></span>
+                        <span class="slds-text-body_small">Planned</span>
+                    </span>
+                    <span class="status-legend slds-m-left_medium">
+                        <span class="status-indicator" style="background-color:#2196f3;"></span>
+                        <span class="slds-text-body_small">In Progress</span>
+                    </span>
+                    <span class="status-legend slds-m-left_medium">
+                        <span class="status-indicator" style="background-color:#4caf50;"></span>
+                        <span class="slds-text-body_small">Completed</span>
+                    </span>
+                </div>
+                
+                <!-- Trip Cards -->
+                <div class="slds-grid slds-wrap slds-gutters_small">
+                    <aura:iteration items="{!v.tripList}" var="trip">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <div class="{! 'trip-card ' + (v.selectedTripId == trip.Id ? 'trip-card-selected' : '') }"
+                                 data-id="{!trip.Id}"
+                                 onclick="{!c.handleTripSelectionCard}">
+                                 
+                                <!-- Status Indicator Bar -->
+                                <div class="status-bar" style="{! 'background-color:' + trip.statusColor }"></div>
+                                
+                                <!-- Card Content -->
+                                <div class="trip-card-content">
+                                    <div class="slds-grid slds-grid_vertical-align-center">
+                                        <div class="slds-col slds-has-flexi-truncate">
+                                            <h3 class="slds-text-heading_small slds-truncate" title="{!trip.Name}">
+                                                {!trip.Name} 
+                                               
+                                            </h3>
+                                             <p class="slds-text-body_small slds-text-color_weak slds-truncate" title="{!trip.Trip_Name__c}">
+                                                    {!trip.Trip_Name__c}
+                                                </p>
+                                            <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                                                <lightning:formattedDateTime value="{!trip.Start_Date__c}" 
+                                                                            year="numeric" 
+                                                                            month="short" 
+                                                                            day="2-digit" />
+                                            </p>
+                                        </div>
+                                        
+                                        <!-- Selection Checkmark -->
+                                        <div class="slds-col slds-no-flex">
+                                            <aura:if isTrue="{!v.selectedTripId == trip.Id}">
+                                                <lightning:icon iconName="utility:check" 
+                                                               size="small" 
+                                                               alternativeText="Selected"
+                                                               class="selection-check" />
+                                            </aura:if>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </aura:iteration>
+                </div>
+                
+                <!-- Empty State -->
+                <aura:if isTrue="{!v.tripList.length == 0}">
+                    <div class="slds-text-align_center slds-p-vertical_xx-large">
+                        <lightning:icon iconName="utility:trip" size="large" class="slds-m-bottom_small" />
+                        <p class="slds-text-heading_small">No trips available</p>
+                        <p class="slds-text-color_weak">Create a new trip to get started</p>
+                    </div>
+                </aura:if>
+            </div>
+            
+            <!-- Modal Footer -->
+            <div class="slds-modal__footer">
+                <lightning:button variant="neutral" 
+                                 label="Cancel" 
+                                 onclick="{!c.handleCancel}" 
+                                 class="slds-m-right_x-small" />
+                <lightning:button variant="brand" 
+                                 label="Proceed" 
+                                 onclick="{!c.handleTripSelection}"
+                                 disabled="{!empty(v.selectedTripId)}" />
+            </div>
+        </div>
+    </section>
+    <div class="slds-backdrop slds-backdrop_open"></div>
+</aura:if>
+    
+    <!--============================================= All things ============================================================================-->
+    <div aura:id="visitMnager" class="slds-grid slds-wrap slds-grid_pull-padded-x-small" style ="overflow-x: hidden">
+        <div class="slds-size_1-of-1 slds-medium-size_4-of-12 slds-large-size_4-of-12 slds-p-horizontal_x-small">
+          
+            <!--====================== Header Buttons (StartDay End Day and New Visit buttons)==============================================-->
+            <div class="slds-tabs_card slds-grid slds-wrap tm-mob-mode slds-align-bottom tm-top-right--block">
+                <aura:if isTrue="{!not(v.isShowAllButtons)}">
+                    <lightning:button
+                                      
+                                      variant="brand"
+                                      label="Change Trip"
+                                      onclick="{!c.showTripSelectionModal}" />
+                </aura:if>
+                <aura:if isTrue="{!v.isShowAllButtons}">
+                    
+                    <aura:if isTrue="{!or(v.data.dailyLog == null,v.data.dailyLog.Day_started_time__c == null)}">
+                        <lightning:button  class="slds-box_x-small slds-text-align_center slds-p-top_none slds-p-bottom_none" iconPosition="left" iconName="utility:clock" variant="brand" label="Start Trip" onclick="{!c.showDayWarning}"/>
+                    </aura:if>
+                    <aura:if isTrue="{!AND(v.data.dailyLog.Id != null,and(v.data.dailyLog.Day_started_time__c != null,v.data.dailyLog.Day_ended_time__c == null))}">
+                        <lightning:button class="slds-box slds-box_x-small slds-text-align_center slds-p-top_none slds-p-bottom_none" iconPosition="left"  variant="brand" label="End Trip" onclick="{!c.showEndDayWarning}"/>
+                    </aura:if>
+                     <lightning:button
+        class="slds-m-left_small"
+        variant="brand"
+        label="Change Trip"
+        onclick="{!c.showTripSelectionModal}" />
+                   <lightning:button  class="slds-box_x-small slds-text-align_center slds-p-top_none slds-p-bottom_none custom-center-icon "  iconPosition="left"  iconName="utility:refresh"  label="" onclick="{!c.refreshPage}"/>
+                    
+                </aura:if>
+                <!--<div class="slds-m-left_x-small slds-grid slds-wrap">
+                    <div class="slds-box slds-box_x-small slds-icon_container slds-m-right-xx-small slds-icon-small">
+                        <lightning:icon size="xx-small" iconName="utility:refresh" onclick="{!c.refreshPage}"/>
+                    </div>
+                </div>-->
+            </div>
+            
+            <!--============================== Today Summary section======================================= -->
+            <div class="slds-card slds-m-bottom--small ft-slds-card">
+                <!--============================Summenry Section ==============================-->
+                <aura:if isTrue="{!v.visitsView}">
+                    <div class="slds-card__header slds-grid">
+                        <div class="slds-col slds-size_1-of-2">
+                            <h2 style="font-size:11px;" class="slds-card__header-title">Today Summary</h2>
+                        </div>
+                         <div class="slds-col slds-size_1-of-2">
+                            <h2 style="font-size:11px;margin-left: 100px;" class="slds-card__header-title">Trip : {!v.currentTrip.Name} </h2>
+                        </div>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                            
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-grid slds-wrap">
+                                    <lightning:icon size="x-small" class="slds-m-right--x-small" style ="background-color:#1b96ff" iconName="action:new_note"/>
+                                    <div class="slds-has-flexi-truncate">
+                                        <label style="font-size:10px;" class="slds-form-element__label">&nbsp;Planned</label><br/>
+                                        <ui:outputText value="{!v.plannedCount}"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-grid slds-wrap">  
+                                    <lightning:icon size="x-small" class="slds-m-right--x-small" iconName="action:new_task"/>
+                                    <div class="slds-has-flexi-truncate" >
+                                        <label style="font-size:10px;" class="slds-form-element__label">&nbsp;Completed </label><br/>
+                                        <ui:outputText value="{!v.completedCount}"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-grid slds-wrap">
+                                    
+                                    <lightning:icon size="x-small" class="slds-m-right--x-small" iconName="action:lead_convert"/>
+                                    <div class="slds-has-flexi-truncate" >
+                                        <label style="font-size:10px;" class="slds-form-element__label">&nbsp;InProgress </label><br/>
+                                        <ui:outputText value="{!v.inProgressCount}"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="slds-size_1-of-3 slds-p-horizontal_x-small" style="font-size:12px;">
+                                <div class="slds-grid slds-wrap">
+                                    <lightning:icon size="x-small" class="slds-m-right--x-small" iconName="action:defer"/>
+                                    <div class="slds-has-flexi-truncate" >
+                                        <label style="font-size:10px;" class="slds-form-element__label">&nbsp;Missed </label><br/>
+                                        <ui:outputText value="{!v.missedCount}"/>
+                                    </div>
+                                </div>
+                            </div>
+                           
+                        </div>
+                    </div>
+                </aura:if>
+                
+                <!--====================================dispatch items Section  =======================================-->
+                <aura:if isTrue="{!v.dispatchItemPopup}">
+                    <div class="slds-card__header slds-grid">
+                        <div class="slds-col slds-size_1-of-1 slds-align_absolute-center">
+                            <h2 style="font-size:16px;" class="slds-card__header-title"><b>Dispatch details</b></h2>
+                        </div>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner">
+                        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small" style="font-size:13px;">
+                            
+                            <!-- Name -->
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small slds-m-bottom_x-small">
+                                <b>Name:</b> &nbsp;  <ui:outputText value="{!v.selectedDispatch.Name}" />
+                            </div>
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small slds-m-bottom_x-small">
+                                <b>Invoice:</b> &nbsp;  <ui:outputText value="{!v.selectedDispatch.Invoice__r.Name}" />
+                            </div>
+                            
+                            <!-- Status -->
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small slds-m-bottom_x-small">
+                                <b>Status:</b> &nbsp; <ui:outputText value="{!v.selectedDispatch.Status__c}" /> 
+                            </div>
+                            
+                            <!-- Description -->
+                            <div class="slds-size_1-of-2 slds-p-horizontal_x-small slds-m-bottom_x-small">
+                                <b>Customer:</b>&nbsp;  <ui:outputText value="{!v.selectedDispatch.Customer__c}" /> 
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                </aura:if>
+                
+            </div>
+            <!--====================================Visits Section  =======================================-->
+            <aura:if isTrue="{!v.visitsView}">
+                <div class="slds-card meeting-manager-blk">
+                    <!-- Toggle section -->
+                    <div class="slds-card__header slds-p-around--medium">
+                        <div class="slds-grid slds-wrap">
+                            <div class="slds-has-flexi-truncate">
+                                <label class="slds-checkbox_toggle">
+                                    <ui:inputCheckbox change="{!c.sortByStatus}" value="{!v.showall}"/>
+                                    <span id="toggle-desc" class="slds-checkbox_faux_container" aria-live="assertive">
+                                        <span class="slds-checkbox_faux"></span>
+                                        <span class="slds-checkbox_on">Hide List</span>
+                                        <span class="slds-checkbox_off">Show List</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="slds-card__body slds-card__body_inner">
+                        <!--================================= Current visit section ===================================-->
+                        <aura:if isTrue="{!and(not(empty(v.currentDispatchList)), !v.showall)}">
+                           
+                            <div class="slds-media">
+                                <div class="slds-media__body">
+                                    <div style="position:relative;">
+                                        <aura:iteration items="{!v.currentDispatchList}" var="item">
+                                            <!-- Show only selected item details -->
+                                            <div class="visitlayout slds-m-top_small slds-p-around_x-small">
+                                                <div class="slds-text-heading_small slds-truncate"
+                                                     style="padding:0.3rem; border-radius: 5%; background:#85adad"
+                                                     onclick="{!c.openDispatchItemPopup}"
+                                                     data-id="{!item.Id}">
+                                                    <span>{!item.Name}</span>
+                                                </div>
+                                                
+                                                <!-- Invoice Number -->
+                                                <div class="slds-grid slds-wrap">
+                                                     <div class="slds-col slds-size_1-of-2">
+                                                        <b>Invoice :&nbsp;</b>
+                                                         <ui:outputText value="{!item.Invoice__r.Name}" />
+                                                    </div>
+                                                    <div class="slds-col slds-size_1-of-2">
+                                                        <b>Invoice No:&nbsp;</b>
+                                                        <ui:outputText value="{!item.Invoice__r.Invoice_No__c}" />
+                                                    </div>
+                                                    
+                                                    <!-- Status -->
+                                                    <div class="slds-col slds-size_1-of-2">
+                                                        <b>Status:&nbsp;</b>
+                                                        <ui:outputText value="{!item.Status__c}" />
+                                                    </div>
+                                                    <!-- Trip -->
+                                                <div class="slds-col slds-size_1-of-2">
+                                                    <b>Trip:&nbsp;</b>
+                                                    <ui:outputText value="{!item.Trip__r.Name}" />
+                                                </div>
+                                                </div>
+                                             
+                                                
+                                                <!-- Dispatch Date -->
+                                                <aura:if isTrue="{!not(empty(item.Dispatch_Date__c))}">
+                                                    <div class="slds-m-top_x-small">
+                                                        <b>Dispatch Date:</b>
+                                                        <lightning:formattedDateTime value="{!item.Dispatch_Date__c}" year="numeric" month="numeric" day="numeric" hour="2-digit" minute="2-digit" hour12="true"/>
+                                                    </div>
+                                                </aura:if>
+                                            </div>
+                                        </aura:iteration>
+                                        
+                                        
+                                        
+                                        
+                                        
+                                      
+                                    </div>
+                                </div>
+                            </div>
+                        </aura:if>
+                        
+                        
+                        
+                        <!--================================ Visit list section =========================================-->
+                        <aura:if isTrue="{!v.Daystarted}">
+                            <aura:if isTrue="{!v.showall}">
+                                  <aura:if isTrue="{!not(empty(v.dispatchItems))}">
+                                <aura:iteration items="{!v.dispatchItems}" var="meet" indexVar="index">
+                                    <div class="slds-media tm-view-all-blk slds-m-bottom--medium">
+                                        <div class="slds-media__figure">
+                                            <lightning:icon iconName="standard:account" size="small"/>
+                                        </div> 
+                                        <div class="slds-media__body">
+                                            <div style="position:relative;" onclick="{!c.navigatetovisit}">
+                                                <!--===================== Completed Things===================================-->
+                                                <aura:if isTrue="{!meet.Status__c == 'Completed'}">
+                                                    
+                                                    <aura:if isTrue="{!meet.Status__c == 'Completed'}">  
+                                                        <div data-value="{!index}" 
+                                                             data-record="{!meet.Id}" 
+                                                             data-index="{!index}"  
+                                                             data-id="{!meet.Id}" 
+                                                             onclick="{!c.navigatetovisit}" 
+                                                             name="{!index}" 
+                                                             class="slds-button slds-section__title-action" 
+                                                             style="background-color:#4bc076">
+                                                            <h3>
+                                                                <aura:if isTrue="{!meet.Name != null}">
+                                                                    
+                                                                    <b>{!meet.Name}</b> 
+                                                                    <aura:set attribute="else">
+                                                                        <!--<b>{!meet.AccountName__c}</b>-->
+                                                                        <b>{!meet.invoice__r.Name}</b>
+                                                                    </aura:set>
+                                                                </aura:if>
+                                                                
+                                                                
+                                                                <aura:if isTrue="{!meet.Revisit__c}">
+                                                                    <lightning:icon iconName="utility:redo" style="margin-left:10px; margin-bottom:5px;" variant="Error" size="x-small"/>
+                                                                </aura:if>
+                                                            </h3>
+                                                        </div>
+                                                    </aura:if>
+                                                    
+                                                    
+                                                    
+                                                    
+                                                    
+                                                </aura:if>
+                                                <!--===================== Planned Things  ===================================-->
+                                                <aura:if isTrue="{!meet.Status__c == 'Planned'}">
+                                                    
+                                                    
+                                                    
+                                                    <aura:if isTrue="{!meet.Status__c == 'Planned'}">  
+                                                        <div data-value="{!index}" 
+                                                             data-record="{!meet.Id}" 
+                                                             data-index="{!index}"  
+                                                             data-id="{!meet.Id}" 
+                                                             onclick="{!c.navigatetovisit}" 
+                                                             name="{!index}" 
+                                                             class="slds-button slds-section__title-action" 
+                                                             style="background-color:#62b7ed">
+                                                            <h3>
+                                                                <aura:if isTrue="{!meet.Name != null}">
+                                                                    
+                                                                    <b>{!meet.Name}</b> 
+                                                                    <aura:set attribute="else">
+                                                                        <!--<b>{!meet.AccountName__c}</b>-->
+                                                                        <b>{!meet.invoice__r.Name}</b>
+                                                                    </aura:set>
+                                                                </aura:if>
+                                                                <aura:if isTrue="{!meet.Revisit__c}">
+                                                                    <lightning:icon iconName="utility:redo" style="margin-left:10px; margin-bottom:5px;" variant="Error" size="x-small"/>
+                                                                </aura:if>
+                                                            </h3> 
+                                                            
+                                                        </div>
+                                                    </aura:if>
+                                                    
+                                                    
+                                                    
+                                                </aura:if>
+                                                <!--===================== In Progress ===================================-->
+                                                <aura:if isTrue="{!meet.Status__c == 'In-Progress'}">
+                                                    
+                                                    
+                                                    
+                                                    <aura:if isTrue="{!meet.Status__c == 'In-Progress'}">  
+                                                        <div data-value="{!index}" 
+                                                             data-record="{!meet.Id}" 
+                                                             data-index="{!index}"  
+                                                             data-id="{!meet.Id}" 
+                                                             onclick="{!c.navigatetovisit}" 
+                                                             name="{!index}" 
+                                                             class="slds-button slds-section__title-action" 
+                                                             style="background-color:#fe8f60">
+                                                            <h3>
+                                                                <aura:if isTrue="{!meet.Name != null}">
+                                                                    
+                                                                    <b>{!meet.Name}</b> 
+                                                                    <aura:set attribute="else">
+                                                                        <!--<b>{!meet.AccountName__c}</b>-->
+                                                                        <b>{!meet.invoice__r.Name}</b>
+                                                                    </aura:set>
+                                                                </aura:if>
+                                                                <aura:if isTrue="{!meet.Revisit__c}">
+                                                                    <lightning:icon iconName="utility:redo" style="margin-left:10px; margin-bottom:5px;" variant="Error" size="x-small"/>
+                                                                </aura:if>
+                                                            </h3> 
+                                                            
+                                                        </div>
+                                                    </aura:if>
+                                                    
+                                                    
+                                                    
+                                                </aura:if>
+                                                <!--===================== Missed Visits ===================================-->
+                                                <aura:if isTrue="{!meet.Status__c == 'Missed'}">
+                                                    
+                                                    
+                                                    
+                                                    <aura:if isTrue="{!meet.Status__c == 'Missed'}">  
+                                                        <div data-value="{!index}" 
+                                                             data-record="{!meet.Id}" 
+                                                             data-index="{!index}"  
+                                                             data-id="{!meet.Id}" 
+                                                             onclick="{!c.navigatetovisit}" 
+                                                             name="{!index}" 
+                                                             class="slds-button slds-section__title-action" 
+                                                            style="background-color:#ef7ead">
+                                                            <h3>
+                                                                <aura:if isTrue="{!meet.Name != null}">
+                                                                    
+                                                                    <b>{!meet.Name}</b> 
+                                                                    <aura:set attribute="else">
+                                                                        <!--<b>{!meet.AccountName__c}</b>-->
+                                                                        <b>{!meet.invoice__r.Name}</b>
+                                                                    </aura:set>
+                                                                </aura:if>
+                                                                <aura:if isTrue="{!meet.Revisit__c}">
+                                                                    <lightning:icon iconName="utility:redo" style="margin-left:10px; margin-bottom:5px;" variant="Error" size="x-small"/>
+                                                                </aura:if>
+                                                            </h3> 
+                                                            
+                                                        </div>
+                                                    </aura:if>
+                                                    
+                                                    
+                                                    
+                                                </aura:if>
+                                                
+                                                <!--===================== For All ==========================-->
+                                                
+                                                <p data-id="{!meet.Id}" onclick="{!c.navigatetovisit}">
+                                                    <b>invoice: </b>
+                                                    <ui:outputText value="{!meet.Invoice__r.Name}" />
+                                                </p>
+                                                    <p data-id="{!meet.Id}" onclick="{!c.navigatetovisit}">
+                                                    <b>invoice No: </b>
+                                                    <ui:outputText value="{!meet.Invoice__r.Invoice_No__c}" />
+                                                </p>
+                                                <p  data-id="{!meet.Id}"  onclick="{!c.navigatetovisit}">
+                                                    <b>Status:</b>
+                                                    <ui:outputText value="{!meet.Status__c}" />
+                                                </p>
+                                                
+                                                
+                                                
+                                                
+                                                <aura:if isTrue="{!meet.Actual_Start_Time__c != null}">
+                                                    <p data-id="{!meet.EId__c}" 
+                                                       onclick="{!c.navigatetovisit}">
+                                                        <b>CheckIn Time:</b>
+                                                        <lightning:formattedDateTime value="{!meet.Actual_Start_Time__c}" year="numeric" month="numeric" day="numeric" hour="2-digit"
+                                                                                     minute="2-digit"  hour12="true"/>
+                                                    </p>
+                                                </aura:if>
+                                                <aura:if isTrue="{!meet.Actual_End_Time__c != null}">
+                                                    <p data-id="{!meet.EId__c}" 
+                                                       onclick="{!c.navigatetovisit}">
+                                                        <b>CheckOut Time: </b>
+                                                        <lightning:formattedDateTime value="{!meet.Actual_End_Time__c}" year="numeric" month="numeric" day="numeric" hour="2-digit"
+                                                                                     minute="2-digit"  hour12="true"/>
+                                                    </p>
+                                                </aura:if>
+                                                
+                                            </div>
+                                        </div>
+                                    </div> 
+                                </aura:iteration>
+                                      <aura:set attribute="else">
+                <!--  If dispatchItems is empty -->
+                <div class="slds-text-align_center slds-text-color_weak slds-m-top_medium">
+                    No dispatches for this trip
+                </div>
+            </aura:set>
+                                </aura:if>
+                                
+                            </aura:if> 
+                            
+                        </aura:if>
+                        
+                        <!--==================================== buttons in current visit=================================== -->
+                        <aura:if isTrue="{!v.todayVisit}">
+                            
+                            <div class="slds-card__footer">
+                                
+                                <!-- Show Add Expense Items ONLY if other buttons are not shown -->
+                                <aura:if isTrue="{!not(and(or(v.currentDispatch.Status__c == 'Planned', 
+                                                 v.currentDispatch.Status__c == 'In-Progress'), 
+                                                 v.showall == false, 
+                                                 v.data.dailyLog != null, 
+                                                 v.data.dailyLog.Day_ended_time__c == null))}">
+                                    <aura:if isTrue="{!and(
+                                                     not(empty(v.currentTrip.Day_started_time__c)),
+                                                     empty(v.currentTrip.Day_ended_time__c)
+                                                     )}">
+
+                                        <lightning:button 
+                                                          variant="brand" 
+                                                          label="Add Expense Items" 
+                                                          onclick="{!c.openTripExpense}" />
+                                    </aura:if>
+                                </aura:if>
+                                
+                                <!-- Other buttons -->
+                               
+                                <aura:if isTrue="{!and(or(v.currentDispatch.Status__c == 'Planned', v.currentDispatch.Status__c == 'In-Progress'), v.showall == false)}">
+                                    
+                                    <aura:if isTrue="{!and(v.data.dailyLog != null, v.data.dailyLog.Day_ended_time__c == null)}">
+                                       
+                                           <aura:if isTrue="{!or(v.currentDispatch.Status__c == 'Planned', v.currentDispatch.Status__c == 'In-Progress')}">
+                                              <aura:if isTrue="{!and(not(empty(v.currentDispatch)), v.currentDispatch.Status__c == 'Planned')}">
+                                            <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 order" 
+                                                    title="View Items" 
+                                                    onclick="{!c.makeCheckin}" 
+                                                    style="width: 116px;">Chekin</button>
+                                            </aura:if>
+                                             <aura:if isTrue="{!and(not(empty(v.currentDispatch)), v.currentDispatch.Status__c == 'In-Progress')}">
+                                            <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 order" 
+                                                    title="View Items" 
+                                                    onclick="{!c.getCheckin}" 
+                                                    style="width: 116px;">View Items</button>
+                                            </aura:if>
+                                            
+                                          <aura:if isTrue="{!and(not(empty(v.currentDispatch)), v.currentDispatch.Status__c == 'Planned')}">
+    <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 checkout" 
+            title="Missed" 
+            onclick="{!c.PostPoneClick}" 
+            style="width: 85px;">Missed</button>
+</aura:if>
+                                            
+                                        </aura:if>
+                                    </aura:if>
+                                </aura:if>
+                                
+                            </div>
+                        </aura:if>
+                        
+                        
+                        
+                    </div>
+                </div>
+            </aura:if>
+            
+            
+            <!-- ===================== Dispatch Items  Popup ===================== -->
+            <aura:if isTrue="{!v.dispatchItemPopup}">
+                <aura:if isTrue="{!v.currentStep == 1}">
+                <div class="slds-align_absolute-left slds-theme_default slds-p-around_small" style="border-radius: 0.25rem;">
+                    
+                    <!-- No items case -->
+                    <aura:if isTrue="{!empty(v.selecteddispatchItems)}">
+                        <div class="slds-text-color_weak slds-p-around_small">No Dispatch items found.</div>
+                    </aura:if>
+                    
+                    <!-- Item list -->
+                    <aura:if isTrue="{!v.selecteddispatchItems.length > 0}">
+                        <aura:iteration items="{!v.selecteddispatchItems}" var="item" indexVar="index">
+                          <lightning:card class="{!'slds-p-left_xx-small groove ' + (item.hasError ? 'error-highlight' : '')}" 
+                iconName="standard:contract" 
+                title="{!item.Name}">
+
+                                <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                                    <div class="slds-size_1-of-3 slds-p-horizontal_small">
+                                        <lightning:input label="Product Name" value="{!item.Product_Name__c}" disabled="true"/>
+                                    </div>
+                                  
+                                    <div class="slds-size_1-of-3 slds-p-horizontal_small">
+                                        <lightning:input type="number" label="Dispatch Qty" value="{!item.Dispatch_Quantity__c}" disabled="true"/>
+                                    </div>
+                                    <div class="slds-size_1-of-3 slds-p-horizontal_small">
+                                        <lightning:input type="number" label="Delivered Quantity" value="{!item.Received_Quantity__c}" />
+                                    </div>
+                                    <!-- Reason For Return -->
+                                    <div class="slds-size_1-of-3 slds-p-horizontal_small">
+                                        <lightning:select label="Reason For Return" 
+                                                           name="{!index}"
+                                                          value="{!item.Reason_For_Return__c}" 
+                                                          onchange="{!c.handleReasonChange}">
+                                            <option value="">-- None --</option>
+                                            <option value="Shortage">Shortage</option>
+                                            <option value="Damage">Damage</option>
+                                            <option value="Distributor returned">Distributor returned</option>
+                                        </lightning:select>
+                                    </div>
+                                     <aura:if isTrue="{!item.showReturnFields}">
+                                    <div class="slds-size_1-of-3 slds-p-horizontal_small">
+                                        <lightning:input type="number" label="Returned Quantity"    value="{!item.Returned_Quantity__c}" 
+                 required="true"
+                 name="{!index}"
+                 onchange="{!c.handleReturnQtyChange}" />
+                                    </div>
+                                    
+                                    <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                        <lightning:textarea label="Remarks" value="{!item.Remarks__c}" required="true"  />
+                                    </div>
+
+                                         <div class="slds-size_1-of-1 slds-p-horizontal_small slds-m-top_small">
+                            <aura:if isTrue="{!$Browser.formFactor == 'DESKTOP'}">
+                               <c:photoUploadComponent1 recordId="{!item.Id}" />
+                                <aura:set attribute="else">
+                                    <c:captureImage_lwc recordId="{!item.Id}"  required="true"  />
+                                </aura:set>
+                            </aura:if>
+                        </div>
+                                    </aura:if>
+                                </div>
+                            </lightning:card>
+                        </aura:iteration>
+                    </aura:if>
+                        <div class="border">
+            <div class="slds-modal__footer slds-align_absolute-center slds-p-top_small">
+                <lightning:button variant="neutral" label="Cancel" onclick="{!c.cancelDispatchItems}" />
+                <lightning:button variant="brand" label="Next" onclick="{!c.goToNextStep}" />
+            </div>
+        </div>
+    </div>
+</aura:if>
+                <!-- STEP 2: Dispatch-level File Upload -->
+<aura:if isTrue="{!v.currentStep == 2}">
+                         <div class="slds-theme_default slds-p-around_medium" style="border-radius: 0.25rem;">
+        <h2 class="slds-text-heading_medium slds-m-bottom_medium"><b>Upload signed invoice photo</b></h2>
+        
+                      
+                        
+                        <!-- Single File Upload linked to selectedDispatch -->
+                        <div class="slds-size_1-of-1 slds-p-horizontal_small slds-m-top_small">
+                            <aura:if isTrue="{!$Browser.formFactor == 'DESKTOP'}">
+                                <c:photoUploadComponent1 recordId="{!v.selectedDispatch.Id}" />
+                                <aura:set attribute="else">
+                                    <c:captureImage_lwc recordId="{!v.selectedDispatch.Id}" />
+                                </aura:set>
+                            </aura:if>
+                        </div>
+                        
+                  
+                    
+                    <!-- Footer -->
+                    <div class="border">
+                        <div class="slds-modal__footer slds-align_absolute-center slds-p-top_small" style="margin:0">
+                            <lightning:button variant="neutral" label="Previous" onclick="{!c.goToPreviousStep}" />
+                            <lightning:button variant="brand" label="Save" onclick="{!c.saveDispatchItems}" />
+                        </div>
+                    </div>
+                </div>
+            </aura:if>
+            </aura:if>
+            
+            <!-- =====================summary page after end Trip ===================== -->
+            <aura:if isTrue="{!v.showSummary}">
+                <section role="dialog" class="slds-modal slds-fade-in-open">
+                    <div class="slds-modal__container">
+                        <header class="slds-modal__header">
+                            <h2 class="slds-text-heading_medium">Trip Summary</h2>
+                        </header>
+                        
+                        <div class="slds-modal__content slds-p-around_medium">
+                            <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-grid_align-spread">
+                                
+                                <!-- Advance -->
+                                <div class="slds-size_1-of-2 slds-p-around_small slds-grid slds-grid_vertical-align-center">
+                                    <lightning:icon iconName="utility:moneybag" size="small" class="slds-m-right_small" style="color:#1b96ff;" />
+                                    <div>
+                                        <p class="slds-text-title_caps">Advance</p>
+                                        <p>{!v.tripSummary.Advance_Amount__c}</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Incentive/KM -->
+                                <div class="slds-size_1-of-2 slds-p-around_small slds-grid slds-grid_vertical-align-center">
+                                    <lightning:icon iconName="utility:chart" size="small" class="slds-m-right_small" style="color:#ff9800;" />
+                                    <div>
+                                        <p class="slds-text-title_caps">Bata/KM</p>
+                                        <p>{!v.tripSummary.Incentive_per_Km__c}</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Total KM -->
+                                <div class="slds-size_1-of-2 slds-p-around_small slds-grid slds-grid_vertical-align-center">
+                                    <lightning:icon iconName="utility:location" size="small" class="slds-m-right_small" alternativeText="Car Icon" style="color:#009688;" />
+                                    <div>
+                                        <p class="slds-text-title_caps">Total KM</p>
+                                        <p>{!v.tripSummary.Total_KM_travelled__c}</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Total Incentives -->
+                                <div class="slds-size_1-of-2 slds-p-around_small slds-grid slds-grid_vertical-align-center">
+                                    <lightning:icon iconName="utility:currency" size="small" class="slds-m-right_small" style="color:#4caf50;" />
+                                    <div>
+                                        <p class="slds-text-title_caps">Total Incentives</p>
+                                        <p>{!v.tripSummary.Total_incentives__c}</p>
+                                    </div>
+                                </div>
+                                
+                               
+                                
+                                <!-- Fuel Card Expense -->
+                                <div class="slds-size_1-of-2 slds-p-around_small slds-grid slds-grid_vertical-align-center">
+                                    <lightning:icon iconName="utility:payment_deferred" size="small" class="slds-m-right_small" alternativeText="Fuel Card Icon" style="color:#e91e63;" />
+                                    <div>
+                                        <p class="slds-text-title_caps">Fuel Card Expense</p>
+                                        <p>{!v.tripSummary.Total_Fuel_Card_expense_amount__c}</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Other Expense -->
+                                <div class="slds-size_1-of-2 slds-p-around_small slds-grid slds-grid_vertical-align-center">
+                                    <lightning:icon iconName="utility:expense" size="small" class="slds-m-right_small" style="color:#795548;" />
+                                    <div>
+                                        <p class="slds-text-title_caps">Other Expense</p>
+                                        <p>{!v.tripSummary.Total_Expense_amount_exc_Fuel_card__c}</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Total Expense -->
+                                <div class="slds-size_1-of-2 slds-p-around_small slds-grid slds-grid_vertical-align-center">
+                                    <lightning:icon iconName="utility:summary" size="small" class="slds-m-right_small" style="color:#0000ff;" />
+                                    <div>
+                                        <p class="slds-text-title_caps">Total Expense</p>
+                                        <p>{!v.tripSummary.Total_Expense_amount__c}</p>
+                                    </div>
+                                </div>
+                                 <!-- Balance -->
+                                <div class="slds-size_1-of-2 slds-p-around_small slds-grid slds-grid_vertical-align-center">
+                                    <lightning:icon iconName="utility:moneybag" size="small" class="slds-m-right_small" alternativeText="Balance Icon" style="color:#673ab7;" />
+                                    <div>
+                                        <p class="slds-text-title_caps"> Difference amount</p>
+                                        <p>{!v.tripSummary.Balance_amount__c}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <footer class="slds-modal__footer">
+                            <lightning:button label="Close" onclick="{!c.closeSummary}"/>
+                        </footer>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open"></div>
+            </aura:if>
+            
+            
+            
+        </div>
+    </div>
+    
+    
+    <!--============================================== spinner ================================================================================-->
+    <aura:if isTrue="{!v.spinner}"> 
+        <div aura:id="spinnerId" class="slds-spinner_container">
+            <div class="slds-spinner--brand  slds-spinner slds-spinner--large slds-is-relative" role="alert">
+                <span class="slds-assistive-text">Loading...</span>
+                <div class="slds-spinner__dot-a"></div>
+                <div class="slds-spinner__dot-b"></div>
+            </div>
+        </div>
+        <!--  <div >
+             
+             <lightning:spinner class="spins" size="large" variant="brand" alternativeText="Loading" style="height: 100%;" />
+         </div>-->
+    </aura:if>
+    
+    
+</aura:component>

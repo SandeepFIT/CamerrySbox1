@@ -1,0 +1,156 @@
+<aura:component controller="UserWiseAvgVisitsCtrl"
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId" access="global" >
+    
+    <aura:attribute name="startDate" type="Date" />
+    <aura:attribute name="endDate" type="Date" />
+    <aura:attribute name="columns" type="List" default="[]"/>
+    <aura:attribute name="data" type="List" default="[]"/>
+    <aura:attribute name="users" type="object[]" />
+    <aura:attribute name="contnt" type="boolean"  default="true"/>
+    <aura:attribute name="Spinner" type="boolean" default="false"/>
+    <aura:attribute name="ReportType" type="string" />
+    <aura:attribute name="DateValue" type="string"  default="LAST_MONTH"/>
+    <aura:attribute name="NoData" type="boolean"  default="false"/>
+    <aura:handler name="init" value="{!this}" action="{!c.getData}"></aura:handler>
+ 
+    <aura:html tag="style">
+        .slds-modal__container{
+        max-width: 80rem !important;
+        width:100% !important;
+        padding-top:10px;
+        }
+        }
+        .THIS .TableCss th {
+        text-align: center !important;
+        justify-content: center !important;
+        height: auto;
+        }
+        .slds-grid_align-end, .slds-grid--align-end {
+        justify-content: center;
+        }
+        .slds-th__action {
+        display: flex;
+        padding: var(--lwc-tableCellSpacing, 0.25rem 0.5rem);
+        height: 2rem;
+        align-items: center;
+        align-content: center;
+        text-align: center;
+        justify-content: center;
+        width: fit-content;
+        }
+                .border {
+        /* Add the border style here */
+        border-style: solid;
+        border-width: 0.5px;
+        border-color: rgba(50, 50, 93, 0.25);
+        border-radius: 5px;
+        box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
+        }
+    </aura:html>
+    
+    
+    <div class="modal-header slds-modal__header slds-size_1-of-1 slds-page-header modal-header slds-modal__header">
+        <div class="slds-page-header__row mobilefix">
+            <div class="slds-page-header__col-title slds-align-middle">
+                <div class="slds-media">
+                    <div class="slds-media__figure">
+                        <lightning:icon size="large" iconName="standard:report" />
+                    </div>
+                    
+                    <div class="slds-media__body slds-align-middle orderCart_title" style=' font-size: 20px;'><b>
+                        
+                      User Wise Average Visits
+                        
+                        
+                        
+                        </b></div>
+                    
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>  
+    
+    
+    
+    
+    <div class="border">
+        <div class="slds-modal__content slds-p-around--medium">
+            <lightning:card class="slds-p-horizontal_x-small groove">
+                <aura:if isTrue="{!$Browser.formFactor == 'DESKTOP'}">
+                    <div class="slds-form-element__control"> 
+                        
+                        <lightning:select class="slds-float_left slds-inputselect-size slds-form-element__label" value="{!v.DateValue}" label="Select Date" onchange="{!c.getData}">       
+                            <option value="Today">Today</option> 
+                            <option value="YESTERDAY">Yesterday</option> 
+                            <option value="THIS_WEEK"> This Week</option> 
+                            <option value="LAST_WEEK">Last Week</option> 
+                            <option value="LAST_MONTH">Last Month</option> 
+                            <option value="THIS_MONTH">This Month</option> 
+                            <option value="THIS_YEAR">This Year</option> 
+                            <option value="LAST_YEAR"> Last Year</option> 
+                        </lightning:select>
+                        
+                        <div style="padding-top:26px;">
+                            <aura:if isTrue="{!v.data.length >0}">  
+                                <button class="slds-button slds-button_brand" title="Brand action" onclick="{!c.abc}" > Export</button>
+                            </aura:if>
+                        </div>
+                    </div>
+                </aura:if>
+                <aura:if isTrue="{!$Browser.formFactor != 'DESKTOP'}">
+                    <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small"> 
+                        <div class="slds-size_1-of-1 slds-p-horizontal_x-small">
+                            <lightning:select value="{!v.DateValue}" label="Date" onchange="{!c.getData}">       
+                                <option value="Today">Today</option> 
+                                <option value="YESTERDAY">Yesterday</option> 
+                                <option value="THIS_WEEK"> This Week</option> 
+                                <option value="LAST_WEEK">Last Week</option> 
+                                <option value="LAST_MONTH">Last Month</option> 
+                                <option value="THIS_MONTH">This Month</option> 
+                                <option value="THIS_YEAR">This Year</option> 
+                                <option value="LAST_YEAR"> Last Year</option> 
+                            </lightning:select>
+                        </div>
+                        
+                        
+                    </div>
+                </aura:if>
+                
+                <div><br/><br/></div>
+                <aura:if isTrue="{! !v.contnt}">
+                    
+                    <div class="TableCss"       style="height: 350px; overflow-y: auto; scrollbar-width: thin;">
+                        <lightning:datatable aura:id="approvalRecordsTableId"
+                                       
+                                             columns="{! v.columns}"
+                                             data="{! v.data}"
+                                             keyField="workItemId"
+                                             wrapText="true"
+                                             selectableRows="false"
+                                             hideCheckboxColumn="true"
+                                             showRowNumberColumn="true"></lightning:datatable>
+                    </div>
+                </aura:if>
+                <aura:if isTrue="{!v.NoData}">
+                    <lightning:card>
+                        <div class="slds-size_1-of-1 slds-text-align_center" style="font-size: var(--lwc-fontSize9, 1.75rem);font-weight: 700;color: darkgrey;">
+                            Oops! No Data Found....
+                        </div>
+                    </lightning:card>
+                </aura:if>
+                <aura:if isTrue="{!v.Spinner}">
+                    <div aura:id="spinnerId" class="slds-spinner_container">
+                        <div class="slds-spinner--brand  slds-spinner slds-spinner--small slds-is-relative" role="alert">
+                            <span class="slds-assistive-text">Loading</span>
+                            <div class="slds-spinner__dot-a"></div>
+                            <div class="slds-spinner__dot-b"></div>
+                        </div>
+                    </div>
+                </aura:if>
+            </lightning:card>
+        </div>
+    </div>
+    
+</aura:component>

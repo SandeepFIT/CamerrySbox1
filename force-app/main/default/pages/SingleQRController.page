@@ -1,0 +1,8 @@
+<apex:page standardController="QR_Code__c" 
+           extensions="SingleQRController"
+           contentType="application/octet-stream">
+
+    <apex:outputText value="{!ZPLData}" escape="false"/>
+    <apex:facet name="title">SingleSerialQR.txt</apex:facet>
+
+</apex:page>

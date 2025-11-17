@@ -1,0 +1,163 @@
+<aura:component controller="calnderController" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickAction" access="global" >
+    <aura:attribute name="recordId" type="string"/>
+    <aura:attribute name="showMonth" type="boolean" default="true"/>
+    <aura:attribute name="showDay" type="boolean" default="false"/>
+    <aura:attribute name="width" type="integer" default=""/>
+    <aura:attribute name="selectedDate" type="date" default="2023-07-04"/>
+    <aura:attribute name="height" type="string" default="100px"/>
+    <aura:attribute name="skipList" type="object[]" default="[]"/>
+    <aura:attribute name="dayVisits" type="object[]" default="[]"/>
+    <aura:attribute name="visitList" type="object[]" default="[]"/>
+    <aura:attribute name="approvalStatus" type="String" />
+    <aura:attribute name="beat" type="object" default="{}"/>
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler>
+    
+    <aura:renderIf isTrue="{!v.showMonth}">
+        <div style="background-color:white">
+            <center>
+                <aura:if isTrue="{!AND(v.beat.Month_Name__c != null,v.beat.Month_Name__c != '') }">
+                    <b>{!v.beat.Month_Name__c} - {!v.beat.Year__c}</b>
+                </aura:if>
+            </center>
+            <div class="slds-grid slds-wrap" > 
+                <aura:if isTrue="{!($Browser.formFactor=='DESKTOP')}">
+                    <div class="slds-size_1-of-7 slds-box slds-box_xx-small custom-class">
+                        Sun
+                    </div>
+                    
+                    <div class="slds-size_1-of-7 slds-box slds-box_xx-small custom-class">
+                        Mon
+                    </div>
+                    
+                    <div class="slds-size_1-of-7 slds-box slds-box_xx-small custom-class">
+                        Tue
+                    </div>
+                    
+                    <div class="slds-size_1-of-7 slds-box slds-box_xx-small custom-class">
+                        Wed
+                    </div>
+                    
+                    <div class="slds-size_1-of-7 slds-box slds-box_xx-small custom-class">
+                        Thu
+                    </div>
+                    
+                    <div class="slds-size_1-of-7 slds-box slds-box_xx-small custom-class">
+                        Fri
+                    </div>
+                    
+                    <div class="slds-size_1-of-7 slds-box slds-box_xx-small custom-class">
+                        Sat
+                    </div>
+                </aura:if>
+                <aura:iteration items="{!v.visitList}" var="meet" indexVar="index">
+                    <aura:if isTrue="{!($Browser.formFactor=='DESKTOP')}"> 
+                        <div class="slds-size_1-of-7 slds-box slds-box_xx-small custom-class"  style="height:100px;" data-record="{!index}" data-id="{!meet.Id}" data-index="{!index}" onclick="{!c.navigateToChild}">
+                            <center style="font-size:8pt;">{!meet.Day__c}</center>
+                            <aura:if isTrue="{!greaterthan(meet.Visits__r.length,0)}">
+                                <ul class="slds-lookup__list" role="listbox">
+                                    <aura:if isTrue="{!or($Browser.formFactor=='DESKTOP',$Browser.formFactor=='PHONE')}">
+                                        <aura:iteration items="{!meet.Visits__r}" var="vis" indexVar="index2">
+                                            <aura:if isTrue="{!lessthan(meet.Visits__r.length,4)}">
+                                                <li role="presentation">
+                                                    <div class="slds-lookup__result-text">
+                                                        <a role="option" style="font-size:8pt;"  data-record="{!vis.Id}" data-index="{!index}"  data-id="{!vis.Id}" onclick="{!c.navigateToChild}">
+                                                            {!vis.Customer_Name__c}
+                                                        </a>
+                                                    </div>
+                                                </li>
+                                                <aura:set attribute="else">
+                                                    <aura:if isTrue="{!lessthan(index2,2)}">
+                                                        <li role="presentation">
+                                                            <div class="slds-lookup__result-text" >
+                                                                <a role="option" style="font-size:8pt;"  data-record="{!vis.Id}" data-index="{!index}"  data-id="{!vis.Id}" onclick="{!c.navigateToChild}">
+                                                                    {!vis.Customer_Name__c}
+                                                                </a>
+                                                            </div>
+                                                        </li>
+                                                    </aura:if> 
+                                                </aura:set>
+                                            </aura:if>
+                                        </aura:iteration>
+                                        <aura:if isTrue="{!greaterthan(meet.Visits__r.length,3)}">
+                                            <li role="presentation">
+                                                <div class="slds-lookup__result-text">
+                                                    <a role="option" style="font-size:8pt;" >
+                                                        <b> <ui:outputNumber  value="{!add(meet.Visits__r.length, -2)}"/> more </b>
+                                                    </a>
+                                                </div>
+                                            </li>
+                                        </aura:if>
+                                        
+                                    </aura:if>
+                                    
+                                </ul>
+                            </aura:if>
+                        </div>
+                        <aura:set attribute="else">
+                            <aura:if isTrue="{!(meet.Day__c != null)}">
+                                
+                                <div class="slds-size_1-of-1 slds-box slds-box_xx-small custom-class "  style="height:100px;padding:10px" data-record="{!index}" data-id="{!meet.Id}" data-index="{!index}" onclick="{!c.navigateToChild}">
+                                    <div style="border"  >
+                                        <center style="font-size:10pt;backgroundcolor:gray">{!meet.Day__c} - {!v.beat.Month_Name__c} - {!v.beat.Year__c} ( {!meet.Week_day__c} )</center>
+                                        
+                                        
+                                        <aura:if isTrue="{!greaterthan(meet.Visits__r.length,0)}">
+                                            <center>    <ul class="slds-lookup__list" role="listbox">
+                                                <aura:iteration items="{!meet.Visits__r}" var="vis" indexVar="index2">
+                                                    <aura:if isTrue="{!lessthan(meet.Visits__r.length,4)}">
+                                                        <li role="presentation">
+                                                            <div class="slds-lookup__result-text">
+                                                                <a role="option" style="font-size:8pt;"  data-record="{!vis.Id}" data-index="{!index}"  data-id="{!vis.Id}" onclick="{!c.navigateToChild}">
+                                                                    {!vis.Customer_Name__c}
+                                                                </a>
+                                                            </div>
+                                                        </li>
+                                                        <aura:set attribute="else">
+                                                            <aura:if isTrue="{!lessthan(index2,2)}">
+                                                                <li role="presentation">
+                                                                    <div class="slds-lookup__result-text" >
+                                                                        <a role="option" style="font-size:8pt;"  data-record="{!vis.Id}" data-index="{!index}"  data-id="{!vis.Id}" onclick="{!c.navigateToChild}">
+                                                                            {!vis.Customer_Name__c}
+                                                                        </a>
+                                                                    </div>
+                                                                </li>
+                                                            </aura:if> 
+                                                        </aura:set>
+                                                    </aura:if>
+                                                </aura:iteration>
+                                                <aura:if isTrue="{!greaterthan(meet.Visits__r.length,3)}">
+                                                    <li role="presentation">
+                                                        <div class="slds-lookup__result-text">
+                                                            <a role="option" style="font-size:8pt;" >
+                                                                <b> <ui:outputNumber  value="{!add(meet.Visits__r.length, -2)}"/> more </b>
+                                                            </a>
+                                                        </div>
+                                                    </li>
+                                                </aura:if>
+                                                
+                                                
+                                                
+                                                </ul></center> 
+                                        </aura:if>
+                                    </div>
+                                </div>
+                                
+                                
+                            </aura:if>
+                            
+                        </aura:set>
+                    </aura:if>
+
+                </aura:iteration>
+                
+            </div>
+        </div>
+        
+    </aura:renderIf>
+    <aura:if isTrue="{!v.showDay}">
+        <div style="background-color:white">
+            <c:dayCalender dayVisits="{!v.dayVisits}" selectedDate="{!v.selectedDate}" beatId="{!v.recordId}" />
+        </div>
+    </aura:if>
+</aura:component>

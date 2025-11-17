@@ -1,0 +1,135 @@
+/* Add this to your component's CSS section in the aura:html tag */
+
+/* Error highlighting for entire table row */
+.THIS .table-row.error-highlight-row {
+    background-color: #fff5f5 !important;
+    border: 2px solid #ff6b6b !important;
+    border-radius: 6px !important;
+    padding: 0.75rem !important;
+    box-shadow: 0 2px 8px rgba(255, 107, 107, 0.2) !important;
+    animation: pulse-error 1s ease-in-out;
+}
+
+/* Warning highlighting for entire table row (when value is auto-corrected) */
+.THIS .table-row.warning-highlight-row {
+    background-color: #fffbf0 !important;
+    border: 2px solid #ffa726 !important;
+    border-radius: 6px !important;
+    padding: 0.75rem !important;
+    box-shadow: 0 2px 8px rgba(255, 167, 38, 0.2) !important;
+    animation: pulse-warning 1s ease-in-out;
+}
+
+/* Pulse animation for error rows */
+@keyframes pulse-error {
+    0% {
+        box-shadow: 0 2px 8px rgba(255, 107, 107, 0.2);
+    }
+    50% {
+        box-shadow: 0 4px 16px rgba(255, 107, 107, 0.4);
+    }
+    100% {
+        box-shadow: 0 2px 8px rgba(255, 107, 107, 0.2);
+    }
+}
+
+/* Pulse animation for warning rows */
+@keyframes pulse-warning {
+    0% {
+        box-shadow: 0 2px 8px rgba(255, 167, 38, 0.2);
+    }
+    50% {
+        box-shadow: 0 4px 16px rgba(255, 167, 38, 0.4);
+    }
+    100% {
+        box-shadow: 0 2px 8px rgba(255, 167, 38, 0.2);
+    }
+}
+
+/* Error highlighting for lightning-input wrapper */
+.THIS lightning-input.error-highlight,
+.THIS .error-highlight lightning-input {
+    --slds-c-input-color-border: #ff6b6b !important;
+    --slds-c-input-shadow-focus: 0 0 3px #ff6b6b !important;
+}
+
+/* Error highlighting for the actual input element */
+.THIS .error-highlight input,
+.THIS lightning-input.error-highlight input {
+    border: 2px solid #ff6b6b !important;
+    background-color: #fff5f5 !important;
+    box-shadow: 0 0 3px rgba(255, 107, 107, 0.3) !important;
+    border-radius: 4px !important;
+}
+
+/* Focus state for error inputs */
+.THIS .error-highlight input:focus,
+.THIS lightning-input.error-highlight input:focus {
+    border-color: #ff4757 !important;
+    box-shadow: 0 0 0 1px #ff4757, 0 0 3px rgba(255, 71, 87, 0.3) !important;
+    outline: none !important;
+}
+
+/* Alternative approach using CSS custom properties */
+.THIS .slds-form-element.error-highlight .slds-input {
+    border-color: #ff6b6b !important;
+    background-color: #fff5f5 !important;
+}
+
+/* Make disabled inputs in error rows also show the error state */
+.THIS .error-highlight-row lightning-input input[disabled] {
+    background-color: #ffeaea !important;
+    border-color: #ffb3b3 !important;
+}
+
+/* Make disabled inputs in warning rows also show the warning state */
+.THIS .warning-highlight-row lightning-input input[disabled] {
+    background-color: #fff8e1 !important;
+    border-color: #ffcc80 !important;
+}
+
+/* Add a subtle left border to indicate which column has the error */
+.THIS .error-highlight-row [data-item]:after {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background-color: #ff6b6b;
+    border-radius: 2px;
+}
+
+/* Add a subtle left border to indicate which column has the warning */
+.THIS .warning-highlight-row [data-item]:after {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background-color: #ffa726;
+    border-radius: 2px;
+}
+
+.THIS .error-highlight-row [data-item],
+.THIS .warning-highlight-row [data-item] {
+    position: relative;
+}
+
+/* For better visual feedback, you can also add shake animation */
+.THIS .error-highlight {
+    animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 20%, 40%, 60%, 80% {
+        transform: translateX(0);
+    }
+    10%, 30%, 50%, 70% {
+        transform: translateX(-2px);
+    }
+    15%, 35%, 55%, 75% {
+        transform: translateX(2px);
+    }
+}

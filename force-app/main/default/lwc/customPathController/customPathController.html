@@ -1,0 +1,79 @@
+<template>
+
+    <lightning-card  variant="Narrow" >
+        <div class="slds-card__body slds-card__body_inner">
+            <div class="slds-path">
+                <div class="slds-grid slds-path__track">
+                    <div class="slds-grid slds-path__scroller-container">
+                        <div class="slds-path__scroller" role="application">
+                            <div class="slds-path__scroller_inner">
+                                <ul class="slds-path__nav autoScroll" role="listbox" aria-orientation="horizontal">
+                                    <template if:true={picklistValues}>
+                                        <template for:each={picklistValues} for:item="item">
+                                            
+                                            <li data-value={item.pItem.value} onclick={handleSelect} key={item} class={item.classList} role="presentation">
+                                                <a data-value={item.pItem.value} onclick={handleSelect} aria-selected="true" class="slds-path__link" href="javascript:void(0);" id={item.pItem.value} role="option"
+                                                    tabindex="0">
+                                                    <span class="slds-path__stage">
+                                                        <lightning-icon icon-name="utility:check" alternative-text="Warning!" variant="inverse" size="x-small"></lightning-icon>
+                                                        <span class="slds-assistive-text">Current Stage:</span>
+                                                    </span>
+                                                    <span class="slds-path__title">{item.pItem.label}</span>
+                                                </a>
+                                            </li>
+                                        </template>
+                                    </template>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <template lwc:if={isDesktop}>
+                        <button class="areaRefresh" onclick={refreshPath}>
+                            <lightning-icon icon-name="utility:refresh" size="xx-small"></lightning-icon>
+                        </button>
+                    </template>
+                    
+                    <template lwc:if={leadObj}>
+                        <div class="slds-grid slds-path__action">
+                            <span class="slds-path__stage-name">Stage: Unqualified</span>
+                            <button class="slds-button slds-button_brand slds-path__mark-complete" onclick={handleMarkAsSelected}>
+                                <lightning-icon icon-name="utility:check" alternative-text="Warning!" variant="inverse" size="x-small"></lightning-icon> &nbsp;
+                                Mark Status as Complete
+                            </button>
+                        </div>
+                    </template> 
+                    <template lwc:if={isPhone}>
+                        <div class="container">
+                            <button class="areaRefresh" onclick={refreshPath}>
+                                <lightning-icon icon-name="utility:refresh" size="xx-small"></lightning-icon>
+                            </button>
+                        </div>
+                    </template> 
+                </div>
+            </div>
+        </div>
+       <!-- <template if:true={isPopupShow}> 
+            <div class="slds-path_rating">
+                <select class="slds-select" name="optionSelect" onchange={changeHandler}>
+                    <template for:each={ratingItemsList} for:item="item">
+                        <option key={item.rItem} value={item.rItem} >{item.rItem}</option>
+                    </template>
+                </select>
+            </div>
+            <lightning-record-edit-form record-id={recordId} object-api-name={objectApiName} onsuccess={handleSuccess} name="Update">
+                <template for:each={oppObjectRatineField} for:item="item">
+                        <lightning-input-field field-name={item.name} key={item.name} required={item.required} onchange={handleRatingChange}>
+                        </lightning-input-field>
+                </template>
+            </lightning-record-edit-form>
+        </template> -->
+        
+        <template if:true={oppClosedLostPopup}>
+            <c-opp-popup-l-w-c rating-active={ratingActive} closed-lost-active={closedLostActive} is-desktop={isDesktop} is-phone={isPhone} closed-reason-popup={oppClosedLostPopup} record-id={recordId} object-api-name={objectApiName} onclickevent={handelupdateStatus} lost-reason={record}>
+            </c-opp-popup-l-w-c >
+        </template>
+    </lightning-card>
+    <!--<template lwc:if = {isDesktop}>   
+    </template>-->
+    
+</template>

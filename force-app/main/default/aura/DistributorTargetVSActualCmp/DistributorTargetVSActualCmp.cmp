@@ -1,0 +1,201 @@
+<aura:component controller="DistributorTargetVSActualCtl" implements="flexiPage:availableForAllPageTypes,force:appHostable">
+    
+    <!-- Call Javescript Method on Load -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/> 
+    
+    <aura:attribute name="isModalOpen" type="boolean" default="false"/>
+    <aura:attribute name="Reason" type="string" />
+    <!-- Functional Attributes -->
+    <aura:attribute name="columns" type="list" description="Captures the value of column names of the data table"/>
+    <aura:attribute name="dataexe" type="object" description="Captures the records displayed in the data table"/>
+    <aura:attribute name="datadeal" type="object" description="Captures the records displayed in the data table"/>
+    <aura:attribute name="AllExeTarget" type="object"/>
+    <aura:attribute name="dataAdded" type="object" />
+    
+    <aura:attribute name="sortedBy" type="string" description="Captures the column name used for sorting"/>
+    <aura:attribute name="sortedDirection" type="string" description="Captures the direction of sorting(ascending or descending)"/>
+    <aura:attribute name="month" type="string"/>
+    <aura:attribute name="year" type="string"/>
+    <aura:attribute name="suser" type="string"/>
+    <aura:attribute name="UserName" type="string"/>
+    <aura:attribute name="monthpicklist" type="list"/>
+    <aura:attribute name="MonthLabel" type="string"/>
+    <aura:attribute name="custLabel" type="string"/> 
+    <aura:attribute name="catLabel" type="string"/> 
+    <aura:attribute name="uName" type="string"/>
+    <aura:attribute name="profileName" type="string"/>
+    <aura:attribute name="Exeprofile" type="boolean" default="false"/>
+    <aura:attribute name="yearMonth" type="string"/>
+    <aura:attribute name="userselected" type="boolean"  default="false"/>
+    <aura:attribute name="exe" type="boolean"  default="false"/>
+    <aura:attribute name="deal" type="boolean"  default="false"/>
+    <aura:attribute name="addexe" type="boolean"  default="false"/>
+    <aura:attribute name="adddeal" type="boolean"  default="false"/>
+    <aura:attribute name="GrandTotal" type="decimal"/>
+    <aura:attribute name="GrandTotaldeal" type="decimal"/>
+    <aura:attribute name="ManagerproId" type="string"/>
+    <aura:attribute name="expProMan" type="string"/>
+    <aura:attribute name="recordEditable" type="boolean"  default="false"/>
+    <aura:attribute name="incentive" type="boolean"  default="false"/>
+    <aura:attribute name="Quarter" type="boolean"  default="false"/>
+    <aura:attribute name="TargetTotal" type="decimal"/>
+    <aura:attribute name="ActualTotal" type="decimal"/>
+    <aura:attribute name="TotaldealActual" type="decimal"/>
+    
+    <aura:attribute name="Managers" type="object[]" />
+    <aura:attribute name="users" type="object[]" />
+    <aura:attribute name="customerObj" type="object[]" />
+    <aura:attribute name="customerObjBackup" type="object[]" />
+    <aura:attribute name="catagoryList" type="List" />
+    <aura:attribute name="catagory" type="string" />
+    <aura:attribute name="customer" type="string" />
+    <aura:attribute name="columnsup" type="list" />
+    <aura:attribute name="errors" type="Object" default="[]"/>
+    <aura:attribute name="draftValues" type="Object" default="[]"/>
+    <aura:attribute name="savebuttonhide" type="boolean" default="false"/>
+    <!-- <c:diablePullRefresh/>-->
+    
+    <!--New Fields-->
+    <aura:attribute access="PUBLIC" name="searchDistributor" type="object[]" default="[]"/>
+    <aura:attribute access="PUBLIC" name="searchDistributor1" type="object[]" default="[]"/>
+    <aura:attribute name="textSearch" type="string"/>
+    <aura:attribute name="Target" type="decimal"/>
+    <aura:attribute name="Actual" type="decimal"/>
+    <aura:attribute name="Balance" type="decimal"/>
+
+    <aura:attribute name="searchDistributorIndex" type="Integer"/>
+    <aura:attribute name="DeleteTargetItems" type="List" default="[]" />
+    <aura:attribute name="HideButtons" type="boolean"  default="false"/>
+    <aura:attribute name="TargetValueDisabled" type="boolean"  default="false"/>
+    
+    <!--New Fields-->
+    <aura:attribute name="periods" type="String[]"/>
+    <aura:attribute name="selPeriod" type="String"/>
+    <aura:attribute name="CustomerPrefrecnce" type="String"/>
+    <aura:attribute name="selUser" type="String"/>
+    <aura:attribute name="customerPrefList" type="Object[]" default="[]"/>
+    <aura:attribute name="spinner" type="boolean" default="false"/>
+    <aura:attribute name="DistributorTargetList" type="List"/>
+    <aura:attribute name="curTargets" type="List"/>
+    <aura:attribute name="SearchDistributorTargetList" type="List"/>
+    <aura:attribute name="subcatvalue" type="boolean"  default="true"/>
+    
+    <!--Header-->
+    <div class="modal-header slds-modal__header slds-size_1-of-1 slds-page-header modal-header slds-modal__header">
+        <div class="slds-page-header__row mobilefix">
+            <div class="slds-page-header__col-title slds-align-middle">
+                <div class="slds-media">
+                    <div class="slds-media__figure">
+                        <lightning:icon size="medium"  iconName="standard:report"/>
+                    </div>
+                    <div class="slds-media__body slds-align-middle orderCart_title" style=' font-size: 16px;'><b>Distributor Targets (Total Sales)</b></div>
+                </div>
+            </div>
+        </div>
+    </div>    
+    <!--Picklist And Search buttons-->
+    <lightning:card class="slds-p-horizontal_x-small groove">
+        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small" style="{!$Browser.formFactor !='DESKTOP' ? 'padding-bottom:5px' : ''}">
+            <!--Period-->
+            <div class="slds-size_1-of-5 slds-p-horizontal_x-small">
+                <lightning:select value="{!v.selPeriod}" required="true" label = 'Select Period' onchange="{!c.ChangePeriodHndler}">
+                    <option value="">choose one...</option>
+                    <aura:iteration items="{!v.periods}" var="item">
+                        <option value="{!item.Id}" selected="{!item.Id==v.selPeriod}">{!item.Name}</option>
+                    </aura:iteration>
+                </lightning:select>
+            </div>
+            <!--User-->
+            <div class="slds-size_1-of-5 slds-p-horizontal_x-small">
+                <lightning:select value="{!v.selUser}" label="Select User"  onchange="{!c.onSelectUser}" >
+                    <option value="">choose one...</option>
+                    <aura:iteration items="{!v.users}" var="item">
+                        <option value="{!item.Id}" >{!item.Name}</option>
+                    </aura:iteration>
+                </lightning:select>
+            </div>
+            <!--Customer Prefrence-->
+            <div class="slds-size_1-of-5 slds-p-horizontal_x-small">
+                <lightning:select  name="CustomerPrefrecnce" label="Customer Preference" value="{!v.CustomerPrefrecnce}" onchange="{!c.onSelectUser}" >
+                    <option value="">Select Customer Preference</option>
+                    <aura:iteration items="{!v.customerPrefList}" var="value">
+                        <option value="{!value}" >{!value}</option>
+                    </aura:iteration>
+                </lightning:select> 
+                
+            </div>
+            <!--Distribtor Search-->
+            <div class="slds-size_1-of-5 slds-p-horizontal_x-small">
+                <lightning:input label="Search Distributor" type="text"
+                                 value="{!v.textSearch}" placeholder="Search By Distributor Name" 
+                                 aura:id="ForSearch" 
+                                 onchange="{!c.handleSearchDistributor}" />   
+            </div>
+          
+
+           
+        </div>
+    </lightning:card>
+ 
+    <!--Main Content-->
+    <div class="slds-modal__content">
+        <aura:if isTrue="{!!empty(v.curTargets)}"> 
+            <div class="box-container" style="background-color: #8d99ae;" onclick="{!c.subcatListing}">
+                <p class="box-text"><b>Add Targets </b> </p>
+            </div> 
+            <aura:if isTrue="{!v.subcatvalue}"> 
+                <table>
+                    <tbody>
+                        <aura:iteration items="{!v.curTargets}" var="dis" indexVar="index" start="0" end="20">
+                            <tr>
+                                <td>
+                                    <lightning:card class="slds-p-left_xx-small groove">
+                                        <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                                            <div class="slds-size_1-of-6 slds-p-horizontal_small slds-max-small-size_1-of-2">
+                                                <lightning:input  label="Customer Name" type="text" value="{!dis.Account_Name}" disabled="true"/>
+                                            </div>
+                                            <div class="slds-size_1-of-6 slds-p-horizontal_small slds-max-small-size_1-of-2">
+                                                <lightning:input  label="Customer Code" type="text" value="{!dis.Custmer_Code}" disabled="true"/>
+                                            </div>
+                                            <div class="slds-size_1-of-6 slds-p-horizontal_small slds-max-small-size_1-of-2">
+                                                <lightning:input  label="Customer Preference" type="text" value="{!dis.Custmer_Preference}" disabled="true"/>
+                                            </div>
+                                            <div class="slds-size_1-of-6 slds-p-horizontal_small slds-max-small-size_1-of-2">
+                                                <lightning:input name="Actual" type="text" label="Owner Name" value="{!dis.Owner_Name}" disabled="true" />
+                                            </div>
+                                            <div class="slds-size_1-of-6 slds-p-horizontal_small slds-max-small-size_1-of-2"  data-record="{!index}" data-account="{!dis.Account}" onchange="{!c.HandleTragetChange}" >
+                                                <lightning:input name="Target" type="number" disabled ="{!v.TargetValueDisabled}"  label="Target" value="{!dis.Target_Value}" />
+                                            </div>
+                                            <div class="slds-size_1-of-6 slds-p-horizontal_small slds-max-small-size_1-of-2">
+                                                <lightning:input name="Actual" type="number" label="Actual" value="{!dis.Actual_Value}" disabled="true" />
+                                            </div>
+                                            
+                                        </div>
+                                    </lightning:card>
+                                </td>
+                            </tr>
+                        </aura:iteration>
+                    </tbody>
+                </table>
+            </aura:if>
+            <!-- Save Button -->
+            <div class="modal-footer slds-modal__footer slds-size_1-of-1">
+                <div class="slds-align_absolute-center slds-p-top_small ">
+                        <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 checkout" title="Cancel" onclick="{!c.ChangePeriodHndler}" style="width: 100px;">Cancel</button>
+                        <button class="slds-button slds-button_neutral slds-button_large custom-button-style1 save" title="Save" onclick="{!c.TargetSave}" style="width: 100px;">Save</button>
+                </div>
+            </div>
+            <aura:set attribute="else">
+                <div class="slds-size_1-of-1" style="height:100px; display: flex; justify-content: center; align-items: center; font-size: var(--lwc-fontSize9, 1.75rem); font-weight: 700; color: darkgrey;">
+                    Oops! No Data Found....
+                </div>
+            </aura:set>
+        </aura:if>
+    </div>
+    
+    <!--Spinner-->
+    <aura:if isTrue="{!v.spinner}">
+        <lightning:spinner class="spins" size="small" variant="brand"  alternativeText="Loading" />
+        
+    </aura:if>
+</aura:component>

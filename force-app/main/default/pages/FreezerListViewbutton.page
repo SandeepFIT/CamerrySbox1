@@ -1,0 +1,10 @@
+<apex:page standardController="Freezer_Master__c" recordSetVar="freezerList" extensions="FreezerQRListViewbuttonController" renderAs="pdf" showHeader="true" sidebar="true">
+    <h2>Freezer QR Codes</h2>
+    <apex:repeat value="{!freezerList}" var="f">
+        <div style="margin: 20px;">
+            <p><strong>Freezer ID:</strong> {!f.Name}</p>
+            <img src="https://qrcode.tec-it.com/API/QRCode?cht=qr&size=small&dpi=120&data={!f.Id}/{!f.Name}" width="74" height="74" />
+        </div>
+        <hr/>
+    </apex:repeat>
+</apex:page>

@@ -1,0 +1,86 @@
+<template>
+    <lightning-card title="DMS Report Dashboard" icon-name="standard:report">
+        <div class="slds-p-around_medium">
+            <!-- Filters -->
+            <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5">
+                    <lightning-combobox
+                        name="userSelect"
+                        label="Select User"
+                        value={selectedUser}
+                        placeholder="Choose User"
+                        options={userOptions}
+                        onchange={handleUserChange}>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5">
+                    <lightning-input
+                        type="date"
+                        label="From Date"
+                        value={dateFrom}
+                        onchange={handleDateFromChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5">
+                    <lightning-input
+                        type="date"
+                        label="To Date"
+                        value={dateTo}
+                        onchange={handleDateToChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-m-top_large">
+                    <lightning-button
+                        variant="brand"
+                        label="Show Report"
+                        icon-name="utility:search"
+                        onclick={handleSearch}>
+                    </lightning-button>
+                </div>
+            </div>
+
+            <!-- Spinner -->
+            <template if:true={isLoading}>
+                <lightning-spinner size="medium" alternative-text="Loading Report..."></lightning-spinner>
+            </template>
+
+            <!-- Table -->
+            <template if:true={reportData.length}>
+                <div class="slds-table_edit_container slds-scrollable_x">
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                        <thead>
+                            <tr style="background-color:#002060; color:white;">
+                                <th>Date</th>
+                                <th>User</th>
+                                <th>RSM</th>
+                                <th>Planned</th>
+                                <th>In Progress</th>
+                                <th>Completed</th>
+                                <th>Missed</th>
+                                <th>Total Visits</th>
+                                <th>A-Class Dealer Visits</th>
+                                <th>Leads Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={reportData} for:item="row">
+                                <tr key={row.date}>
+                                    <td>{row.date}</td>
+                                    <td>{row.userName}</td>
+                                    <td>{row.rsmName}</td>
+                                    <td>{row.planned}</td>
+                                    <td>{row.inProgress}</td>
+                                    <td>{row.completed}</td>
+                                    <td>{row.missed}</td>
+                                    <td>{row.totalVisits}</td>
+                                    <td>{row.aClassDealerVisits}</td>
+                                    <td>{row.leadsCreated}</td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

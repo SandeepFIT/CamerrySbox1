@@ -1,0 +1,73 @@
+<apex:page standardController="Order__c" extensions="SendemailfromOrd" sidebar="false" lightningStylesheets="true">
+<apex:pageMessages ></apex:pageMessages>
+ <style>
+        @media only screen and (max-width: 768px) {
+            .desktop-only {
+                display: none;
+            }
+        }
+
+        @media only screen and (min-width: 769px) {
+            .desktop-only {
+                display: block;
+            }
+        }
+    </style>
+  <script type="text/javascript">
+        function uploadFiles(input)
+        {
+            for(var i =0; i<input.files.length; i++)
+            {           
+                var filesizeInBytes = input.files[i].size;
+                var filename = input.files[i].name;
+                console.log("File name is : "+input.files[i].name+" and  size : "+input.files[i].size+" Bytes");                    
+            }           
+        }
+
+    </script>
+    <apex:form >
+    
+        <apex:pageBlock ><!-- title=" Send Order Via Email" -->
+             <p style="text-align: center; font-size: 19px; background-color: #00d4fa;">Sending Email with Order PDF </p><br/>
+            <apex:pageBlockSection collapsible="false" columns="2">
+              <apex:inputText label="TO :" Style="width:300px;" value="{!tomail}"/><br/>
+              <apex:inputText label="CC:" Style="width:300px;" value="{!ccmail}"/><br/>
+              <apex:inputTextarea label="Subject :"  Style="width:300px;" value="{!subjectbody}"/> <br/><br/>
+            </apex:pageBlockSection>
+            
+            
+                         
+                       
+               
+                <br/><br/><apex:inputtextarea value="{!emailBody}" Style="width:800;" richText="true" required="false"/><br/>
+              <center><b><apex:commandButton value="Send Email" action="{!sendEmail}"  style="width:200px; height:30px"/></b></center><br/>
+          <!--       <p style="text-align: center; font-size: 19px; background-color: #FF6347;">Sending Email with Order PDF </p><br/>-->
+                         
+                         <table style="width: 100%; layout: fixed;" border="0" cellpadding="5" cellspacing="5">
+
+                       
+                      
+                       
+                       </table>
+                
+                
+                
+                
+                
+           <br/><br/><br/>
+            
+       <!--      <apex:iframe src="./apex/OrderPDF?id={!Order__c.id}"/>  
+           -->             
+        </apex:pageBlock>
+     
+       
+       
+                <!--       <tr>
+                       <td><apex:inputfile value="{!attbody1}" fileName="{!attname1}" /></td>
+                       
+                       </tr>-->
+    </apex:form>
+
+
+ 
+</apex:page>

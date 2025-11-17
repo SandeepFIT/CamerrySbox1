@@ -1,0 +1,38 @@
+<apex:page extensions="FreezerQRController" 
+           recordSetVar="freezerList" 
+           standardController="Freezer_Master__c"  
+           renderAs="pdf" standardStylesheets="false" applyBodyTag="false" applyHtmlTag="false" showHeader="false" lightningStylesheets="false" docType="html-5.0" >     
+    <html>
+        <head>
+            <style type="text/css"> 
+                @page {
+                    size: 5.5cm 4.5cm; 
+                    margin: 0.5cm;
+                }
+            </style>
+        </head>
+        <body>
+            <apex:repeat value="{!freezerList}" var="f">
+                <apex:outputPanel >
+                    <!-- Avoid break after last one -->
+                    <div style="{!IF(f.Id != lastFreezerId, 'page-break-after:always;', '')}">
+                        <div style="font-family:Arial Unicode MS; font-size:8px; border:1px solid black; vertical-align:center; text-align:center; width:4cm; height:3cm;">
+                            <span>
+                                <apex:outputText rendered="{!f.Name!=null}">{!f.Name}</apex:outputText><br/>
+                                <apex:outputField value="{!f.QR_Code__c}"/>
+                            </span><br/>
+                            <span style="font-family:Arial Unicode MS; font-size:8px;">
+                                <apex:outputText rendered="{!f.Freezer_Type__c!=null}" escape="false">
+                                    <b>Type : &nbsp;{!f.Freezer_Type__c}</b>
+                                </apex:outputText><br/>
+                                <apex:outputText rendered="{!f.Capacity_Litre__c!=null}">
+                                    Capacity :&nbsp; {!f.Capacity_Litre__c} L
+                                </apex:outputText><br/> 
+                            </span>
+                        </div>
+                    </div>
+                </apex:outputPanel>
+            </apex:repeat>
+        </body>
+    </html>
+</apex:page>

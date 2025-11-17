@@ -1,0 +1,16 @@
+<apex:page contentType="text/plain" controller="FreezerQRListController">
+<apex:repeat value="{!qrCodes}" var="f">
+^XA
+^SZ2^JMA
+^MCY^PMN
+^PW380
+^JZY
+^LH0,0^LRN
+^XZ
+^XA
+^FO128,56^BQN,2,5^FDLA,{!f.Name}^FS
+^FT113,49^CI0^A0N,23,30^FD{!f.Name}^FS
+^PQ1,0,1,Y
+^XZ
+</apex:repeat>
+</apex:page>

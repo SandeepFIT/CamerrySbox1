@@ -1,0 +1,23 @@
+<aura:component>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler>
+    <aura:attribute name="imageUrl" type="String" default=""/>
+   
+    
+    
+    <div class="slds-backdrop slds-backdrop_open">
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open slds-modal_xx_small">
+            <div class="slds-modal__container" style="max-width: 300px;"> <!-- Set the max-width of the modal container -->
+                <lightning:card >
+                    <div class="slds-scrollable_y" style=" padding: 0 16px;"> <!-- Set the max-height of the scrollable area -->
+                        <img src="{!v.imageUrl}" alt="Popup Image" style="max-width: 100%; max-height: 100%;"/> <!-- Set max-width and max-height for the image -->
+                    </div>
+                    <div class="slds-align_absolute-center slds-p-top_small">
+                        <lightning:button variant="brand" label="Close" title="Brand action" onclick="{!c.closePopup}" />
+                    </div>
+                </lightning:card>
+            </div>
+        </section>
+    </div>
+
+   
+</aura:component>

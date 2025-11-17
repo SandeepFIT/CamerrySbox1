@@ -1,0 +1,10 @@
+<!-- FreezerQRListWrapper.cmp -->
+<aura:component implements="force:LightningQuickAction,force:HasRecordId,flexipage:availableForAllPageTypes" access="global">
+    <aura:attribute name="recordIds" type="List" />
+    
+    <lightning:notificationsLibrary aura:id="notifLib"/>
+
+    <lightning:spinner variant="brand" size="medium" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+</aura:component>

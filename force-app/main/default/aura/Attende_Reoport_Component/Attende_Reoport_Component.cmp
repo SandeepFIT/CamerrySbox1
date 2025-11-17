@@ -1,0 +1,102 @@
+<aura:component controller="attendanceController" 
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId" access="global" >
+    
+    <aura:attribute name="startdate" type="Date" />
+    <aura:attribute name="Enddate" type="Date" />
+    <aura:attribute name="users" type="object[]" />
+    <aura:attribute name="LogList" type="object[]" />
+    <aura:attribute name="AttList" type="object[]" />
+    <aura:attribute name="AttList1" type="List" />
+    <aura:attribute name="UserName" type="String" />
+    <aura:attribute name="contnt" type="boolean"  default="true"/>
+    <aura:attribute name="productListExcel" type="object[]" />
+    <aura:attribute name="NoPrevious" type="boolean" default="false"/>
+    <aura:attribute name="NoNext" type="boolean" default="false"/>
+    <aura:attribute name="Spinner" type="boolean" default="false"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler>
+    <aura:attribute name="columns" type="List" default="[]"/>
+    
+    <aura:html tag="style">
+        .slds-modal__container{
+        max-width: 80rem !important;
+        width:100% !important;
+        padding-top:10px;
+        }
+        }
+        .THIS .TableCss th {
+        text-align: center !important;
+        justify-content: center !important;
+        height: auto;
+        }
+        .slds-grid_align-end, .slds-grid--align-end {
+        justify-content: center;
+        }
+        .slds-th__action {
+        display: flex;
+        padding: var(--lwc-tableCellSpacing, 0.25rem 0.5rem);
+        height: 2rem;
+        align-items: center;
+        align-content: center;
+        text-align: center;
+        justify-content: center;
+        width: fit-content;
+        }
+    </aura:html>
+    
+    <div class="slds-grid slds-grid_vertical slds-grid-grow--full">
+        <div class="slds-modal__content slds-p-around--medium">
+            <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate" style="text-align:center"> <b>Attendence Report</b></h2><br/>
+            <aura:if isTrue="{!$Browser.formFactor == 'DESKTOP'}">
+                <div class="slds-form-element__control"> 
+                    <lightning:select class="slds-float_left slds-inputselect-size slds-form-element__label" value="{!v.users.Ids}" label="Select  Executive" onchange="{!c.newInput}">       
+                        <option value="choose">Select Executive</option> 
+                        <aura:iteration items="{!v.users}" var="s">
+                            <option value="{!s.Ids}">{!s.userName}</option>
+                        </aura:iteration> 
+                    </lightning:select> 
+                    <lightning:input type="date" class="slds-float_left slds-inputselect-size slds-form-element__label ft-date-picker" label="Select Start  Date" aura:id="mystartdate" value="{!v.startdate}" onchange="{!c.newInput}" />
+                    <lightning:input type="date" class="slds-float_left slds-inputselect-size slds-form-element__label ft-date-picker" label="Select End  Date" aura:id="myEnddate" value="{!v.Enddate}" onchange="{!c.newInput}" />
+
+                    <div style="padding-top:26px;">
+                        <aura:if isTrue="{!v.contnt}">  
+                     
+                            <button class="slds-button slds-button_neutral" onclick="{!c.doFiltercodeMob}">Search</button>
+                            
+                            <aura:set attribute="else">
+                                <button class="slds-button slds-button_brand" title="Brand action" onclick="{!c.abc}" > Export</button>
+                            </aura:set>
+                        </aura:if> 
+                    </div>
+                </div>
+            </aura:if>
+            <div><br/></div>
+            
+            <aura:if isTrue="{!!v.contnt}">
+                <div class="TableCss">
+                    <lightning:datatable aura:id="approvalRecordsTableId"
+                                         columns="{!v.columns}"
+                                         data="{!v.AttList}"
+                                         keyField="workItemId"
+                                         wrapText="true"
+                                         selectableRows="false"
+                                         hideCheckboxColumn="true"
+                                         showRowNumberColumn="true"></lightning:datatable>
+                </div>
+            </aura:if>
+                        
+            <aura:if isTrue="{!v.Spinner}">
+                
+                <div aura:id="spinnerId" class="slds-spinner_container">
+                    <div class="slds-spinner--brand  slds-spinner slds-spinner--large slds-is-relative" role="alert">
+                        <span class="slds-assistive-text">Loading</span>
+                        <div class="slds-spinner__dot-a"></div>
+                        <div class="slds-spinner__dot-b"></div>
+                    </div>
+                </div>
+            </aura:if>  
+        
+        </div>
+        
+    </div>
+    
+</aura:component>

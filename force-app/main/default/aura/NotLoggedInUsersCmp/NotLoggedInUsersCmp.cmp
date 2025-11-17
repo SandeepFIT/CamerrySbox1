@@ -1,0 +1,267 @@
+<aura:component controller="NotLoggedInUserCtrl" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" >
+    
+    <aura:attribute name="NotloggedinUserCount" type="decimal" default="0"/>
+    <aura:attribute name="InActiveUsers"  type="String[]" default="[]"/>
+    <aura:attribute name="NotloggedinUsers"  type="String[]" default="[]"/>
+    <aura:attribute name="spinner"  type="boolean" default="false"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler>
+    <aura:attribute name="idlePeriods" type="object[]" default="[]"/>
+    <aura:attribute name="LastActivity" type="object[]" default="[]"/>
+    <aura:attribute name="users" type="object[]" default="[]"/>
+    <aura:attribute name="SeletedUserId"  type="String" default=""/>
+    <aura:attribute name="CurrentProfileName"  type="String" default=""/>
+    
+    <div 
+         style="{!$Browser.formFactor == 'DESKTOP' ?'border-radius: 5px; background-color: #f4f6f9; padding: 10px;' :'border-radius: 5px; background-color: #ffffff; padding: 10px;'}">
+        <div style="padding:8px">
+            <div class="slds-grid slds-grid_align-spread">
+                <!-- Left side heading -->
+                <div class="slds-col slds-text-align_left">
+                    <span>
+                        <lightning:icon iconName="standard:dashboard" size="medium" alternativeText="Preview" title="Preview" />
+                        &nbsp;<b>User Activity Insights</b>&nbsp;
+                    </span>
+                    <aura:if isTrue="{!OR(v.CurrentProfileName == 'Admin',OR(v.CurrentProfileName == 'System Administrator',v.CurrentProfileName == 'Director'))}">
+                        <lightning:select 
+                                          value="{!v.SeletedUserId}" 
+                                          label="Select RSM/ZSM" 
+                                          onchange="{!c.refresh}">
+                            <option value="">All</option>
+                            <aura:iteration items="{!v.users}" var="s">
+                                <aura:if isTrue="{!OR(s.Profile.Name=='Regional Sales Manager',s.Profile.Name=='Zonal Sales Manager')}">  
+                                    <option value="{!s.Id}" selected="{!s.Id == v.SelectedUserId}">{!s.Name}</option>
+                                </aura:if>
+                            </aura:iteration>
+                        </lightning:select>
+                    </aura:if>
+                </div>
+                
+                <!-- Right side button -->
+                <div class="slds-col slds-text-align_right">
+                    <lightning:button 
+                                      label="Refresh" 
+                                      iconName="utility:refresh" 
+                                      onclick="{!c.refresh}" 
+                                      variant="brand"
+                                      title="Refresh Component"
+                                      />
+                    
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    
+    <div class="slds-card" style="border-radius: 5px;">
+        <div class="slds-p-around_medium">
+            
+            <div class="slds-grid slds-wrap">
+                
+                <!-- Not Logged In Users Count -->
+                <div id="column-1" class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-5 slds-flex' : 'slds-size_1-of-1 slds-flex'}" style="{!$Browser.formFactor=='DESKTOP'? 'padding-right:10px':'padding-top:10px'}">
+                    <div class="slds-box" style="height: 250px; display: flex; flex-direction: column; justify-content: center; position: relative;">
+                        <div style="position: absolute; top: 10px; left: 10px;">
+                            <span>
+                                <lightning:icon iconName="standard:visits" alternativeText="Preview" title="Preview" />
+                                &nbsp;<b>Not Logged In Users Count</b>    &nbsp;
+                                
+                                
+                            </span>
+                            
+                        </div>
+                        <div style="text-align: center; font-size: 40px; margin-top: auto; margin-bottom: auto;">
+                            <b>{!v.NotloggedinUserCount}</b>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Not Logged In User Names -->
+                <div id="column-2" class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_2-of-5 slds-flex' : 'slds-size_1-of-1 slds-flex'}"  style="{!$Browser.formFactor=='DESKTOP'? 'padding-right:10px':'padding-top:10px'}">
+                    <div class="slds-box" style="height: 250px; overflow-y: auto;">
+                        <div style="padding-bottom:10px;">
+                            <span>
+                                <lightning:icon iconName="standard:visits" alternativeText="Preview" title="Preview" />
+                                &nbsp;<b> Not Logged In User Names </b>
+                            </span>
+                        </div>
+                        <div>
+                            <table>
+                                <aura:iteration items="{!v.NotloggedinUsers}" var="cat" indexVar="index">
+                                    <tr>
+                                        <th class="thead" width="5%"><span class="black">{!index+1}.</span></th>
+                                        <th class="thead" width="95%"><span class="black"> {!cat.Name}</span></th>
+                                    </tr>
+                                </aura:iteration>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Inactive Users for Last 2 Hours -->
+                <div id="column-3" class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_2-of-5 slds-flex' : 'slds-size_1-of-1 slds-flex'}"   style="{!$Browser.formFactor=='DESKTOP'? '':'padding-top:10px'}" >
+                    <div class="slds-box" style="height: 250px; overflow-y: auto;">
+                        <div style="padding-bottom:10px;">
+                            <span>
+                                <lightning:icon iconName="standard:recent" alternativeText="Preview" title="Preview" />
+                                &nbsp;<b> Inactive Users for Last 2 Hours </b>
+                            </span>
+                        </div>
+                        <div>
+                            <table>
+                                <aura:iteration items="{!v.InActiveUsers}" var="cat" indexVar="index">
+                                    <tr>
+                                        <th class="thead" width="5%"><span class="black">{!index+1}.</span></th>
+                                        <th class="thead" width="95%"><span class="black"> {!cat.Name}</span></th>
+                                    </tr>
+                                </aura:iteration>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="column-3" 
+                     class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-1 slds-flex' : 'slds-size_1-of-1 slds-flex'}" 
+                     style="{!$Browser.formFactor=='DESKTOP'? 'padding-top:10px':'padding-top:10px'}">
+                    <div class="slds-box" style="height: 250px; display: flex; flex-direction: column;">
+                        <!-- Header Section -->
+                        <div style="padding-bottom:10px;">
+                            <span>
+                                <lightning:icon iconName="standard:report" 
+                                                alternativeText="Idle Periods" 
+                                                style="background-color:#1b96ff" 
+                                                title="Idle Periods" />
+                                &nbsp;<b>InActive Periods for Users</b>
+                            </span>
+                        </div>
+                        
+                        <!-- Scrollable Table Section -->
+                        <div style="flex: 1; overflow: auto; border: 1px solid #ddd;"> <!-- Adjusted to fill available height -->
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped" style="width: 100%;">
+                                <thead style="position: sticky; top: 0; background-color: white; z-index: 1;"> <!-- Fixed Header -->
+                                    <tr>
+                                        <th scope="col" width="5%">
+                                            <div class="slds-truncate" title="Sr. No.">S. No.</div>
+                                        </th>
+                                        <th scope="col" width="30%">
+                                            <div class="slds-truncate" title="User Name">User Name</div>
+                                        </th>
+                                        <th scope="col" width="65%">
+                                            <div class="slds-truncate" title="Idle Periods">InActive Periods</div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <aura:iteration items="{!v.idlePeriods}" var="periodData" indexVar="index">
+                                        <tr>
+                                            <td>
+                                                <div class="slds-truncate" title="{!index+1}">{!index+1}</div>
+                                            </td>
+                                            <td>
+                                                <div class="slds-truncate" title="{!periodData.Name}">{!periodData.Name}</div>
+                                            </td>
+                                            <td>
+                                                <div class="slds-truncate" title="{!periodData.periods}">{!periodData.periods}</div>
+                                            </td>
+                                        </tr>
+                                    </aura:iteration>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div id="column-3" 
+                     class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-1 slds-flex' : 'slds-size_1-of-1 slds-flex'}" 
+                     style="{!$Browser.formFactor=='DESKTOP'? 'padding-top:10px':'padding-top:10px'}">
+                    <div class="slds-box" style="height: 250px; display: flex; flex-direction: column;">
+                        <!-- Header Section -->
+                        <div style="padding-bottom:10px;">
+                            <span>
+                                <lightning:icon iconName="standard:report" 
+                                                alternativeText="Idle Periods" 
+                                                style="background-color:#1b96ff" 
+                                                title="Idle Periods" />
+                                &nbsp;<b>Users Last Activity Details</b>
+                            </span>
+                        </div>
+                        
+                        <!-- Scrollable Table Section -->
+                        <div style="flex: 1; overflow: auto; border: 1px solid #ddd;"> <!-- Adjusted to fill available height -->
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped" style="width: 100%;">
+                                <thead style="position: sticky; top: 0; background-color: white; z-index: 1;"> <!-- Fixed Header -->
+                                    <tr>
+                                        <th scope="col" width="5%">
+                                            <div class="slds-truncate" title="Sr. No.">S. No.</div>
+                                        </th>
+                                        <th scope="col" width="25%">
+                                            <div class="slds-truncate" title="User Name">User Name</div>
+                                        </th>
+                                        <th scope="col" width="20%">
+                                            <div class="slds-truncate" title="Visit For">Visit For</div>
+                                        </th>
+                                        <th scope="col" width="20%">
+                                            <div class="slds-truncate" title="Visit For">Time</div>
+                                        </th>
+                                        <th scope="col" width="25%">
+                                            <div class="slds-truncate" title="Customer Name">Customer Name</div>
+                                        </th>
+                                        <th scope="col" width="5%">
+                                            <div class="slds-truncate" title="Location">Location</div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <aura:iteration items="{!v.LastActivity}" var="LAC" indexVar="index">
+                                        <tr>
+                                            <td>
+                                                <div class="slds-truncate" title="{!index+1}">{!index+1}</div>
+                                            </td>
+                                            <td>
+                                                <div class="slds-truncate" title="{!LAC.UserName}">{!LAC.UserName}</div>
+                                            </td>
+                                            <td>
+                                                <div class="slds-truncate" title="{!LAC.VisitFor}">{!LAC.VisitFor}</div>
+                                            </td>
+                                            <td>
+                                                <div class="slds-truncate" title="{!LAC.TimeVal}">{!LAC.TimeVal}</div>
+                                            </td>
+                                            <td>
+                                                <div class="slds-truncate" title="{!LAC.CustomerName}">{!LAC.CustomerName}</div>
+                                            </td>
+                                            <td>
+                                                <div class="slds-truncate">
+                                                    
+                                                    
+                                                    <div 
+                                                         class="slds-m-left_x-small" 
+                                                         onclick="{!c.openMap}" 
+                                                         data-url="{!LAC.LocationUrl}">
+                                                        <lightning:icon iconName="standard:address" size="small"/>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </aura:iteration>
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        
+        <aura:if isTrue="{!v.spinner}">
+            <div aura:id="spinnerId" class="slds-spinner_container">
+                <div class="slds-spinner--brand  slds-spinner slds-spinner--small slds-is-relative" role="alert">
+                    <span class="slds-assistive-text">Loading</span>
+                    <div class="slds-spinner__dot-a"></div>
+                    <div class="slds-spinner__dot-b"></div>
+                </div>
+            </div>
+        </aura:if>
+    </div>
+    
+</aura:component>

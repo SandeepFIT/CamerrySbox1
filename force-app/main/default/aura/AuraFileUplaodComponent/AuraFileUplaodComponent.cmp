@@ -1,0 +1,39 @@
+<aura:component implements="flexipage:availableForAllPageTypes" access="global" >
+    <aura:attribute name="file" type="Object" />
+    <aura:attribute name="quality" type="Decimal" default="0.8" />
+    <aura:attribute name="modalId" type="String" default="showupload23456" />
+    <div class="slds-card__header slds-gutters">
+        <header class="slds-media slds-media_center slds-has-flexi-truncate slds-modal__header">
+            <div class="slds-col">
+                <button class="slds-button slds-float_left mobileCancel" onclick="{!c.startDayNo}">Cancel</button>
+            </div>
+            <div class="slds-col slds-align_absolute-center">
+                <h1 id="modal-heading-02" class="slds-modal__title slds-hyphenate mobileTitle">Start Day</h1>
+            </div>
+            <div class="slds-col">
+                <button class="slds-button slds-float_right" disabled="true" name="Update" onclick="{!c.getclockIn}">Save</button>
+            </div>    
+        </header>
+    </div>
+    
+    <!-- Upload Files Modal -->
+    <div id="{!v.modalId}" class="slds-modal slds-fade-in-open" >
+        <div class="slds-backdrop slds-backdrop_open" style="touch-action:none;">
+            <div class="slds-modal__container">
+                <div class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium">Upload Files</h2>
+                </div>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div style="touch-action:none;">
+                        <input type="file" id="fileInput" onchange="{!c.handleFileChange}" />
+                    </div>
+                </div>
+                <div class="slds-modal__footer" style="text-align: center;">
+                    <ui:button label="Upload File" class="slds-button slds-button_brand" press="{!c.uploadFileApi}" />
+                    <ui:button label="Cancel" class="slds-button slds-button_neutral" press="{!c.closeModal}" />
+                    <button class="slds-button slds-float_right" disabled="true" name="Update" onclick="{!c.getclockIn}">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</aura:component>

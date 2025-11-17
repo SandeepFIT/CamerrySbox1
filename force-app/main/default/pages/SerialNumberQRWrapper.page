@@ -1,0 +1,20 @@
+<apex:page standardController="QR_Code__c">
+    <script>
+        // Hidden download
+        var iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = '/apex/SerialNumberQRDownloadPage?allIds={!GETRECORDIDS($ObjectType.QR_Code__c)}';
+        document.body.appendChild(iframe);
+
+        // Redirect back to the list view after 2 seconds
+        setTimeout(function() {
+            if (sforce && sforce.one) {
+                // Lightning navigation
+                sforce.one.navigateToURL('/lightning/o/QR_Code__c/list');
+            } else {
+                // Classic fallback
+                window.location.href = '/{!$ObjectType.QR_Code__c}/o';
+            }
+        }, 2000);
+    </script>
+</apex:page>

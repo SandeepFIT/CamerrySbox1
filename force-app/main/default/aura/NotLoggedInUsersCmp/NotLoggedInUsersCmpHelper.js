@@ -1,0 +1,37 @@
+({
+    showToast : function(message,type) {
+        var toastEvent = $A.get("e.force:showToast");
+        toastEvent.setParams({
+            "type":type,
+            "message":  message
+        });
+        toastEvent.fire();
+    },
+    doInithelper : function(component, event, helper) {
+        component.set('v.spinner', true); 
+        var action1 = component.get("c.getUserData");
+        action1.setParams({
+            'UserId': component.get('v.SeletedUserId')
+        });
+        action1.setCallback(this, function(response1) {
+            var state1 = response1.getState();
+            if (state1 === "SUCCESS") {
+                var result1 = response1.getReturnValue();
+                
+                component.set('v.InActiveUsers', result1.InActiveUsers); 
+                
+                //component.set('v.users', result1.RSM_ZSM_Users);   
+                component.set('v.NotloggedinUserCount', result1.NotloggedinUserCount);    
+                component.set('v.NotloggedinUsers', result1.NotloggedinUsers);   
+                // component.set("v.idlePeriods", result1.IdlePeriods);
+                component.set('v.idlePeriods', result1.IdlePeriodslist);
+                component.set('v.LastActivity', result1.LastActivityDataList);
+                component.set('v.CurrentProfileName', result1.UserProfileName);
+                
+                component.set('v.spinner', false); 
+            }
+        });
+        $A.enqueueAction(action1);   
+    },
+    
+})

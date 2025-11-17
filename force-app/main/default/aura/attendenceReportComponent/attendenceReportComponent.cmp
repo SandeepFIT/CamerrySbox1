@@ -1,0 +1,282 @@
+<aura:component controller="attendenceReportController" 
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId" access="global" >
+    
+    <aura:attribute name="startDate" type="Date" />
+    <aura:attribute name="endDate" type="Date" />
+    <aura:attribute name="startDate2" type="Date" />
+    <aura:attribute name="endDate2" type="Date" />
+    <aura:attribute name="columns" type="List" default="[]"/>
+    <aura:attribute name="data" type="List" default="[]"/>
+    <aura:attribute name="users" type="object[]" />
+    <aura:attribute name="contnt" type="boolean"  default="true"/>
+    <aura:attribute name="Spinner" type="boolean" default="false"/>
+    <aura:attribute name="NoData" type="boolean"  default="false"/>
+    <aura:attribute name="ReportType" type="string" />
+    <aura:attribute name="ProfileName" type="string" />
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler>
+    
+    <!--Target VS Actual Fields-->
+    <aura:attribute name="selPeriod" type="String"/>
+    <aura:attribute name="periods" type="String[]"/>
+    <aura:attribute name="TotalActual" type="decimal" />
+    <aura:attribute name="TotalTarget" type="decimal" />
+    <aura:attribute name="achievedPercentage" type="decimal" />
+    <aura:attribute name="SelectedUserName" type="string" />
+    
+    <aura:html tag="style">
+        .slds-modal__container{
+        max-width: 80rem !important;
+        width:100% !important;
+        padding-top:10px;
+        }
+        }
+        .THIS .TableCss th {
+        text-align: center !important;
+        justify-content: center !important;
+        height: auto;
+        }
+        .slds-grid_align-end, .slds-grid--align-end {
+        justify-content: center;
+        }
+        .slds-th__action {
+        display: flex;
+        padding: var(--lwc-tableCellSpacing, 0.25rem 0.5rem);
+        height: 2rem;
+        align-items: center;
+        align-content: center;
+        text-align: center;
+        justify-content: center;
+        width: fit-content;
+        }
+        .bold-cell {
+        font-weight: bold;!important;
+        }
+        .blue-cell {
+        color: blue ; !important;
+        }
+    </aura:html>
+    
+    <div class="slds-grid slds-grid_vertical slds-grid-grow--full">
+        <div class="slds-modal__content slds-p-around--medium">
+            <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate" style="text-align:center">
+                <b>
+                    <aura:if isTrue="{!v.ReportType == ''}">
+                        Master
+                        <aura:set attribute="else">
+                            {!v.ReportType}
+                        </aura:set>
+                    </aura:if>
+                     <aura:if isTrue="{!v.ReportType == 'Target Vs Actual'}">
+                         (Total Sales)
+                    </aura:if>
+                    Report
+                </b>
+            </h2>
+            <br/>
+
+            <aura:if isTrue="{!$Browser.formFactor == 'DESKTOP'}">
+                <div class="slds-form-element__control"> 
+                    
+                    <lightning:select class="slds-float_left slds-inputselect-size slds-form-element__label" value="{!v.ReportType}" label="Select Report Type" onchange="{!c.newInput}">       
+                        <option value="">Master</option>
+                        <option value="Lead">Lead</option>
+                        <option value="Visit">Visit</option>
+                        <option value="Order">Order</option>
+                        <option value="Attendence">Attendence</option>
+                        <aura:if isTrue="{!OR(v.ProfileName == 'Admin',OR(v.ProfileName == 'System Administrator',v.ProfileName == 'Director'))}">
+                            <option value="Degrowing Distributors">Degrowing Distributors</option>
+                            <option value="Top Performers">Top Performers</option>
+                        </aura:if>
+                            <option value="Target Vs Actual">Target Vs Actual (Total Sales)</option>
+                       
+                    </lightning:select>
+                    
+                    <aura:if isTrue="{!v.ReportType != 'Target Vs Actual'}">
+                        
+                        <aura:if isTrue="{!AND(v.ReportType != 'Degrowing Distributors',v.ReportType != 'Top Performers')}">  
+                            <lightning:select class="slds-float_left slds-inputselect-size slds-form-element__label" value="{!v.users.Ids}" label="Select  Executive" onchange="{!c.newInput}">       
+                                <option value="">All Executive</option> 
+                                <aura:iteration items="{!v.users}" var="s">
+                                    <option value="{!s.Ids}">{!s.userName}</option>
+                                </aura:iteration> 
+                            </lightning:select>
+                        </aura:if>
+                        
+                        <lightning:input type="date" required ="true"  class="slds-float_left slds-inputselect-size slds-form-element__label ft-date-picker" label="{!IF(OR(v.ReportType == 'Degrowing Distributors',v.ReportType == 'Top Performers'),'Select From Date (Range-A)','Select From Date')}" aura:id="startDateInput" value="{!v.startDate}" onchange="{!c.newInput}" />
+                        
+                        <lightning:input type="date" required ="true" class="slds-float_left slds-inputselect-size slds-form-element__label ft-date-picker" label="{!IF(OR(v.ReportType == 'Degrowing Distributors',v.ReportType == 'Top Performers'),'Select To Date (Range-A)','Select To Date')}" aura:id="endDateInput" value="{!v.endDate}" onchange="{!c.newInputEnd}" min="{!v.startDate}"  />
+                        
+                        <aura:if isTrue="{!OR(v.ReportType == 'Degrowing Distributors',v.ReportType == 'Top Performers')}">  
+                            <lightning:input type="date" required ="true"     style="padding-left: 30px;"  class="slds-float_left slds-inputselect-size slds-form-element__label ft-date-picker" label="Select From Date (Range-B)" aura:id="startDateInput" value="{!v.startDate2}" onchange="{!c.newInputstart2}" />
+                            
+                            <lightning:input type="date" required ="true" class="slds-float_left slds-inputselect-size slds-form-element__label ft-date-picker" label="Select To Date (Range-B)" aura:id="endDateInput" value="{!v.endDate2}" onchange="{!c.newInputEnd}" min="{!v.startDate2}"  />
+                        </aura:if>
+                        
+                        <aura:set attribute="else">
+                            <lightning:select class="slds-float_left slds-inputselect-size slds-form-element__label" value="{!v.selPeriod}" required="true" label = 'Select Period' onchange="{!c.newInputEnd}">
+                                <option value="">choose one...</option>
+                                <aura:iteration items="{!v.periods}" var="item">
+                                    <option value="{!item.Id}" selected="{!item.Id==v.selPeriod}">{!item.Name}</option>
+                                </aura:iteration>
+                            </lightning:select>
+                            <lightning:select class="slds-float_left slds-inputselect-size slds-form-element__label" value="{!v.users.Ids}" label="Select  Executive" onchange="{!c.newInput}">       
+                                <option value="">All Executive</option> 
+                                <aura:iteration items="{!v.users}" var="s">
+                                        <aura:if isTrue="{!OR(s.ProfileName=='Regional Sales Manager',s.ProfileName=='Zonal Sales Manager')}">  
+                                  
+                                    <option value="{!s.Ids}">{!s.userName}</option>
+                                    </aura:if>
+                                </aura:iteration> 
+                            </lightning:select>
+                        </aura:set>
+                    </aura:if>
+                    
+                    <div style="padding-top:26px;">
+                        <aura:if isTrue="{!v.contnt}">  
+                            <button class="slds-button slds-button_neutral" onclick="{!c.getData}">Search</button>
+                            
+                            <aura:set attribute="else">
+                                <button class="slds-button slds-button_brand" title="Brand action" onclick="{!c.abc}" > Export</button>
+                            </aura:set>
+                        </aura:if> 
+                    </div>
+                </div>
+            </aura:if>
+            <aura:if isTrue="{!$Browser.formFactor != 'DESKTOP'}">
+                <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small"> 
+                    
+                    <div class="slds-size_1-of-1 slds-p-horizontal_x-small">
+                        <lightning:select  value="{!v.ReportType}" label="Select Report Type" onchange="{!c.newInput}">       
+                            <option value="">Master</option>
+                            <option value="Lead">Lead</option>
+                            <option value="Visit">Visit</option>
+                            <option value="Order">Order</option>
+                            <option value="Attendence">Attendence</option>
+                            <aura:if isTrue="{!OR(v.ProfileName == 'Admin',OR(v.ProfileName == 'System Administrator',v.ProfileName == 'Director'))}">
+                                <option value="Degrowing Distributors">Degrowing Distributors</option>
+                                <option value="Top Performers">Top Performers</option>
+                                
+                            </aura:if>
+                            <aura:if isTrue="{!AND(v.ProfileName != 'Area Sales Manager',v.ProfileName != 'Area Sales Officer')}">
+                                <option value="Target Vs Actual">Target Vs Actual (Total Sales)</option>
+                            </aura:if>
+                        </lightning:select>
+                        
+                    </div>
+                    <aura:if isTrue="{!v.ReportType != 'Target Vs Actual'}">
+                        
+                        <aura:if isTrue="{!AND(v.ReportType != 'Degrowing Distributors',v.ReportType != 'Top Performers')}">  
+                            <div class="slds-size_1-of-1 slds-p-horizontal_x-small">
+                                <lightning:select value="{!v.users.Ids}" label="Select Executive" onchange="{!c.newInput}">       
+                                    <option value="">All Executive</option> 
+                                    <aura:iteration items="{!v.users}" var="s">
+                                        <option value="{!s.Ids}">{!s.userName}</option>
+                                    </aura:iteration> 
+                                </lightning:select>
+                            </div>
+                        </aura:if>
+                        
+                        <div class="slds-size_1-of-1 slds-p-horizontal_x-small">
+                            <lightning:input type="date" style="padding-top:20px;" required ="true" label="{!IF(OR(v.ReportType == 'Degrowing Distributors',v.ReportType == 'Top Performers'),'Select From Date (Range-A)','Select From Date')}" aura:id="startDateInput" value="{!v.startDate}" onchange="{!c.newInput}" />
+                        </div>
+                        <div class="slds-size_1-of-1 slds-p-horizontal_x-small">
+                            <lightning:input type="date" required ="true" label="{!IF(OR(v.ReportType == 'Degrowing Distributors',v.ReportType == 'Top Performers'),'Select To Date (Range-A)','Select To Date')}" aura:id="endDateInput" value="{!v.endDate}" onchange="{!c.newInput}" min="{!v.startDate}"  />
+                        </div>
+                        
+                        <aura:if isTrue="{!OR(v.ReportType == 'Degrowing Distributors',v.ReportType == 'Top Performers')}">  
+                            <div class="slds-size_1-of-1 slds-p-horizontal_x-small">
+                                <lightning:input type="date" required ="true"       label="Select From Date (Range-B)" aura:id="startDateInput" value="{!v.startDate2}" onchange="{!c.newInputstart2}" />
+                            </div>
+                            <div class="slds-size_1-of-1 slds-p-horizontal_x-small">
+                                <lightning:input type="date" required ="true"  label="Select To Date (Range-B)" aura:id="endDateInput" value="{!v.endDate2}" onchange="{!c.newInputEnd}" min="{!v.startDate2}"  />
+                            </div>
+                        </aura:if>
+                        
+                        <aura:set attribute="else">
+                            <div class="slds-size_1-of-1 slds-p-horizontal_x-small">
+                                <lightning:select  value="{!v.selPeriod}" required="true" label = 'Select Period' onchange="{!c.newInputEnd}">
+                                    <option value="">choose one...</option>
+                                    <aura:iteration items="{!v.periods}" var="item">
+                                        <option value="{!item.Id}" selected="{!item.Id==v.selPeriod}">{!item.Name}</option>
+                                    </aura:iteration>
+                                </lightning:select>
+                            </div>
+                            <div class="slds-size_1-of-1 slds-p-horizontal_x-small">
+                                <lightning:select value="{!v.users.Ids}" label="Select  Executive" onchange="{!c.newInput}">       
+                                    <option value="">All Executive</option> 
+                                    <aura:iteration items="{!v.users}" var="s">
+                                        <aura:if isTrue="{!OR(s.ProfileName=='Regional Sales Manager',s.ProfileName=='Zonal Sales Manager')}">  
+                                            
+                                            <option value="{!s.Ids}">{!s.userName}</option>
+                                        </aura:if>
+                                    </aura:iteration> 
+                                </lightning:select>
+                            </div>
+                        </aura:set>
+                    </aura:if>
+                    
+                    
+                    <div class="slds-size_1-of-1 slds-p-horizontal_x-small" style="padding-top:28px; text-align:center;">
+                        <aura:if isTrue="{!v.contnt}">  
+                            <button class="slds-button slds-button_neutral" onclick="{!c.getData}">Search</button>
+                            
+                          <!--  <aura:set attribute="else">
+                                <button class="slds-button slds-button_brand" title="Brand action" onclick="{!c.abc}" > Export</button>
+                            </aura:set>-->
+                        </aura:if> 
+                    </div>
+                    
+                </div>
+            </aura:if>
+            
+            <div><br/></div>
+            
+            <aura:if isTrue="{! !v.contnt}">
+                <div class="TableCss">
+                    <lightning:datatable aura:id="approvalRecordsTableId"
+                                         columns="{! v.columns}"
+                                         data="{! v.data}"
+                                         keyField="workItemId"
+                                         wrapText="true"
+                                         selectableRows="false"
+                                         hideCheckboxColumn="true"
+                                         showRowNumberColumn="true"
+                                         rowAttributes="{ 
+                                                        class: { fieldName: 'cssClass' }
+                                                        }"></lightning:datatable>
+                </div>
+                <aura:if isTrue="{!!v.NoData}">
+                <!--<aura:if isTrue="{!AND(v.ReportType == 'Target Vs Actual', v.users.Ids != '')}">
+                    <div aura:id="footerPanel" class=" slds-form slds-grid slds-wrap slds-page-header" role="banner">
+                        <h2 class="slds-size_1-of-4 slds-page-header__title" style="text-align:center; font-size:12px">RSM/ZSM Name: {!v.SelectedUserName}</h2>
+                        <h2 class="slds-size_1-of-4 slds-page-header__title" style="text-align:center; font-size:12px">Total Target: {!v.TotalTarget}</h2>
+                        <h2 class="slds-size_1-of-4 slds-page-header__title" style="text-align:center; font-size:12px">Total Actual: {!v.TotalActual}</h2>
+                        <h2 class="slds-size_1-of-4 slds-page-header__title" style="text-align:center; font-size:12px">
+                            Total Achieved Percentage: {!v.achievedPercentage}%
+                        </h2>
+                    </div>
+                </aura:if>-->
+                </aura:if>
+            </aura:if>
+            <aura:if isTrue="{!v.NoData}">
+                <lightning:card>
+                    <div class="slds-size_1-of-1 slds-text-align_center" style="font-size: var(--lwc-fontSize9, 1.75rem);font-weight: 700;color: darkgrey;">
+                        Oops! No Data Found....
+                    </div>
+                </lightning:card>
+            </aura:if>
+            
+            <aura:if isTrue="{!v.Spinner}">
+                <div aura:id="spinnerId" class="slds-spinner_container">
+                    <div class="slds-spinner--brand  slds-spinner slds-spinner--small slds-is-relative" role="alert">
+                        <span class="slds-assistive-text">Loading</span>
+                        <div class="slds-spinner__dot-a"></div>
+                        <div class="slds-spinner__dot-b"></div>
+                    </div>
+                </div>
+            </aura:if>
+            
+        </div>
+    </div>
+    
+</aura:component>

@@ -1,0 +1,44 @@
+<apex:page controller="QrcoebulkpdfController" 
+           renderAs="pdf" 
+           standardStylesheets="false" 
+           applyBodyTag="false" 
+           applyHtmlTag="false" 
+           showHeader="false" 
+           lightningStylesheets="false" 
+           docType="html-5.0">     
+
+    <html>
+        <head>
+            <style type="text/css"> 
+                @page {
+                    size: 5.5cm 4.5cm; 
+                    margin: 0.5cm;
+                }
+            </style>
+        </head>
+        <body>
+            <apex:repeat value="{!qrList}" var="qr">
+                <apex:outputPanel >
+                    <div style="{!IF(qr.Id != lastQRId, 'page-break-after:always;', '')}">
+                        <div style="font-family:Arial Unicode MS; font-size:8px; border:1px solid black; text-align:center; width:4cm; height:3cm;">
+                            <span>
+                                <apex:outputText rendered="{!qr.Name != null}">{!qr.Name}</apex:outputText><br/>
+                                <apex:outputField value="{!qr.QR_Code__c}"/>
+                            </span><br/>
+                                              <span style="float:center; font-family:Arial Unicode MS; font-size:8px;">
+                        <!-- Assigned status -->
+                        <apex:outputText rendered="{!qr.Assigned__c == true}">
+                            <b>Status: Assigned</b>
+                        </apex:outputText>
+                        <apex:outputText rendered="{!qr.Assigned__c == false}">
+                            <b>Status: Unassigned</b>
+                        </apex:outputText><br/>
+
+                    </span>
+                        </div>
+                    </div>
+                </apex:outputPanel>
+            </apex:repeat>
+        </body>
+    </html>
+</apex:page>

@@ -1,0 +1,46 @@
+.slds-path__nav .colorItem1:before, .slds-path__nav .colorItem1:after {
+    background: rgb(204, 204, 255) !important;
+}
+.slds-path__nav .colorItem1 {
+    background: rgb(204, 204, 255) !important;
+}
+.slds-path__nav .colorItem2:before, .slds-path__nav .colorItem2:after {
+    background: #dad476 !important;
+}
+.slds-path__nav .colorItem2 {
+    background: #dad476 !important;
+}
+.slds-path__nav .colorItem3:before, .slds-path__nav .colorItem3:after {
+    background: #c77d68 !important;
+}
+.slds-path__nav .colorItem3 {
+    background: #c77d68 !important;
+}
+.slds-path__nav .colorItem4:before, .slds-path__nav .colorItem4:after {
+    background: #9e8ee8 !important;
+}
+.slds-path__nav .colorItem4 {
+    background: #9e8ee8 !important;
+}
+.slds-path__nav .colorItem5:before, .slds-path__nav .colorItem5:after {
+    background: #de7990 !important;
+}
+.slds-path__nav .colorItem5 {
+    background: #de7990 !important;
+}
+.autoScroll{
+    overflow-x: auto;
+}
+.slds-path_rating{
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+.areaRefresh{
+    margin-left: 1rem;
+}
+.container{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 5px;
+}

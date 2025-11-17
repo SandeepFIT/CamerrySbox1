@@ -1,0 +1,145 @@
+<aura:component controller="NewFeezersController" implements="force:appHostable,force:hasSObjectName,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickActionWithoutHeader,force:appHostable" access="global" >
+    
+    <aura:attribute name="isModalOpen" type="boolean" default="true"/>
+    <aura:attribute name="Saving" type="Boolean" default="false" />
+    <aura:attribute name="recordId" type="string" />
+    <aura:attribute name="fileUploadInComp" type="boolean" default="false"/>
+    <aura:attribute name="sObjectName" type="String" />
+    <aura:attribute name="FreezerRecordId" type="string" />
+    <aura:attribute name="Freezer" type="object"  default="{}"/>
+    
+    <aura:html tag="style">
+        .requiredDot::before {
+        content: "*";
+        color: red;
+        margin-left: 2px;
+        }
+        .slds-modal__container{ 
+        max-width: 60rem !important;
+        width:75% !important;
+        max-height: 100% !important;
+        } 
+        
+        
+        .cuf-content {
+        padding: 0 0rem !important;
+        }
+        .slds-p-around--medium {
+        padding: 0rem !important;
+        }
+        .slds-modal__content{
+        height:unset !important;
+        max-height:unset !important;
+        }
+        .closeIcon{
+        display:none;
+        }
+        .slds-col{
+        margin-left:5px;
+        }
+        .slds-modal__footer {
+        text-align: center; /* Center the buttons */
+        justify-content: center; /* Center button alignment */
+        display: flex;
+        }
+        
+        @media screen and (max-width: 768px) {
+        .slds-modal__container {
+        max-width: 75rem !important;
+        width: 100% !important;
+        position: relative;
+        max-height: 100% !important;
+        left: 0 !important;
+        margin: 0 !important; /* Remove margin */
+        padding: 0 !important; /* Remove padding */
+        }
+        .cuf-content {
+        padding: 0 0rem !important;
+        }
+        .slds-p-around--medium {
+        padding: 0rem !important;
+        }
+        .slds-modal__content {
+        height: 100% !important;
+        max-height: 100% !important;
+        padding: 0.5rem; /* Add a small padding for content */
+        }
+        .closeIcon {
+        display: none;
+        }
+        .slds-col {
+        margin-left: 5px;
+        }
+        .slds-modal__footer {
+        text-align: center; /* Center the buttons */
+        justify-content: center; /* Center button alignment */
+        display: flex;
+        }
+        .slds-modal__header {
+        text-align: center; /* Center the header text */
+        }
+        }
+    </aura:html>
+    
+    <div >
+        <aura:if isTrue="{!v.isModalOpen}">
+            <lightning:recordEditForm objectApiName="Freezer__c"  onsuccess="{!c.handleSuccess}" onerror="{!c.handleError}" >
+                
+                <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+                    <div class="{!($Browser.isPhone) ? 'slds-card':'slds-modal__container'}" >
+                        <!-- Modal/Popup Box Header Starts here-->
+                        <header class="slds-modal__header">
+                            <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">New Freezer</h2>
+                        </header>
+                        <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                            <div class="slds-section slds-is-open" >
+                                <div class="slds-grid">
+                                    <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-col slds-size_1-of-2' : 'slds-col slds-size_1-of-2'}">
+                                        <label class="slds-form-element__label requiredDot" for="form-element-01">Serial Number</label>
+                                        <lightning:inputField  variant="label-hidden"  aura:id="BrandName" fieldName="Name"  disabled="{!v.fileUploadInComp}" required="true"/> 
+                                        <label class="slds-form-element__label" for="form-element-01">Freezer Status</label>
+                                        <lightning:inputField  variant="label-hidden"  aura:id="BrandName"  fieldName="Freezer_status__c" disabled="{!v.fileUploadInComp}"/>
+                                        <aura:if isTrue="{!(v.sObjectName=='Account')}">
+                                        <label class="slds-form-element__label" for="form-element-01">Customer Name</label>
+                                        <lightning:inputField  variant="label-hidden"  aura:id="BrandName" fieldName="Customer__c" value ="{!v.recordId}" disabled="true"/>
+                                            <aura:set attribute="else">
+                                                <label class="slds-form-element__label" for="form-element-01">Lead Name</label>
+                                                <lightning:inputField  variant="label-hidden"  aura:id="BrandName" fieldName="Lead__c" value ="{!v.recordId}" disabled="true"/>
+                                            </aura:set>
+                                        </aura:if>
+                                        
+                                    </div>
+                                    <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-col slds-size_1-of-2' : 'slds-col slds-size_1-of-2'}" style="padding-right:8px">
+                                             <label class="slds-form-element__label" for="form-element-01">Capacity</label>
+                                        <lightning:inputField  variant="label-hidden"  aura:id="BrandName" fieldName="Capacity__c" disabled="{!v.fileUploadInComp}"/>
+                            
+                                        <label class="slds-form-element__label" for="form-element-01">Freezer Brand Name</label>
+                                        <lightning:inputField  variant="label-hidden"  aura:id="BrandName"  fieldName="Freezer_Brand_Name__c" disabled="{!v.fileUploadInComp}"/>
+                                        
+                                        <aura:if isTrue="{!v.fileUploadInComp}">
+                                            <c:photoUploadComponent1 recordId="{!v.FreezerRecordId}" />
+                                        </aura:if>
+                                    </div>
+                                    
+                                    
+                                </div>
+                            </div>
+                          
+                         
+                        </div>
+                        <footer class="slds-modal__footer">
+                            <aura:if isTrue="{!v.fileUploadInComp}">
+                                <lightning:button variant="brand" label="Done" title="Brand action" onclick="{!c.Done}" />
+                                <aura:set attribute="else">
+                                    <lightning:button variant="brand" label="Cancel" title="Cancel" onclick="{!c.Cancel}"/>
+                                    <lightning:button variant="brand"  type="submit" label="Save" disabled="{!v.fileUploadInComp}"/>
+                                </aura:set>
+                            </aura:if>
+                        </footer>
+                    </div>
+                </section>
+            </lightning:recordEditForm>
+        </aura:if>
+    </div>
+    
+</aura:component>

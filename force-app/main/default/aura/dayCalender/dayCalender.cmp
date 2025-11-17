@@ -1,0 +1,226 @@
+<aura:component controller="calnderController"
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickAction" access="global" >
+    <aura:attribute name="dayVisits" type="object[]" default="[]"/>
+    <aura:attribute name="selectedDate" type="date" default="2023-07-04"/>
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="beatId" type="String" />
+    <aura:attribute name="approvalStatus" type="String" />
+    <aura:attribute name="showCalender" type="boolean" default="true"/>
+    <aura:attribute name="GoToPrevious" type="boolean" default="false"/>
+    <aura:attribute name="RemovalDel" type="boolean" default="false"/>
+    <aura:attribute name="swapToDayId" type="String" default=""/>
+    <aura:attribute name="swapToDateList" type="object[]" default="[]"/>
+    <aura:attribute name="showSwapDays" type="boolean" default="false"/>
+    <aura:attribute name="spinner" type="boolean" default="false" />
+    <aura:attribute name="swapFromDayRecord" type="object" default="{}"/>
+    <aura:attribute name="swapToDayRecord" type="object" default="{}"/>
+    <aura:attribute name="swapTovisits" type="object[]" default="[]"/> 
+    <aura:attribute name="showMarkMissed" type="boolean" default="false"/>
+    <aura:attribute name="swapAccess" type="String" default=""/>
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler>
+    
+    <aura:if isTrue="{!v.showCalender}">
+        <div class="slds-scrollable_y">
+            <div class="slds-page-header">
+                <div class="slds-media__body slds-align-middle">
+                    <div class="slds-grid slds-wrap">
+                        <aura:if isTrue="{!$Browser.formFactor=='DESKTOP'}">
+                            <!-- Selected Date -->
+                            <div class="slds-size_1-of-2">
+                                <lightning:input type="date" name="input2" label="Selected Date" 
+                                                 value="{!v.selectedDate}" onchange="{!c.changeDate}" />
+                            </div>
+                            
+                            <!-- Buttons Section -->
+                            <div class="slds-size_1-of-2 slds-text-align_right" style="padding-top:22px">
+                                <div class="slds-button-group" role="group">
+                                    <!-- Back Button -->
+                                    <lightning:buttonIcon iconName="utility:back" variant="brand" 
+                                                          onclick="{! c.goToPreviousPage }" alternativeText="Previous Page" title="Previous Page" />
+                                    <aura:if isTrue="{!v.RemovalDel}">
+                                        <!-- Swap Day -->
+                                        <button class="slds-button slds-button_brand" onclick="{!c.showSwapDays}" style="margin-left:5px;">
+                                            Swap Day
+                                        </button>
+                                        <aura:if isTrue="{!v.dayVisits.length >0 }">
+                                            <!-- Mark Missed Visits -->
+                                            <button class="slds-button slds-button_brand" onclick="{!c.showMarkMissed}" style="margin-left:5px;">
+                                                Mark Missed Visits
+                                            </button>
+                                        </aura:if>
+                                    </aura:if>
+                                </div>
+                            </div>
+                        </aura:if>
+                        <aura:if isTrue="{!$Browser.formFactor !='DESKTOP'}">
+                            <!-- Selected Date -->
+                            <div class="slds-size_1-of-2">
+                                <lightning:input type="date" name="input2" label="Selected Date" 
+                                                 value="{!v.selectedDate}" onchange="{!c.changeDate}" />
+                            </div>
+                            <!-- Back Button -->
+                            <div class="slds-size_1-of-2" style="padding-top:28px">
+                                <div class="slds-float_right" >
+                                    <lightning:buttonIcon iconName="utility:back" variant="brand" 
+                                                          onclick="{! c.goToPreviousPage }" alternativeText="Previous Page" title="Previous Page" />
+                                </div>
+                            </div>
+                            <aura:if isTrue="{!v.RemovalDel}">
+                                <aura:if isTrue="{!v.dayVisits.length >0 }">
+                                    <!-- Mark Missed Visits -->
+                                    <div class="slds-size_1-of-2"  style="padding-top:10px">
+                                        <button class="slds-button slds-button_neutral" onclick="{!c.showMarkMissed}" >
+                                            Mark Missed Visits
+                                        </button>
+                                    </div>
+                                </aura:if>
+                                <!-- Swap Day-->
+                                <div class="slds-size_1-of-2" style="padding-top:10px">
+                                    <div class="slds-float_right" >
+                                        <!-- Swap Day -->
+                                        <button class="slds-button slds-button_brand" onclick="{!c.showSwapDays}" >
+                                            Swap Day
+                                        </button>
+                                    </div>
+                                </div>
+                            </aura:if>
+                        </aura:if>
+                    </div>
+                </div>
+            </div>
+            <aura:if isTrue="{!v.spinner}">
+                <lightning:spinner variant="brand" size="medium"/>
+            </aura:if>
+            <div class="slds-page-body  slds-lookup_list slds-theme_default">
+                <ul class="" role="listbox">
+                    <div class="slds-grid slds-wrap"> 
+                        <aura:iteration items="{!v.dayVisits}" var="vis" indexVar="index">
+                            <div  class="slds-size_1-of-1 slds-box ">
+                                <span  class="slds-lookup__item-action slds-media slds-media-center" role="option">
+                                    <div class="slds-media__body">
+                                        <div class="slds-input-has-icon slds-input-has-icon-right">
+                                            <div class="slds-lookup__result-text" >
+                                                <a data-id="{!vis.Id}" onclick = "{!c.deleteAction}">
+                                                    <div class="slds-float_right">
+                                                        <aura:if isTrue="{!v.RemovalDel}">
+                                                      
+                                                                <lightning:buttonIcon variant="bare" iconName="utility:delete" alternativeText="Delete" class="slds-button_icon-small slds-button_icon-inverse"
+                                                                                      size="medium" value="{!vis.Id}" />
+                                                          
+                                                        </aura:if>
+                                                    </div>
+                                                </a>
+                                                <a role="option" data-record="{!index}" data-id="{!vis.Id}" onclick = "{!c.gotToRecord}">
+                                                    <lightning:icon iconName="standard:account" size="xx-small"/>&nbsp; {!vis.Customer_Name__c}<br/>
+                                                    <lightning:icon iconName="utility:date_time" size="xx-small"/>&nbsp; Scheduled time : <ui:outputDateTime aura:id="oDateTime" value="{!vis.Planned_Start_Time__c}"  /> <br/>
+                                                    <lightning:icon iconName="utility:stage" size="xx-small"/>&nbsp; Visit For : {!vis.Visit_for__c}<br/>
+                                                    <lightning:icon iconName="utility:stage" size="xx-small"/>&nbsp; Status : {!vis.Status__c}<br/>
+                                                    <lightning:icon iconName="utility:stage" size="xx-small"/>&nbsp; Approval Status : {!vis.Approval_StatusFor__c}<br/>
+                                                    <lightning:icon iconName="utility:stage" size="xx-small"/>&nbsp; City : {!vis.Customer_City__c}
+                                                </a> 
+                                            </div>
+                                        </div>
+                                    </div>
+                                </span>
+                            </div>
+                        </aura:iteration>
+                    </div>
+                    
+                </ul>
+            </div>
+            
+            <aura:if isTrue="{!v.showSwapDays}">
+                <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-modal_small slds-fade-in-open">
+                    <div class="slds-modal__container">
+                        <!-- Header -->
+                        <header class="slds-modal__header slds-theme_warning">
+                            <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                                    title="Close" onclick="{!c.cancelSwapDays}">
+                                <lightning:icon iconName="utility:close" alternativeText="Close" size="small"/>
+                                <span class="slds-assistive-text">Close</span>
+                            </button>
+                            <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">Swap Day</h2>
+                        </header>
+                        
+                        <!-- Body -->
+                        <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                            <div class="slds-grid slds-wrap slds-gutters slds-grid_vertical">
+                                <!-- Swap From Date -->
+                                <div class="slds-size_1-of-1 slds-p-around_x-small">
+                                    <lightning:input type="date" label="Swap From Date" value="{!v.selectedDate}" onchange="{!c.handleDateChange}" disabled="true"/>
+                                </div>
+                                <!-- Swap To Date -->
+                                <div class="slds-size_1-of-1 slds-p-around_x-small" >
+                                    <lightning:select value="{!v.swapToDayId}" label="Swap To Date"  onchange="{!c.getSwapToVisits}" disabled="{!v.spinner}">       
+                                        <option value="">Choose one... </option> 
+                                        <aura:iteration items="{!v.swapToDateList}" var="s">
+                                            <aura:if isTrue="{!(s.Date__c != v.selectedDate) }">
+                                                
+                                                <option value="{!s.Id}">{!s.Date_Fomatted__c}</option>
+                                            </aura:if>
+                                        </aura:iteration> 
+                                    </lightning:select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Footer -->
+                        <footer class="slds-modal__footer">
+                            <button class="slds-button slds-button_neutral" onclick="{!c.cancelSwapDays}" disabled="{!v.spinner}">Cancel</button>
+                            <button class="slds-button slds-button_brand" onclick="{!c.saveSwapDays}" disabled="{!OR(v.spinner,OR(v.swapToDayId =='',v.swapToDayId == undefined))}">Save</button>
+                        </footer>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open"></div>
+            </aura:if>
+            
+            <aura:if isTrue="{!v.showMarkMissed}">
+                <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-modal_small slds-fade-in-open">
+                    <div class="slds-modal__container">
+                        <!-- Header -->
+                        <header class="slds-modal__header slds-theme_warning">
+                            <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                                    title="Close" onclick="{!c.cancelSwapDays}">
+                                <lightning:icon iconName="utility:close" alternativeText="Close" size="small"/>
+                                <span class="slds-assistive-text">Close</span>
+                            </button>
+                            <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">Mark Missed Visits</h2>
+                        </header>
+                        
+                        <!-- Body -->
+                        <div class="slds-modal__content slds-p-around_large slds-text-align--center" id="modal-content-id-1">
+                            You are about to mark these visits as missed. Are you sure you want to proceed?
+                        </div>
+                        
+                        <!-- Footer -->
+                        <footer class="slds-modal__footer">
+                            <button class="slds-button slds-button_neutral" onclick="{!c.cancelSwapDays}" disabled="{!v.spinner}">Cancel</button>
+                            <button class="slds-button slds-button_brand" onclick="{!c.saveVisitsAsMissed}" disabled="{!v.spinner}">Save</button>
+                        </footer>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open"></div>
+                
+            </aura:if>
+
+            <section aria-describedby="dialog-body-id-15" aria-label="My Favourites" class=" slds-nubbin_bottom-left slds-dynamic-menu" role="dialog" style="position:absolute;right:-0.5rem;bottom:48px">
+                <div class=" slds-p-horizontal_none" id="dialog-body-id-15">
+                    <div class="slds-media">
+                        <div class="slds-media__body">
+                            <div class="slds-media__figure">
+                                <!--    <lightning:icon size="large" iconName="utility:add"/>-->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section> 
+            
+        </div>
+    </aura:if>
+    <aura:if isTrue="{!v.GoToPrevious}">
+        <div style="background-color:white">
+            <c:Calender/>
+        </div>
+    </aura:if>
+</aura:component>

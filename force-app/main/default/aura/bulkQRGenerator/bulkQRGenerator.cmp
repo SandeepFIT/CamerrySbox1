@@ -1,0 +1,34 @@
+<aura:component controller="QRCodeBulkInsertController"
+                implements="lightning:isUrlAddressable,force:appHostable"
+                access="global">
+    
+    <aura:attribute name="lastAutoNumber" type="Integer" />
+    <aura:attribute name="recordCount" type="Integer" default="1" />
+    <aura:attribute name="endNumber" type="Integer" />
+    <aura:attribute name="showModal" type="Boolean" default="true"/>
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <aura:if isTrue="{!v.showModal}">
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-modal__title">Bulk QR Code Creator</h2>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_medium">
+                    <lightning:input label="Enter number of records to create" type="number"
+                                     value="{!v.recordCount}" onchange="{!c.calculateEndNumber}" />
+                    <lightning:input label="Start" value="{!v.lastAutoNumber}" disabled="true" />
+                    <lightning:input label="End" value="{!v.endNumber}" disabled="true" />
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning:button label="Cancel" onclick="{!c.closeModal}" />
+                    <lightning:button label="Create Records" variant="brand" onclick="{!c.insertRecords}" />
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+</aura:component>

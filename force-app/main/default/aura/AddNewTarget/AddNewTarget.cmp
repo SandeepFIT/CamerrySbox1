@@ -1,0 +1,132 @@
+<aura:component controller="AddNewTargetCtrl" implements="flexiPage:availableForAllPageTypes,force:appHostable">
+    <aura:attribute name="opli" type="List" />
+    <aura:attribute name="tItems" type="List" />
+    <aura:attribute name="clone" type="List" />
+    <aura:attribute name="cloneVar" type="Boolean" default="false" />
+    <aura:attribute name="noPeriodValue" type="Boolean" default="false" />
+    <aura:attribute name="periods" type="String[]"/>
+    <aura:attribute name="selPeriod" type="String"/>
+    <aura:attribute name="Targetperiods" type="String[]"/>
+    <aura:attribute name="clonePeriod" type="String"/>
+    <aura:attribute name="currentUser" type="Object"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"></aura:handler>
+    
+    <lightning:card title="Add New Targets" >
+        
+        <aura:set attribute="actions">
+            <aura:if isTrue="{!v.selPeriod != ''}"> 
+                <lightning:button label="Create" variant="success" onclick="{!c.save}" />
+                <lightning:button label="Cancel" variant="brand" onclick="{!c.cancel}" />
+            </aura:if>    </aura:set>
+        
+        <div class="slds-page-body">
+            <div class="slds-has-flexi-truncate">
+                <div class="slds-grid  slds-wrap slds-grid_pull-padded-xx-small slds-m-bottom--medium">
+                    
+                    <div class="slds-size_1-of-5 slds-p-horizontal_x-small" >
+                        <legend class="slds-form-element__legend slds-form-element__label"  >Select Period</legend>
+                        <lightning:select value="{!v.selPeriod}" required="true"  onchange="{!c.periodHandler}" >
+                            <option value="">choose one...</option>
+                            <aura:iteration items="{!v.periods}" var="item">
+                                <option value="{!item.Id}">{!item.Name}</option>
+                            </aura:iteration>
+                        </lightning:select>
+                    </div>
+                    
+                    <div class="slds-size_1-of-5 slds-p-horizontal_x-small">
+                        <legend class="slds-form-element__legend slds-form-element__label">Executive</legend>
+                        <lightning:input type="text" name="input3"  value="{!v.currentUser.Name}" disabled="true" />
+                    </div>
+                    <!--
+                    <aura:if isTrue="{!and(v.selPeriod != '',v.noPeriodValue)}">      
+                        <div class="slds-size_1-of-5 slds-p-horizontal_x-small" style="float: right;">
+                            <legend class="slds-form-element__legend slds-form-element__label"  >Clone From </legend>
+                            <lightning:select value="{!v.clonePeriod}" onchange="{!c.cloneHandler}">
+                                <option value="">choose one...</option>
+                                <aura:iteration items="{!v.Targetperiods}" var="item">
+                                    <option value="{!item.Id}">{!item.Name}</option>
+                                </aura:iteration>
+                            </lightning:select>
+                        </div>
+                    </aura:if> -->
+                </div>
+                
+            </div>
+            
+        </div>
+        <aura:if isTrue="{!v.selPeriod != ''}">   
+            <aura:if isTrue="{!!v.cloneVar}">
+                <div class="slds-card__body slds-card__body_inner slds-p-around_medium slds-scrollable_x">
+                    <table class="slds-table slds-table_bordered slds-max-medium-table_stacked-horizontal slds-table_col-bordered">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th scope="col"><div class="slds-truncate" title=" ">Target Logic</div></th>
+                                <th scope="col"><div class="slds-truncate" title=" ">Target </div></th>
+                                
+                                <!--    <th scope="col"><div class="slds-truncate" title=" ">Action</div></th>-->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <aura:iteration items="{!v.opli}" var="li" indexVar="index" >
+                                <tr>
+                                    <td data-label="Logic"  data-record="{!index}">
+                                        <div class="slds-truncate" title="{!li.Logic_Name__c}">{!li.Logic_Name__c}</div>
+                                    </td>
+                                    <td data-label="Target"  data-record="{!index}">
+                                        <lightning:input type="number" name="input2"  value="{!li.Target_Value__c}" />
+                                        
+                                    </td>
+                                    
+                                
+                                </tr>
+                            </aura:iteration>
+                        </tbody>
+                    </table>
+                </div>
+                
+                
+            </aura:if></aura:if>
+        <aura:if isTrue="{!v.cloneVar }">  
+            <div class="slds-card__body slds-card__body_inner slds-p-around_medium slds-scrollable_x">
+                <table class="slds-table slds-table_bordered slds-max-medium-table_stacked-horizontal slds-table_col-bordered">
+                    <thead>
+                        <tr class="slds-line-height_reset">
+                            <th scope="col"><div class="slds-truncate" title=" ">Target Logic</div></th>
+                            <th scope="col"><div class="slds-truncate" title=" ">Target </div></th>
+                            
+                            <th scope="col"><div class="slds-truncate" title=" ">Action</div></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <aura:iteration items="{!v.clone}" var="lii" indexVar="index1" >
+                            <tr>
+                                <td data-label="Logic"  data-record="{!index1}">
+                                    <div class="slds-truncate" title="{!lii.Logic_Name__c}">{!lii.Logic_Name__c}</div>
+                                </td>
+                                <td data-label="Target"  data-record="{!index1}">
+                                    <lightning:input type="number" name="input2"  value="{!lii.Target_Value__c}" />
+                                    
+                                </td>
+                                
+                                <td data-label="Remove" data-index="{!index1}">
+                                    <div class="slds-truncate" title=""  data-record="{!lii.Logic_Name__c}" data-index="{!index1}">
+                                        <button onclick="{!c.removeNewObject}"  data-index="{!index1}" style=" background-color: #8B0000;
+                                                                                                              color: white;  border: none;
+                                                                                                              padding: 10px 20px; 
+                                                                                                              border-radius: 5px;">Delete</button>
+                                      
+                                    </div> 
+                                </td>
+                            </tr>
+                        </aura:iteration>
+                    </tbody>
+                </table>
+            </div>
+            
+      
+        </aura:if> 
+        
+        
+    </lightning:card>
+    
+</aura:component>

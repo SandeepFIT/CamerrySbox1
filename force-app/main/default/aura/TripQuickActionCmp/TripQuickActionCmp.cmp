@@ -1,0 +1,374 @@
+<aura:component controller="TripQuickActionController"
+               implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickActionWithoutHeader,lightning:actionOverride" access="global">    
+    <!-- Attributes -->
+    <lightning:quickActionAPI aura:id="quickActionAPI"/>
+
+    <aura:attribute name="recordId" type="Id"/>
+    <aura:attribute name="sObjectName" type="String" default="Trip__c"/>
+    <aura:attribute name="record" type="Trip__c"/>
+    <aura:attribute name="vehicleTrips" type="Trip__c[]"/>
+    <aura:attribute name="driverTrips" type="Trip__c[]"/>
+    <aura:attribute name="isLoading" type="Boolean" default="false"/>
+    <aura:attribute name="selectedVehicleId" type="String"/>
+    <aura:attribute name="selectedDriverId" type="String"/>
+    <aura:attribute name="listId" type="string"/>
+    <aura:attribute name="isDriverCompatible" type="Boolean" default="true"/>
+
+    
+    <!-- Handler to load existing trips on component init -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    
+    <aura:html tag="style">
+        .slds-modal__content {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: 100% !important;
+}
+        .cuf-content {
+            padding: 0 0rem !important;
+        }
+        .slds-spinner_container {  
+            z-index: 10000;
+            position: fixed;   
+        }
+        .border {
+            border-style: solid;
+            border-width: 0.5px;
+            border-color: rgba(50, 50, 93, 0.25);
+            border-radius: 5px;
+            box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
+        }
+        .slds-form-element__control {
+            position: relative;
+        }
+        .slds-lookup {
+            position: relative;
+        }
+        .slds-lookup__menu {
+            position: absolute;
+            z-index: 9999;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .trip-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .trip-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+            border-color: #2980B9;
+        }
+        .trip-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .trip-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+        .trip-date-badge {
+            background: #e8f4f8;
+            color: #2980B9;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .trip-info-row {
+            display: flex;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #5a6c7d;
+        }
+        .trip-info-label {
+            font-weight: 500;
+            color: #7f8c8d;
+            min-width: 60px;
+        }
+        .trip-info-value {
+            color: #34495e;
+            font-weight: 500;
+        }
+        .section-header {
+            background: linear-gradient(135deg, #2980B9 0%, #3498db 100%);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(41, 128, 185, 0.3);
+        }
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        .no-trips-message {
+            text-align: center;
+            padding: 24px;
+            color: #95a5a6;
+            font-style: italic;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+        .trips-container {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .trips-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .trips-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .trips-container::-webkit-scrollbar-thumb {
+            background: #2980B9;
+            border-radius: 10px;
+        }
+        .trips-container::-webkit-scrollbar-thumb:hover {
+            background: #21618C;
+        }
+        .info-box {
+            background: #fff9e6;
+            border-left: 4px solid #f39c12;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #7f6c00;
+        }
+        @media only screen and (max-width: 768px) {
+            .trip-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .trip-date-badge {
+                margin-top: 8px;
+            }
+        }
+    </aura:html>
+
+    <!-- Modal Header -->
+    <div class="modal-header slds-modal__header slds-size_1-of-1 slds-page-header">
+        <div class="slds-page-header__row">
+            <div class="slds-page-header__col-title slds-align-middle">
+                <div class="slds-media">
+                    <div class="slds-media__figure">
+                        <lightning:icon size="large" iconName="custom:custom63" style='background-color:#2980B9'/>
+                    </div>
+                    <aura:if isTrue="{!AND(v.recordId != null, v.recordId != undefined)}">  
+                        <div class="slds-media__body slds-align-middle" style='font-size: 20px;'><b>Edit Trip</b></div>
+                        <aura:set attribute="else">
+                            <div class="slds-media__body slds-align-middle" style='font-size: 20px;'><b>New Trip</b></div>
+                        </aura:set>
+                    </aura:if>
+                </div>
+            </div>
+        </div>
+    </div>  
+   
+    <!-- Modal Content -->
+    <div class="slds-modal__content slds-p-around--medium" style="overflow: visible;">
+        <aura:if isTrue="{!v.isLoading}">
+            <div aura:id="spinnerId" class="slds-spinner_container">
+                <div class="slds-spinner--brand slds-spinner slds-spinner--large slds-is-relative" role="alert">
+                    <span class="slds-assistive-text">Loading...</span>
+                    <div class="slds-spinner__dot-a"></div>
+                    <div class="slds-spinner__dot-b"></div>
+                </div>
+            </div>
+        </aura:if>
+
+        <div class="border" style="position: relative; z-index: 1;">
+            <lightning:card class="slds-p-horizontal_x-small groove">
+               <lightning:recordEditForm aura:id="recordEditForm"
+                          objectApiName="{!v.sObjectName}"
+                          recordId="{!v.recordId}"
+                          onsuccess="{!c.handleSuccess}"
+                          onsubmit="{!c.handleSubmit}">
+
+                    
+                    <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small slds-p-around_small">
+                        
+                        <!-- Trip Name (NEW FIELD - MANDATORY) -->
+                        <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-2 slds-p-horizontal_x-small' : 'slds-size_1-of-1 slds-p-horizontal_x-small'}">
+                            <lightning:inputField aura:id="inputField" fieldName="Trip_Name__c" required="true"/>
+                        </div>
+                        <!-- Trip Date -->
+                        <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-2 slds-p-horizontal_x-small' : 'slds-size_1-of-1 slds-p-horizontal_x-small'}">
+                            <lightning:inputField aura:id="inputField" fieldName="Trip_Date__c" required="true"/>
+                        </div>
+                         <!-- Site (NEW FIELD - PICKLIST) -->
+                        <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-2 slds-p-horizontal_x-small' : 'slds-size_1-of-1 slds-p-horizontal_x-small'}">
+                            <lightning:inputField aura:id="inputField" fieldName="Site__c"  required="true"/>
+                        </div>
+                        
+                        <!-- Advance Amount -->
+                        <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-2 slds-p-horizontal_x-small' : 'slds-size_1-of-1 slds-p-horizontal_x-small'}">
+                            <lightning:inputField aura:id="inputField" fieldName="Advance_Amount__c" />
+                        </div>
+                        
+                        <!-- Vehicle Lookup -->
+                        <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-2 slds-p-horizontal_x-small' : 'slds-size_1-of-1 slds-p-horizontal_x-small'}" style="position: relative; z-index: 100;">
+                           <lightning:inputField aura:id="vehicleInputField" 
+                      fieldName="Vehicle_Master__c" 
+                      onchange="{!c.handleVehicleChange}" 
+                      required="true"/>
+                        </div>
+                        
+                        <!-- Driver Lookup -->
+                        <div class="{!$Browser.formFactor=='DESKTOP' ? 'slds-size_1-of-2 slds-p-horizontal_x-small' : 'slds-size_1-of-1 slds-p-horizontal_x-small'}" style="position: relative; z-index: 99;">
+                            <lightning:inputField aura:id="inputField" fieldName="Assigned_To__c" 
+                                                  onchange="{!c.handleDriverChange}"
+                                                  required="true"/>
+                        </div>
+                    </div>
+                </lightning:recordEditForm>
+            </lightning:card>
+        </div>
+        
+        <!-- Trips Information Section -->
+        <aura:if isTrue="{!or(not(empty(v.selectedVehicleId)), not(empty(v.selectedDriverId)))}">
+            <br/>
+            
+            <!-- Info Box -->
+            <aura:if isTrue="{!or(not(empty(v.vehicleTrips)), not(empty(v.driverTrips)))}">
+                <div class="info-box">
+                    <lightning:icon iconName="utility:info" size="xx-small" class="slds-m-right_x-small"/>
+                    <strong>Tip:</strong> Review existing trips below to avoid scheduling conflicts
+                </div>
+            </aura:if>
+            
+            <div class="border">
+                <lightning:card class="slds-p-around_small groove">
+                    
+                    <!-- Vehicle Trips Section -->
+                    <aura:if isTrue="{!not(empty(v.selectedVehicleId))}">
+                        <div class="slds-m-bottom_large">
+                            <div class="section-header">
+                                <lightning:icon iconName="standard:product" size="small" 
+                                               alternativeText="Vehicle" 
+                                               iconClass="slds-icon-text-default"/>
+                                <span class="section-title">Vehicle - Scheduled Trips ({!v.vehicleTrips.length})</span>
+                            </div>
+                            
+                            <div class="trips-container">
+                                <aura:iteration items="{!v.vehicleTrips}" var="trip" indexVar="idx">
+                                    <div class="trip-card">
+                                        <div class="trip-header">
+                                            <div>
+                                                <lightning:icon iconName="standard:event" size="xx-small" 
+                                                               class="slds-m-right_xx-small"/>
+                                                <span class="trip-name">{!trip.Name}</span>
+                                            </div>
+                                            <div class="trip-date-badge">
+                                                <lightning:formattedDateTime value="{!trip.Trip_Date__c}" 
+                                                                            year="numeric" 
+                                                                            month="short" 
+                                                                            day="2-digit"/>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="trip-info-row">
+                                            <span class="trip-info-label">
+                                                <lightning:icon iconName="standard:user" size="xx-small" 
+                                                               class="slds-m-right_xx-small"/>
+                                                Driver:
+                                            </span>
+                                            <span class="trip-info-value">
+                                                <aura:if isTrue="{!not(empty(trip.Assigned_To__r.Name))}">
+                                                    {!trip.Assigned_To__r.Name}
+                                                    <aura:set attribute="else">
+                                                        <span style="color: #95a5a6; font-style: italic;">Not Assigned</span>
+                                                    </aura:set>
+                                                </aura:if>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </aura:iteration>
+                            </div>
+                        </div>
+                    </aura:if>
+                    
+                    <!-- Driver Trips Section -->
+                    <aura:if isTrue="{!not(empty(v.selectedDriverId))}">
+                        <div class="slds-m-bottom_large">
+                            <div class="section-header">
+                                <lightning:icon iconName="standard:user" size="small" 
+                                               alternativeText="Driver" 
+                                               iconClass="slds-icon-text-default"/>
+                                <span class="section-title">Driver - Scheduled Trips ({!v.driverTrips.length})</span>
+                            </div>
+                            
+                            <div class="trips-container">
+                                <aura:iteration items="{!v.driverTrips}" var="trip" indexVar="idx">
+                                    <div class="trip-card">
+                                        <div class="trip-header">
+                                            <div>
+                                                <lightning:icon iconName="standard:event" size="xx-small" 
+                                                               class="slds-m-right_xx-small"/>
+                                                <span class="trip-name">{!trip.Name}</span>
+                                            </div>
+                                            <div class="trip-date-badge">
+                                                <lightning:formattedDateTime value="{!trip.Trip_Date__c}" 
+                                                                            year="numeric" 
+                                                                            month="short" 
+                                                                            day="2-digit"/>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="trip-info-row">
+                                            <span class="trip-info-label">
+                                                <lightning:icon iconName="standard:product" size="xx-small" 
+                                                               class="slds-m-right_xx-small"/>
+                                                Vehicle:
+                                            </span>
+                                            <span class="trip-info-value">
+                                                <aura:if isTrue="{!not(empty(trip.Vehicle_Master__r.Name))}">
+                                                    {!trip.Vehicle_Master__r.Name}
+                                                    <aura:set attribute="else">
+                                                        <span style="color: #95a5a6; font-style: italic;">Not Assigned</span>
+                                                    </aura:set>
+                                                </aura:if>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </aura:iteration>
+                            </div>
+                        </div>
+                    </aura:if>
+                    
+                </lightning:card>
+            </div>
+        </aura:if>
+    </div>
+    
+    <!-- Modal Footer -->
+    <div class="modal-footer slds-modal__footer slds-size_1-of-1">
+        <div class="slds-align_absolute-center slds-p-top_small">
+               <aura:if isTrue="{!v.recordId != null }">
+                <button class="slds-button slds-button_neutral float_left" onclick="{!c.gotoRecord}">Cancel</button>
+                <aura:set attribute="else" >
+                     <button class="slds-button slds-button_neutral float_left" onclick="{!c.closeval}">Cancel</button>
+                </aura:set>
+            </aura:if>
+            <lightning:button variant="brand" label="Save" onclick="{!c.handleSaveClick}" disabled="{!v.isLoading}"/>
+        </div>  
+    </div>
+    
+</aura:component>

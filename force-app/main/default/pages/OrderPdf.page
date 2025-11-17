@@ -1,0 +1,189 @@
+<apex:page StandardController="Order__c" extensions="orderPDFView" renderAs="{!renderas}" showHeader="false" applyHtmlTag="true"  lightningStylesheets="false" docType="html-5.0" >
+    <apex:pageMessages ></apex:pageMessages>
+    <head>
+        <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+    </head>
+    
+    <style>
+    </style> 
+    
+    
+    <!-----------------------------------------------------------Header  -------------------------------------------------------------------------------->
+    <apex:outputpanel rendered="true">
+        
+        <table style="border: none; margin-top:0;">
+            <tr >
+                <th >
+                    <apex:outputPanel style="margin-top:0;">
+                        <table  width="100%" style="table-layout: fixed;border-collapse: separate;border-spacing: 0; margin-top:0;"
+                               styleClass="alldatatables">
+                            <tr>
+                                <th style="border:1px solid black;vertical-align:top; font-style:arial;color: #A9A9A9; background-color:white">
+                                    <div style="font-family:Arial Unicode MS;font-size: 9px;text-align: left;font-weight: bold;color: black;margin-left:3px;" >
+                                        <b>Order No : </b> 
+                                        <apex:outputText value="{!IF(qu.Name != null, '&nbsp;' + qu.Name, '')}" escape="false"/>
+                                    </div>
+                                </th>
+                                
+                            </tr>
+                            
+                            <tr>
+                                <th style="border:1px solid black;vertical-align:top; font-style:arial;color: #A9A9A9; background-color:white">
+                                    <div style="font-family:Arial Unicode MS;font-size: 9px;text-align: left;font-weight: bold;color: black;margin-left:3px;" >
+                                        <b>Order Date : </b>&nbsp;<apex:outputText value="{0,date,dd-MM-yyyy}"><apex:param value="{!IF(qu.Order_Date__c!=null,qu.Order_Date__c,'')}"/></apex:outputText> 
+                                    </div>
+                                </th>
+                            </tr>
+                        </table>
+                    </apex:outputPanel>
+                    
+                    <div style="position: auto;border:1px solid black">
+                        <table width="100%" >
+                            <tr>
+                                <th>
+                                </th>
+                            </tr>
+                            
+                            <tr>
+                                <th>
+                                    <div style="font-family:Arial Unicode MS; vertical-align:top;font-size: 10px;width: 400px;text-align: left;margin-left:3px;" rendered="{!CustomerName!=null}">
+                                        Customer Name : 
+                                        &nbsp;{!IF(CustomerName!=null,CustomerName,'')}
+                                    </div>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th>
+                                    <div style="font-family:Arial Unicode MS; vertical-align:top;font-size: 10px;width: 400px;text-align: left;margin-left:3px; " rendered="{!CustomerName!=null}">
+                                        State : &nbsp;
+                                        <apex:outputText rendered="{!CustomerState !=null}">{!CustomerState}</apex:outputText>
+                                    </div>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th>
+                                    <div style="font-family:Arial Unicode MS; vertical-align:top;font-size: 10px;width: 400px;text-align: left;margin-left:3px;" rendered="{!CustomerName!=null}">
+                                        <apex:outputText rendered="{!PanNumber!=null}">PAN : {!PanNumber}<br/></apex:outputText>
+                                    </div>
+                                </th>
+                            </tr>
+                            <tr>
+                     
+                                <th>
+                                    <div style="font-family:Arial Unicode MS; vertical-align:top;font-size: 10px;width: 400px;text-align: left;margin-left:3px;" rendered="{!CustomerName!=null}">
+                                        Order Created By : &nbsp;{!IF(ownerName!=null,ownerName,'')}
+                                        
+                                    </div>
+                                </th>
+                                
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <apex:outputPanel >
+                        
+                        <table  width="100%" style="table-layout: fixed;border-collapse: separate;border-spacing: 0; border:1px solid black"
+                               styleClass="alldatatables">
+                            <tr>
+                                <th style="width:4%;border:none;font-style:arial;color: #A9A9A9;background-color:#194d19;height:25px;">
+                                    <div style="font-family:Arial Unicode MS bold;font-size: 9px;text-align: center;font-weight: bold;color: white;"><b>SI</b></div>
+                                </th>
+                                <th style="width:20%;border:none;font-style:arial;color: #A9A9A9;background-color:#194d19;height:25px;">
+                                    <div style="font-family:Arial Unicode MS bold;font-size: 9px;text-align: center;font-weight: bold;color: white;"><b>Product Code</b></div>
+                                </th>
+                                <th style="width:30%;border:none;font-style:arial;color: #A9A9A9;background-color:#194d19;height:25px;">
+                                    <div style="font-family:Arial Unicode MS bold;font-size: 9px;text-align: center;font-weight: bold;color: white;"><b>Description</b></div>
+                                </th>
+                                
+                                <th style="width:11%;border:none;font-style:arial;color: #A9A9A9;background-color:#194d19;height:25px;">
+                                    <div style="font-family:Arial Unicode MS bold;font-size: 9px;text-align: center;font-weight: bold;color: white;"><b>Quantity</b></div>
+                                </th>
+                                <!--<th style="width:11%;border:none;font-style:arial;color: #A9A9A9;background-color:#194d19;height:25px;">
+                                    <div style="font-family:Arial Unicode MS bold;font-size: 9px;text-align: center;font-weight: bold;color: white;"><b>Price</b></div>
+                                </th>
+                                
+                                <th style="width:11%;border:none;font-style:arial;color: #A9A9A9;background-color:#194d19;height:25px;">
+                                    <div style="font-family:Arial Unicode MS bold;font-size: 9px;text-align: center;font-weight: bold;color: white;"><b>GST</b></div>
+                                </th>
+                                <th style="width:12%;border:none;font-style:arial;color: #A9A9A9;background-color:#194d19;height:25px;">
+                                    <div style="font-family:Arial Unicode MS bold;font-size: 9px;text-align: center;font-weight: bold;color: white;"><b>Gross Value</b></div>
+                                </th>-->
+                            </tr>
+                            
+                            <apex:repeat value="{!wroppp}" var="qq">
+                                <tr style=":auto;">
+                                    <apex:variable var="index" value="{!0}"/>
+                                    
+                                    <th  style="width:4%;border:0.5px solid black;font-style:arial;color: #A9A9A9" >
+                                        <div style="font-family:Arial Unicode MS;font-size: 9px;text-align: center;font-weight: bold;color: black;"> <apex:outputLabel value="{!qq.num}" rendered="{!qq.num>0}"/> <apex:variable var="index" value="{!index+1}"/></div>
+                                    </th>
+                                    
+                                    <th  style="width:17%;border:0.5px solid black;font-style:arial;color: #A9A9A9">
+                                        <div style="font-family:Arial Unicode MS;font-size: 9px;text-align: left;font-weight: bold;color: black;margin-left:3px;"><b>&nbsp;&nbsp; &nbsp;{!IF(qq.pCode!=null,qq.pCode,'')}</b></div>
+                                    </th>
+                                    
+                                    <th  style="width:30%;border:0.5px solid black;font-style:arial;color: #A9A9A9" >
+                                        <div style="font-family:Arial Unicode MS;font-size: 9px;text-align: left;font-weight: bold;color: black;margin-left:3px;"><b><!--{!qq.li.Size__c}-->{!IF(qq.description!=null,qq.description,'')}</b></div>
+                                    </th>
+                                    
+                                    
+                                    
+                                    <th  style="width:14%;border:0.5px solid black;font-style:arial;color: #A9A9A9">
+                                        <div style="font-family:Arial Unicode MS;font-size: 9px;text-align: center;font-weight: bold;color: black;margin-left:3px;"><b>&nbsp;&nbsp; &nbsp;{!IF(qq.quantity!=null,qq.quantity,'')}</b></div>
+                                    </th>
+                                    
+                                    <!--<th style="width:12%;height:30px;border:0.5px solid black;font-style:arial;color: #A9A9A9">
+                                        <div style="font-family:Arial Unicode MS;font-size: 9px;text-align: center;font-weight: bold;color: black;margin-left:3px;"><b>&nbsp;&nbsp; &nbsp;{!IF(qq.Unitprice!=null,qq.Unitprice,'')}</b></div>
+                                    </th>
+                                    
+                                    <th style="width:13%;border:0.5px solid black;font-style:arial;color: #A9A9A9">
+                                        <div style="font-family:Arial Unicode MS;font-size: 9px;text-align: center;font-weight: bold;color: black;"><b>&nbsp;&nbsp;&nbsp;&nbsp;{!IF(qq.GST!=null,qq.GST,'')}</b></div>
+                                    </th>
+                                    <th style="width:12%;border:0.5px solid black;font-style:arial;color: #A9A9A9">
+                                        <div style="font-family:Arial Unicode MS;font-size: 9px;text-align: center;font-weight: bold;color: black;"><b>&nbsp;&nbsp;&nbsp;&nbsp;
+                                            <apex:outputText value="{0, number, ########0.00}">
+                                                <apex:param value="{!IF(qq.li.Total_Amount__c!=null,qq.li.Total_Amount__c,'')}" />
+                                            </apex:outputText></b></div>
+                                    </th>-->
+                                </tr>
+                            </apex:repeat>
+                            
+                             <!-- <tr style="border-top: 1px solid black; background-color:grey" >
+                                
+                                
+                                <th colspan="3" style="border-top:0.5px solid black; border-left:0.5px solid black; vertical-align:top; font-style:arial; color: #A9A9A9;">
+                                    <div style="font-family:Arial Unicode MS; font-size: 9px; text-align: center; font-weight: bold; color: black;" ><b>Sub Total</b> </div>
+                                </th>
+                                
+                                
+                                <th style="border-top:0.5px solid black; vertical-align:top; font-style:arial; color: #A9A9A9;">
+                                    <div style="font-family:Arial Unicode MS bold; font-size: 9px; text-align: center; font-weight: bold; color: black; " >
+                                        <b><apex:outputText value="{0, number, ###,###,##0.00}">
+                                            <apex:param value="{!IF(subtotalQuan!=null,subtotalQuan,'')}" />
+                                            </apex:outputText></b> 
+                                    </div>
+                                </th>
+                                
+                                
+                              <th style="border-top:0.5px solid black; vertical-align:top; font-style:arial; color: #A9A9A9; "></th>
+                                <th style="border-top:0.5px solid black; vertical-align:top; font-style:arial; color: #A9A9A9;"></th>
+                                
+                                <th style="border-top:0.5px solid black;  solid black; vertical-align:top; font-style:arial; color: #A9A9A9;">
+                                    <div style="font-family:Arial Unicode MS bold; font-size: 9px; text-align: center; font-weight: bold; color: black;" >
+                                        <b><apex:outputText value="{0, number, ###,###,##0.00}">
+                                            <apex:param value="{!IF(subtotal!=null,subtotal,'')}" />
+                                            </apex:outputText></b> 
+                                    </div>
+                                </th>
+                            </tr>-->
+                            
+                        </table>
+                    </apex:outputPanel>
+                    <br/>      
+                </th>
+            </tr>
+            
+        </table>
+    </apex:outputpanel>
+    
+</apex:page>

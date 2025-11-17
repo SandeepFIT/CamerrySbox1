@@ -1,0 +1,8 @@
+<apex:page standardController="QR_Code__c" 
+           recordSetVar="serials" 
+           extensions="SerialNumberQRController"
+           contentType="application/octet-stream" 
+           cache="true">
+    <apex:outputText value="{!ZPLData}" escape="false"/>
+    <apex:facet name="title">SerialNumberQR.txt</apex:facet>
+</apex:page>

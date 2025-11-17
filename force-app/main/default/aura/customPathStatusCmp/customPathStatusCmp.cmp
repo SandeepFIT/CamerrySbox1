@@ -1,0 +1,118 @@
+<aura:component controller="StatusPathController" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" >
+
+    <aura:attribute name="currentStep" type="String" />
+    <aura:attribute name="steps" type="String[]" />
+    <aura:attribute name="renderInfo" type="List" default="[]" />
+    <aura:handler name="init" value="{!this}" action="{!c.update}" />
+    <aura:attribute name="currentIndex" type="Decimal" />
+    <aura:attribute name="labelColour" type="String"/>
+    <!-- Handlers -->
+
+    
+    <aura:html tag="style">
+        
+        /* To add colours*/
+        .slds-path__nav  .colorItem1:before,
+        .slds-path__nav  .colorItem1:after {
+        background: rgb(204, 204, 255) !important;
+        }
+        .slds-path__nav  .colorItem1 {
+        background: rgb(204, 204, 255) !important;
+        }
+        .slds-path__nav .colorItem2:before,
+        .slds-path__nav .colorItem2:after {
+        background: #dad476  !important;
+        }
+        .slds-path__nav .colorItem2 {
+        background: #dad476  !important;
+        }
+        .slds-path__nav .colorItem3:before,
+        .slds-path__nav .colorItem3:after {
+        background: #85C1E9  !important;
+        }
+        .slds-path__nav .colorItem3 {
+        background: #85C1E9  !important;
+        }
+        .slds-path__nav .colorItem4:before,
+        .slds-path__nav .colorItem4:after {
+        background: #EB984E !important;
+        }
+        .slds-path__nav .colorItem4 {
+        background: #EB984E !important;
+        }
+        .slds-path__nav .colorItem5:before,
+        .slds-path__nav .colorItem5:after {
+        background: #82E0AA !important;
+        }
+        .slds-path__nav .colorItem5 {
+        background: #82E0AA !important;
+        }
+         .slds-path__nav .colorItem6:before,
+        .slds-path__nav .colorItem6:after {
+        background: #de7990 !important;
+        }
+        .slds-path__nav .colorItem6 {
+        background: #de7990 !important;
+        }
+         .slds-path__nav .colorItem7:before,
+        .slds-path__nav .colorItem7:after {
+        background: #9e8ee8 !important;
+        }
+        .slds-path__nav .colorItem7 {
+        background: #9e8ee8 !important;
+        }
+         .slds-path__nav .colorItem8:before,
+        .slds-path__nav .colorItem8:after {
+        background: #014486 !important;
+        }
+        .slds-path__nav .colorItem8 {
+        background: #014486 !important;
+        }
+        .autoScroll {
+        overflow-x: auto;
+        }
+        .slds-path_rating {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        }
+     
+        .slds-path__title-white {
+        color: #ffffff !important;
+        }
+        
+                
+    </aura:html>
+     <div class="slds-card">
+        <div class="slds-card__body slds-card__body_inner">
+		<div class="slds-path">
+        <div class="slds-grid slds-path__track">
+            <div class="slds-grid slds-path__scroller-container">
+                <div class="slds-path__scroller">
+                    <div class="slds-path__scroller_inner">
+                        <ul class="slds-path__nav autoScroll" role="listbox" aria-orientation="horizontal">
+                            <aura:iteration items="{!v.renderInfo}" var="item" indexVar="index">
+                               <li role="presentation" class="{!'slds-path__item '+item.state}">
+                                   <a onclick="{!c.click}" aria-selected="{!item.selected}" 
+                                       class="slds-path__link" title="{!item.label}"
+                                       role="option" tabindex="-1" data-index="{!index}">
+                                        <span class="slds-path__stage">
+                                            <lightning:icon iconName="utility:check" alternativeText="Warning!" variant="inverse" size="x-small" />
+                                            <span class="slds-assistive-text">  {!item.label}</span>
+                                        </span>
+                                        <span class="{!item.bgColor}" aura:id="titleSpan">  {!item.label}</span>
+                                    </a>
+                                </li>
+                            </aura:iteration>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="slds-grid slds-path__action">
+                <span id="slds-path__stage-name" class="slds-path__stage-name">Stage: Unqualified</span>
+                <button class="slds-button slds-button_brand slds-path__mark-complete">Mark Lead Status as Complete</button>
+            </div>
+        </div>
+    </div>
+         </div>
+    </div>
+</aura:component>

@@ -1,0 +1,208 @@
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickActionWithoutHeader,lightning:actionOverride,force:appHostable" access="global" >
+    <aura:attribute name="recordId" type="string" />
+    <aura:registerEvent name="onclickChange" type="c:Even_FOR_SAVE_CLICK"/>
+    
+    
+    <aura:attribute name="DealerLead" type="boolean" default="false"  />
+    
+    <aura:html tag="style">
+        .slds-modal__container{ 
+        max-width: 75rem !important;
+        width:75% !important;
+        } 
+        .cuf-content {
+        padding: 0 0rem !important;
+        }
+        .slds-p-around--medium {
+        padding: 0rem !important;
+        }
+        .slds-modal__content{
+        
+        height:unset !important;
+        max-height:unset !important;
+        }
+        .closeIcon{
+        display:none;
+        }
+        .slds-col{
+        margin-left:5px;
+        }
+        .slds-modal__footer {
+        text-align: center; / Center the buttons /
+        justify-content: center; / Center button alignment /
+        display: flex;
+        }
+        
+        @media screen and (max-width: 768px) {
+        .slds-modal__container {
+        max-width: 75rem !important;
+        width: 100% !important;
+        position: relative;
+        max-height: 100% !important;
+        overflow-x: hidden; 
+        left: 0 !important;
+        margin: 0 !important; / Remove margin /
+        padding: 0 !important; / Remove padding /
+        }
+          
+        .cuf-content {
+        padding: 0 0rem !important;
+        }
+        .slds-p-around--medium {
+        padding: 0rem !important;
+        }
+        .slds-modal__content {
+        height: 100% !important;
+        max-height: 100% !important;
+        padding: 0.5rem; / Add a small padding for content /
+        overflow-x: hidden; 
+        }
+        .closeIcon {
+        display: none;
+        }
+        .slds-col {
+        margin-left: 5px;
+        }
+        .slds-modal__footer {
+        text-align: center; / Center the buttons /
+        justify-content: center; / Center button alignment /
+        display: flex;
+        }
+        .slds-modal__header {
+        text-align: center; / Center the header text /
+        }
+        
+        
+        
+        } 
+        }
+    </aura:html>
+    <div >
+        <lightning:recordEditForm  objectApiName="Lead__c"    onsuccess="{!c.handleSuccess}" onerror="{!c.handleError}"  aura:id="recordCreateForm">
+       
+            <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+                 <div class="{!($Browser.isPhone) ? 'slds-card':'slds-modal__container'}" >
+                    <aura:if isTrue="{!($Browser.isPhone)}">
+                        <div class="slds-card__header slds-gutters">
+                            <div class="slds-card__header slds-gutters">
+                                <header class="slds-media slds-media_center slds-has-flexi-truncate slds-modal__header">
+                                    <div class="slds-col">
+                                        <button class="slds-button slds-float_left mobileCancel" onclick="{!c.closeModel}">Cancel</button>
+                                    </div>
+                                    <div class="slds-col slds-align_absolute-center">
+                                        <h1 id="modal-heading-02" class="slds-modal__title slds-hyphenate mobileTitle">New Lead</h1>
+                                    </div>
+                                    <div class="slds-col">
+                                        <button class="slds-button slds-float_right mobileSave" name="Save"   type="submit" >Save</button>
+                                    </div>
+                                </header>
+                            </div>
+                        </div>
+                    </aura:if>
+                    <aura:if isTrue="{!($Browser.isDesktop)}">
+                    <header class="slds-modal__header">
+                        <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">New Lead </h2>
+                    </header>
+                    </aura:if>
+                     <ui:scrollerWrapper class="slds-scrollable_y">
+                         <div class="slds-modal__content slds-p-around_medium slds-scrollable_y" id="modal-content-id-1" style="height:100% !important; max-height:100% !important ;overflow-y:auto !important;" >
+                             
+                             <!--Customer Information -->
+                             <div class="slds-section slds-is-open">
+                                 <h3 class="slds-section__title slds-theme_shade">
+                                     <span class="slds-truncate slds-p-horizontal_small" title="Section Title">Information</span>
+                                 </h3><br/>
+                                 <div class="slds-grid">
+                                     <div class="slds-col slds-size_1-of-2">
+                                         <lightning:inputField aura:id="LeadFieldNew22" fieldName="Name" required="true" />
+                                         <lightning:inputField aura:id="LeadFieldNew23Type" fieldName="Lead_Type__c" required="true"  onchange="{!c.handleLeadTypeChange}" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Lead_Category__c" />
+                                         <aura:if isTrue="{!v.DealerLead}">
+                                             <lightning:inputField aura:id="LeadFieldNew23Dis" fieldName="Distributor__c" required="true"/>
+                                         </aura:if>
+                                     </div>
+                                     <div class="slds-col slds-size_1-of-2" style ="padding-right: 10px;">
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="GST_Number__c" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Rating__c" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Lead_Source__c"/>
+                                     </div>
+                                 </div>
+                             </div><br/>
+                             
+                             <!-- Contact Information -->
+                             <div class="slds-section slds-is-open">
+                                 <h3 class="slds-section__title slds-theme_shade">
+                                     <span class="slds-truncate slds-p-horizontal_small" title="Section Title">Contact Information</span>
+                                 </h3><br/>
+                                 <div class="slds-grid">
+                                     <div class="slds-col slds-size_1-of-2">
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Salutation__c" required="false" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Contact_Person__c" required="false" />
+                                         <lightning:inputField aura:id="LeadFieldNew23" fieldName="Contact_Number__c" required="true" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Email__c" required="false" />
+                                     </div>
+                                     <div class="slds-col slds-size_1-of-2" style ="padding-right: 10px;">
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Salutation_Alternative__c" required="false" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Alternative_Contact_Person_Name__c" required="false" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Alternative_Phone_Number__c" required="false" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Alternative_Email__c" required="false" />
+                                     </div>
+                                 </div>
+                             </div><br/>
+                             
+                             <!-- Additional Information -->
+                             <div class="slds-section slds-is-open">
+                                 <h3 class="slds-section__title slds-theme_shade">
+                                     <span class="slds-truncate slds-p-horizontal_small" title="Section Title">Additional Information</span>
+                                 </h3><br/>
+                                 <div class="slds-grid">
+                                     <div class="slds-col slds-size_1-of-2">
+                                         <lightning:inputField aura:id="LeadFieldNew23" fieldName="Lead_Preference__c" required="true" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Freezer_shared__c" required="false" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Other_Brands__c" required="false" />
+                                     </div>
+                                     <div class="slds-col slds-size_1-of-2" style ="padding-right: 10px;">
+                                         <lightning:inputField aura:id="LeadFieldNew23" fieldName="Price_Group__c" required="true" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Shop_Category__c" required="false" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Remarks__c" required="false" />
+                                     </div>
+                                 </div>
+                             </div><br/>
+                             
+                             
+                             <!-- Address Information -->
+                             <div class="slds-section slds-is-open">
+                                 <h3 class="slds-section__title slds-theme_shade">
+                                     <span class="slds-truncate slds-p-horizontal_small" title="Section Title">Additional Information</span>
+                                 </h3><br/>
+                                 <div class="slds-grid">
+                                     <div class="slds-col slds-size_1-of-2">
+                                         <lightning:inputField aura:id="LeadFieldNew23" fieldName="State__c"  required="true" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Region__c" required="false" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="City__c" required="false" />
+                                         <lightning:inputField aura:id="LeadFieldNew23" fieldName="Route__c" required="true" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Address_Line_2__c" required="false" />
+                                     </div>
+                                     <div class="slds-col slds-size_1-of-2" style ="padding-right: 10px;">
+                                         <lightning:inputField aura:id="LeadFieldNew23" fieldName="District__c" required="true"  />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Area__c" required="false" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Pincode__c" required="false" />
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Address_Line_1__c" required="false" />
+                                         
+                                         <lightning:inputField aura:id="LeadFieldNew" fieldName="Address_Line_3__c" required="false" />
+                                     </div>
+                                 </div>
+                             </div><br/>
+                             
+                         </div>
+                     </ui:scrollerWrapper>
+                    <footer class="slds-modal__footer">
+                        <lightning:button variant="neutral" label="Cancel" title="Cancel" onclick="{!c.closeModel }"/>
+                        <lightning:button  variant="brand"  type="submit"   label="Save" onclick="{!c.handleSubmit }"/>
+                    </footer>
+                </div>
+            </section>
+            
+        </lightning:recordEditForm>
+    </div>
+</aura:component>

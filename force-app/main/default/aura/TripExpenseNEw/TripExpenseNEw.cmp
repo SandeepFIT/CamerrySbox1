@@ -1,0 +1,144 @@
+<aura:component controller="TripExpenseController"
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickActionWithoutHeader,lightning:actionOverride"  
+                access="global" >
+    
+    <!-- Attributes -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="currentsetp" type="Integer" default="1"/>
+    <aura:attribute name="expItems" type="Trip_Expense_Item__c[]" default="[]"/>
+    <aura:attribute name="expTypes" type="List" />
+    <aura:attribute name="listId" type="string"/>
+    <aura:attribute name="paymentModes" type="List" />
+    <aura:attribute name="GrandTotal" type="Decimal" default="0.00"/>
+    <aura:attribute name="Isdisabled" type="Boolean" default="false"/>
+    <aura:attribute name="spinner" type="Boolean" default="false"/>
+    <aura:attribute name="showUpload" type="Boolean" default="false"/>
+     <aura:attribute name="showexpense" type="boolean" default="true"/>
+    <aura:attribute name="IsButtondisabled" type="boolean" default="false"/>
+       <aura:attribute name="operationName" type="String" default="std"/>
+    
+    <!-- Progress -->
+    <div class="modal-header slds-modal__header slds-size_1-of-1">
+        <h2 class="slds-text-heading_medium"><b>New Expense</b></h2><br/>
+        <lightning:progressIndicator currentStep="{!v.currentsetp}" type="path" variant="base">
+            <lightning:progressStep label="Expense Details" value="1"/>
+            <lightning:progressStep label="Upload Files" value="2"/>
+        </lightning:progressIndicator>
+    </div>
+    
+    <!-- Expense LineItems -->
+    <div class="slds-modal__content slds-p-around--medium">
+        <aura:iteration items="{!v.expItems}" var="exp" indexVar="index">
+            <div class="slds-m-around_small border">
+                <lightning:card class="slds-p-horizontal_x-small groove">
+                    
+                    <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                        
+                        <!-- Expense Date -->
+                        <div class="slds-size_1-of-2 slds-p-horizontal_small">
+                            <lightning:input label="Expense Date" type="date"
+                                             value="{!exp.Expense_date__c}" 
+                                             required="true" disabled="{!v.Isdisabled}" onchange="{!c.validateDate}"/>
+                        </div>
+                        <!-- Expense Type -->
+                        <div class="slds-size_1-of-2 slds-p-horizontal_small">
+                            <lightning:select label="Expense Type" value="{!exp.Expense_type__c}" required="true" disabled="{!v.Isdisabled}" >
+                                <option value="">-- Select --</option>
+                                <aura:iteration items="{!v.expTypes}" var="et">
+                                    <option value="{!et}">{!et}</option>
+                                </aura:iteration>
+                            </lightning:select>
+                        </div>
+                        
+                        <!-- Mode of Payment -->
+                        <div class="slds-size_1-of-2 slds-p-horizontal_small">
+                            <lightning:select label="Mode of Payment" value="{!exp.Mode_of_payment__c}" required="true" disabled="{!v.Isdisabled}">
+                                <option value="">-- Select --</option>
+                                <aura:iteration items="{!v.paymentModes}" var="pm">
+                                    <option value="{!pm}">{!pm}</option>
+                                </aura:iteration>
+                            </lightning:select>
+                        </div>
+                        
+                        <!-- Amount -->
+                        <div class="slds-size_1-of-2 slds-p-horizontal_small" onkeyup="{!c.getGrandTotal}">
+                            <lightning:input label="Amount" type="number" step="0.01"
+                                             value="{!exp.Amount__c}" required="true"
+                                             formatter="currency" disabled="{!v.Isdisabled}"/>
+                        </div>
+                        <!-- Quantity (only for Fuel) -->
+                        <aura:if isTrue="{!exp.Expense_type__c == 'Fuel'}">
+                            <div class="slds-size_1-of-2 slds-p-horizontal_small">
+                                <lightning:input label="Quantity (Liters)" type="number" step="0.01"
+                                                 value="{!exp.Quantity_Liters__c}" 
+                                                 disabled="{!v.Isdisabled}" required="true"/>
+                            </div>
+                        </aura:if>
+                        
+                        <!-- Remarks -->
+                        <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                            <lightning:input label="Remarks" type="text"
+                                             value="{!exp.Remarks__c}" disabled="{!v.Isdisabled}"/>
+                        </div>
+                        <!--File Upload-->
+                            <aura:if isTrue="{!v.showUpload}">
+                                <div class="slds-size_1-of-1 slds-p-horizontal_small">
+                                    <br/>
+                                    <c:photoUploadComponent1 recordId="{!exp.Id}" />
+                                </div>
+                            </aura:if>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <aura:set attribute="actions">
+                        <aura:if isTrue="{!!v.Isdisabled}">
+                            <aura:if isTrue="{!exp.Id == null}">
+                                <a onclick="{!c.removeRow}" data-record="{!index}">
+                                    <lightning:buttonIcon iconName="utility:delete" size="x-large"
+                                                          variant="destructive" alternativeText="Delete"/>
+                                </a>
+                            </aura:if>
+                            <a onclick="{!c.addRow}" data-record="{!index}">
+                                <lightning:buttonIcon iconName="utility:add" size="x-large"
+                                                      variant="success" alternativeText="Add"/>
+                            </a>
+                        </aura:if>
+                    </aura:set>
+                    
+                    <aura:set attribute="title">
+                        <div style="margin-right: 10px;">{!(index+1)})</div>
+                    </aura:set>
+                </lightning:card>
+            </div>
+        </aura:iteration>
+        
+        <!-- Spinner -->
+        <aura:if isTrue="{!v.spinner}">
+            <div class="slds-spinner_container">
+                <div class="slds-spinner slds-spinner_large slds-spinner_brand" role="alert">
+                    <span class="slds-assistive-text">Loading...</span>
+                </div>
+            </div>
+        </aura:if>
+    </div>
+    
+    <!-- Footer -->
+    <div class="modal-footer slds-modal__footer slds-size_1-of-1" style="background-color:#fff;">
+        <lightning:card class="slds-p-horizontal_x-small groove slds-card__container-custom">
+            <b>Grand Total:</b>&nbsp;
+            <span style="color:red; font-size:15px;font-weight:bold;">₹{!v.GrandTotal}</span><br/><br/>
+               <aura:if isTrue="{!v.showexpense}">
+            <button class="slds-button slds-button_neutral" onclick="{!c.closeExpense}" disabled="{!v.IsButtondisabled}">Cancel</button>
+            <button class="slds-button slds-button_brand" onclick="{!c.dosave}" disabled="{!v.IsButtondisabled}">Save and Next</button>
+            </aura:if>
+            <aura:if isTrue="{!v.showUpload}">
+                <button class="slds-button slds-button_neutral" onclick="{!c.doPrevious}">Previous</button>
+                <button class="slds-button slds-button_brand" onclick="{!c.gotoRecord}">Done</button>
+                
+                <!--<button class="slds-button slds-button_brand" onclick="{!c.doSubmit}">Submit for Approval</button>-->
+            </aura:if>
+        </lightning:card>
+    </div>
+    
+</aura:component>

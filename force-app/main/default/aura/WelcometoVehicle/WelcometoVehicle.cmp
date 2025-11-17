@@ -1,0 +1,12 @@
+<aura:component implements="flexipage:availableForAllPageTypes,force:hasRecordId" access="global">
+    
+    <div class="welcome-banner">
+        <div class="welcome-inner">
+            <div class="vehicle-image">
+                <img src="https://cdn-icons-png.flaticon.com/512/3774/3774278.png" alt="Vehicle"/>
+            </div>
+            <h1>Welcome to Logistics Module</h1>
+            <p>Manage your fleet with ease</p>
+        </div>
+    </div>
+</aura:component>

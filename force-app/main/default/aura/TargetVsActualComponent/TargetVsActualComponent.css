@@ -1,0 +1,79 @@
+.THIS.c-container {
+    border: 1px solid #d8dde6;
+    margin: 5px 0 10px;
+    padding: 20px;
+}
+.THIS .slds-modal__content.custom-modal-height {
+    height: 110px; 
+    overflow-y: auto;
+   
+}
+.THIS .vertical-button {
+    display: block;
+    margin-bottom: 5px; /* Adjust as needed */
+}
+.THIS .box-container {
+    height: 30px; 
+    width: 100%; /* Width of the box */
+    background-color: #8d99ae; /* Background color of the box */
+    box-sizing: border-box; /* Include border in width calculation */
+    margin: 0 auto; /* Center the box horizontally */
+     display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px;
+    cursor: pointer; 
+    margin-bottom: 10px;
+}
+.THIS .box-text {
+    
+    color: white; /* Text color */
+}
+
+.THIS .header-column {
+    padding: 0 2rem;
+}
+
+.THIS .field-title {
+    font-size: .75rem;
+    line-height: 1.25;
+    color: #54698d;
+    margin-bottom: .25rem;
+}
+
+.THIS .c-table {
+    table-layout: auto;
+    
+   /* width: 100%;*/
+}
+.THIS .tablediv {
+      width: 50%;
+    float: left;
+    padding: 20px;
+   
+}
+
+
+.THIS .custom-button-style1 {
+    color: #FDFEFE;
+    border: none; /* Remove button border */
+    border-radius: 10px; /* Add border radius for rounded corners */
+    padding: 10px 20px;
+    margin: 3px;
+    line-height: 1.0;
+    background-color: #D68910;
+}
+
+.THIS .thd,.THIS .tdd{
+    padding:3px;
+    text-align:center;
+     border: 1px solid gray;
+}
+.THIS .slds-form-element__label {
+    display: block;
+    visibility: visible;
+      
+}
+.THIS .slds-truncate {
+     white-space:normal;
+}

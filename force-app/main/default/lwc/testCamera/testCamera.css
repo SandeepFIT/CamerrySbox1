@@ -1,0 +1,91 @@
+.dummyClass{color:black;}
+.camera-wrapper {
+    padding: 0.3rem; /* Adjust padding as needed */
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center; /* Center items horizontally */
+    margin-left: 15px;
+  }
+  
+  .icon-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-right: 20px; /* Adjust margin as needed */
+  }
+  
+  .icon {
+    width: 39px; /* Adjust icon size as needed */
+    height: 39px; /* Adjust icon size as needed */
+  }
+.spinner-overlay {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background-color: rgba(255, 255, 255, 0.6); /* Semi-transparent white background */
+display: flex;
+justify-content: center;
+align-items: center;
+z-index: 9999; /* Ensure it's on top of other content */
+}
+  .icon-label { 
+    margin-top: 0.1rem; /* Adjust margin-top as needed */
+    font-size: 11.5px; 
+  }
+.slds-grid {
+    margin-top: 0.2rem; /* Adjust margin as needed, decrease from 1rem to 0.5rem for example */
+}
+
+.camera-container {
+    margin-bottom: 0.5rem; /* Add margin-bottom to create space between the buttons and the captured image */
+}
+
+.image-captured .camera-container {
+    margin-bottom: 1rem; /* Adjust margin-bottom when the image is captured */
+}
+
+.videoElement {
+    max-width: 100%; /* Ensure the video element fits within its container */
+    height: auto; /* Maintain aspect ratio */
+}
+
+.canvas {
+    max-width: 100%; /* Ensure the canvas fits within its container */
+    height: auto; /* Maintain aspect ratio */
+    width: 100%; /* Make canvas fill its container */
+    border: 1px solid #1787d7dd; /* Optional: Add border for visualization */
+}
+
+.imageElement {
+    max-width: 100%; /* Ensure the image fits within its container */
+    height: auto; /* Maintain aspect ratio */
+    width: 100%; /* Make image fill its container */
+    border: 1px solid #ccc; /* Optional: Add border for visualization */
+    object-fit: cover; /* Ensure the image covers the entire container */
+}
+.full-screen-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+}
+
+.full-screen-card .slds-card__body {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.full-screen-card .slds-card__footer {
+  display: flex;
+  justify-content: space-around;
+  padding: 1rem;
+}

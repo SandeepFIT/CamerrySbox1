@@ -1,0 +1,13 @@
+<apex:page controller="orderPDFRedirectController">
+      <script>
+            window.onload = function() {
+                // Automatically trigger the download by navigating to the PDFGenerationPage with the download parameter
+                window.location.href = '/apex/OrderPDF?id={!recordId}&download=true';
+    
+                // Redirect to the record page after a short delay
+                setTimeout(function() {
+                    window.location.href = '{!redirectUrl}';
+                }, 1000); // Adjust delay as needed
+            };
+    </script>
+</apex:page>

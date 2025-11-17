@@ -1,0 +1,109 @@
+<aura:component controller="BrandingRequestItemsController"
+                implements="flexipage:availableForRecordHome,force:hasRecordId"
+                access="global">
+    
+    <!-- Attributes -->
+    <aura:attribute name="recordId" type="Id"/>
+    <aura:attribute name="brandingItems" type="List"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    
+    <aura:html tag="style">
+        .slds-modal__content {
+        overflow-y: auto;
+        max-height: 70vh;
+        }
+    </aura:html>
+    
+    <!-- MOBILE HEADER -->
+    <aura:if isTrue="{!$Browser.isPhone}">
+        <div class="slds-card__header slds-gutters">
+            <header class="slds-media slds-media_center slds-has-flexi-truncate slds-modal__header">
+                <div class="slds-col">
+                    <button class="slds-button slds-float_left" onclick="{!c.cancel}">Cancel</button>
+                </div>
+                <div class="slds-col slds-align_absolute-center">
+                    <h2 class="slds-modal__title slds-hyphenate">Branding Request Items</h2>
+                </div>
+                <div class="slds-col">
+                    <button class="slds-button slds-float_right" onclick="{!c.saveItems}">Save</button>
+                </div>
+            </header>
+        </div>
+        <aura:set attribute="else">
+            <!-- DESKTOP HEADER -->
+            <div class="slds-modal__header slds-size_1-of-1">
+                <h2 class="slds-text-heading_medium">Branding Request Items</h2>
+            </div>
+        </aura:set>
+    </aura:if>
+    
+    <!-- CONTENT AREA -->
+    <div class="slds-modal__content">
+        <table class="slds-table slds-table_bordered">
+            <tbody>
+                <aura:iteration items="{!v.brandingItems}" var="item" indexVar="index">
+                    <tr>
+                        <td>
+                            <lightning:card>
+                                <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                                    <!-- Description -->
+                                    <div class="{!$Browser.isPhone 
+                                                ? 'slds-col slds-size_1-of-2 slds-p-around_x-small' 
+                                                : 'slds-col slds-size_1-of-8 slds-p-around_x-small'}">
+                                        <lightning:textarea label="Description" value="{!item.Description__c}" required="true"/>
+                                    </div>
+                                    <!-- Requested Date -->
+                                    <div class="{!$Browser.isPhone 
+                                                ? 'slds-col slds-size_1-of-2 slds-p-around_x-small' 
+                                                : 'slds-col slds-size_1-of-8 slds-p-around_x-small'}">
+                                        <lightning:input type="date" label="Requested Date" value="{!item.Requested_Date__c}" />
+                                    </div>
+                                    <!-- UOM -->
+                                    <div class="{!$Browser.isPhone 
+                                                ? 'slds-col slds-size_1-of-2 slds-p-around_x-small' 
+                                                : 'slds-col slds-size_1-of-8 slds-p-around_x-small'}">
+                                        <lightning:input label="UOM" value="{!item.UOM__c}" />
+                                    </div>
+                                    <!-- Quantity -->
+                                    <div class="{!$Browser.isPhone 
+                                                ? 'slds-col slds-size_1-of-2 slds-p-around_x-small' 
+                                                : 'slds-col slds-size_1-of-8 slds-p-around_x-small'}">
+                                        <lightning:input type="number" label="Quantity" value="{!item.Quantity__c}" onchange="{!c.recalculateAmount}" />
+                                    </div>
+                                    <!-- Unit Price -->
+                                    <div class="{!$Browser.isPhone 
+                                                ? 'slds-col slds-size_1-of-2 slds-p-around_x-small' 
+                                                : 'slds-col slds-size_1-of-8 slds-p-around_x-small'}">
+                                        <lightning:input type="number" label="Unit Price" value="{!item.Unit_Price__c}" onchange="{!c.recalculateAmount}" />
+                                    </div>
+                                    <!-- Amount -->
+                                    <div class="{!$Browser.isPhone 
+                                                ? 'slds-col slds-size_1-of-2 slds-p-around_x-small' 
+                                                : 'slds-col slds-size_1-of-8 slds-p-around_x-small'}">
+                                        <lightning:input type="number" label="Amount" value="{!item.Amount__c}" disabled="true" />
+                                    </div>
+                                    <!-- Actions -->
+                                    <div class="{!$Browser.isPhone 
+                                                ? 'slds-col slds-size_1-of-2 slds-p-around_x-small' 
+                                                : 'slds-col slds-size_1-of-8 slds-p-around_x-small slds-align_absolute-center'}">
+                                        <lightning:buttonIcon iconName="utility:delete" alternativeText="Delete" variant="destructive" size="medium" onclick="{!c.removeRow}" value="{!index}" />
+                                        <lightning:buttonIcon iconName="utility:add" alternativeText="Add" variant="success" size="medium" onclick="{!c.addRow}" />
+                                    </div>
+                                </div>
+                            </lightning:card>
+                        </td>
+                    </tr>
+                </aura:iteration>
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- DESKTOP FOOTER ONLY -->
+    <aura:if isTrue="{!not($Browser.isPhone)}">
+        <div class="slds-modal__footer slds-align_absolute-center">
+            <lightning:button variant="neutral" label="Cancel" onclick="{!c.cancel}" />
+            <lightning:button variant="brand" label="Save" onclick="{!c.saveItems}" />
+        </div>
+    </aura:if>
+    
+</aura:component>

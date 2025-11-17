@@ -1,0 +1,296 @@
+<aura:component controller="TCSIntegrationController"
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickAction" access="global" >
+    <aura:attribute name="selectedType" type="String"/>
+    <aura:attribute name="buttonLabels" type="string" />
+    <aura:attribute name="MainCat" type="string" default=""/>
+    <aura:attribute name="ListProducts" type="List[]" default=""/>
+    <aura:attribute name="srchProCode" type="String" default=""/>
+    <aura:attribute name="cateMap" type="map" default=""/>
+    <aura:attribute name="searchedItemList" type="object[]" default="[]"/>
+    <aura:attribute name="site" type="String"/>
+    <aura:attribute name="outstandingList" type="object[]" default="[]"/>
+    <aura:attribute name="CustName" type="String" default=""/>
+    <aura:attribute name="CustCode" type="String" default=""/>
+    <aura:attribute name="Totaloutstanding" type="decimal" />
+    
+    
+    
+    <aura:attribute name="spinner" type="boolean" default="false"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    
+    <aura:if isTrue="{!$Browser.isPhone}">
+        <div aura:id="stockRep" class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+            <div class="slds-size_1-of-1 slds-medium-size_4-of-12 slds-large-size_4-of-12 slds-p-horizontal_x-small">
+                <div class="slds-size_1-of-1 slds-tabs_card slds-grid slds-wrap tm-mob-mode slds-align-bottom tm-top-right--block vertical-button" style="display: flex;justify-content: center;margin: 0;width: 100%;">               
+                    <aura:if isTrue="{!(v.selectedType=='Stock')}">      
+                        <p><b>Product Stock</b></p>
+                        
+                    </aura:if>
+                    <aura:if isTrue="{!(v.selectedType=='OutstandingData')}">
+                        <p><b>Customer Outstanding</b></p>
+                        
+                    </aura:if>
+                </div></div></div>
+        <aura:set attribute="else">  
+            <aura:if isTrue="{!(v.selectedType=='Stock')}">    
+                <div aura:id="stockRep" class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                    <div class="slds-size_1-of-1 slds-medium-size_4-of-12 slds-large-size_4-of-12 slds-p-horizontal_x-small">
+                        <div class="slds-size_1-of-1 slds-tabs_card slds-grid slds-wrap tm-mob-mode slds-align-bottom tm-top-right--block vertical-button" style="display: flex;justify-content: center;margin: 0;width: 100%;">               
+                            
+                            
+                            <p style="font-size:16px;"><b>Product Stock</b></p><br/>                                 
+                        </div></div></div>
+            </aura:if>
+            <aura:if isTrue="{!(v.selectedType=='OutstandingData')}">
+                <div aura:id="stockRep" class="slds-grid slds-wrap ">
+                    <div class="slds-size_1-of-1 slds-medium-size_4-of-12 slds-large-size_12-of-12 ">
+                        <div class="slds-size_1-of-1 slds-tabs_card slds-grid slds-wrap tm-mob-mode slds-align-bottom tm-top-right--block vertical-button" style="display: flex;justify-content: center;margin: 0;width:105rem;">                
+                            <p><b>Customer Outstanding</b></p>
+                            
+                        </div></div></div>                            
+            </aura:if>     
+            
+        </aura:set>
+    </aura:if> 
+    
+    
+    
+    
+    <aura:if isTrue="{!(v.selectedType=='Stock')}"> 
+        <div aura:id="stockRep" class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+            <div class="slds-size_1-of-1 slds-medium-size_4-of-12 slds-large-size_4-of-12 slds-p-horizontal_x-small">
+                <div class="slds-size_1-of-1 slds-tabs_card slds-grid slds-wrap tm-mob-mode slds-align-bottom tm-top-right--block vertical-button" style="display: flex;margin: 0;width: 100%;">               
+                    
+                    <div style="white-space: pre-line; padding-bottom:5px;"><b>Site : {!v.site} </b></div>                                 
+                    
+                </div></div></div>
+        
+        <div aura:id="stockRep" class="slds-grid slds-wrap slds-grid_pull-padded-x-small ">
+            <div class="slds-size_1-of-1 slds-medium-size_4-of-12 slds-large-size_4-of-12 slds-p-horizontal_x-small">
+                <div class="slds-size_1-of-1 slds-tabs_card slds-grid slds-wrap tm-mob-mode slds-align-bottom tm-top-right--block vertical-button" style="display: flex;justify-content: center;margin: 0;width: 100%;">               
+                    
+                    
+                    <aura:if isTrue="{!or(v.MainCat == '',v.MainCat == undefined)}">
+                        <aura:iteration items="{!v.buttonLabels}" var="option">
+                            <div class="box-container" onclick="{!c.buttonClicked}" data-option="{!option}">
+                                <p class="box-text">{!option}</p>
+                            </div>
+                        </aura:iteration>
+                    </aura:if> 
+                    
+                    <br/>
+                    <lightning:layoutItem class="slds-align_absolute-left slds-theme_default" flexibility="auto" size="12">  
+                        <aura:if isTrue="{!!or(v.MainCat == undefined,v.MainCat=='') }">
+                            <div class="box-container" style="background-color: #b7d6de;" onclick="{!c.subcatListing}">
+                                <p class="box-text">{!v.MainCat} </p>
+                            </div> 
+                            
+                            <lightning:input class="slds-p-horizontal--small slds-p-bottom--medium " 
+                                             type="search" 
+                                             formatter="text" 
+                                             placeholder="Search Product" 
+                                             value="{!v.srchProCode}" 
+                                             onchange="{!c.ProSearch}"/>    
+                            
+                            
+                            <div class="slds-scrollable" style="height:auto; ">
+                                <aura:iteration items="{!v.ListProducts}" var="cat"  indexVar="index">
+                                    
+                                    <div class="slds-grid slds-wrap slds-grid_pull-padded-x-small">
+                                        <div class="slds-size_4-of-4 slds-p-horizontal_x-small">
+                                            <b></b>{!cat.itemDescription}<b/>
+                                        </div>
+                                        <div class="slds-size_2-of-4 slds-p-horizontal_x-small">
+                                            <lightning:input type="decimal" 
+                                                             value="{!cat.totalQuantity}" 
+                                                             pattern="[0-9]*" 
+                                                             disabled="true" 
+                                                             name="{!index}"
+                                                             /></div>
+                                        <div class="slds-size_1-of-4 slds-p-horizontal_x-small">
+                                            <lightning:input type="string" 
+                                                             value="{!cat.uomCode}" 
+                                                             disabled="true" 
+                                                             name="{!index}" />
+                                            
+                                        </div>   
+                                    </div>
+                                    <hr style="border: 0.5px solid lightgrey; margin-top: 10px; margin-bottom: 10px;" />
+                                </aura:iteration>  
+                                
+                            </div>
+                            
+                            
+                            
+                            
+                            
+                        </aura:if></lightning:layoutItem>
+                    
+                    
+                </div>
+            </div>
+        </div>
+        
+    </aura:if> 
+    
+    
+    <aura:if isTrue="{!$Browser.isPhone}">  
+        <aura:if isTrue="{!(v.selectedType=='OutstandingData')}">
+            <div aura:id="stockRep" class="slds-grid slds-wrap slds-grid_pull-padded-x-small ">
+                <div class="slds-size_1-of-1 slds-medium-size_4-of-12 slds-large-size_4-of-12 slds-p-horizontal_x-small">
+                    <div class="slds-size_1-of-1 slds-tabs_card slds-grid slds-wrap tm-mob-mode slds-align-bottom tm-top-right--block vertical-button" style="display: flex;justify-content: center;margin: 0;width: 100%;">               
+                        
+                        
+                        
+                        
+                        <div >
+                            <div >
+                                <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                                    
+                                    <div class="slds-scrollable" style="height:auto;width:22rem"><!-- max-height:640px;-->
+                                        <div style="white-space: pre-line; padding-bottom:5px;"><b>Customer Name : {!v.CustName} </b></div>
+                                        <div style="white-space: pre-line; padding-bottom:5px;"><b>&nbsp; Total Pending : {!v.Totaloutstanding} </b></div>
+                                        
+                                        
+                                        <thead  >
+                                            <tr>
+                                                
+                                                
+                                                <th style="min-width:140px; ">Voucher Number</th>
+                                                <th style="min-width:100px; ">PendingAmt</th>
+                                                <th style="min-width:80px;  " >Aging </th>
+                                                <th style="min-width:120px; ">Due Date </th>
+                                                
+                                                
+                                            </tr>
+                                        </thead>
+                                        <div  style="height:auto;max-height:480px;width:auto;">                                       
+                                            <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                                                <tbody>
+                                                    
+                                                    <aura:iteration items="{!v.outstandingList}" var="prd" indexVar="index1">
+                                                        
+                                                        
+                                                        <tr class="slds-hint-parent" data-record="{!index1}">
+                                                            <td role="gridcell" class="slds-cell-wrap" data-label="Name" style="width:140px;padding-top:0px;">
+                                                                <div >{!prd.Voucher_Number} </div>
+                                                                
+                                                            </td>
+                                                            <td role="gridcell" class="slds-cell-wrap" data-label="Name" style="width:100px;padding-top:0px;">
+                                                                <div >{!prd.Due_Amount_in_Domestic_Currency} </div>
+                                                                
+                                                            </td>
+                                                            <td role="gridcell" class="slds-cell-wrap" data-label="Name" style="width:80px;padding-top:0px;">
+                                                                <div >{!prd.OverDue_Days} </div>
+                                                                
+                                                            </td>
+                                                            <td role="gridcell" class="slds-cell-wrap" data-label="Name" style="width:120px;padding-top:0px;">
+                                                                <div >{!prd.Invoice_Due_date} </div>
+                                                                
+                                                            </td>
+                                                            
+                                                            
+                                                            
+                                                        </tr> 
+                                                        
+                                                    </aura:iteration>
+                                                    
+                                                    
+                                                </tbody></table></div> 
+                                    </div>
+                                </table>
+                                
+                            </div>     
+                            
+                        </div>
+                        
+                        
+                        
+                        
+                        
+                    </div>
+                </div>
+            </div>
+        </aura:if>
+    </aura:if>  
+    
+    
+    
+    <aura:if isTrue="{!(v.selectedType=='OutstandingData')}"> 
+        
+        <aura:if isTrue="{!$Browser.isPhone}">  
+            <aura:set attribute="else">      
+                <div class="slds-size_1-of-1 slds-medium-size_4-of-12 slds-large-size_12-of-12 ">
+                    <div class="slds-size_1-of-1 slds-tabs_card slds-grid slds-wrap tm-mob-mode slds-align-bottom tm-top-right--block vertical-button" style="display: flex;justify-content: center;margin: 0;width:105rem;">                
+                        
+                        <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                            
+                            <div class="slds-scrollable" style="height:auto;"><!-- max-height:640px;-->
+                                <div style="white-space: pre-line; padding-bottom:5px;"><b>&nbsp; Customer Name : {!v.CustName} </b></div>
+                                <div style="white-space: pre-line; padding-bottom:5px;"><b>&nbsp; Total Pending : {!v.Totaloutstanding} </b></div>
+                                
+                                
+                                
+                                
+                                <thead style=" width:100%;">
+                                    <tr  >
+                                        <th style="width:100px;  padding-right:270px;">Voucher Number</th>
+                                        <th style="width:100px;  padding-right: 314px;">PendingAmt</th>
+                                        <th style="width:100px;  padding-right: 353px;" >Aging </th>
+                                        <th style="width:100px; padding-right: 334px;">Due Date </th>
+                                        
+                                        
+                                    </tr>
+                                </thead>
+                                <div  style="height:auto;max-height:540px;width:100rem; ">                                       
+                                    <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                                        <tbody>
+                                            
+                                            <aura:iteration items="{!v.outstandingList}" var="prd" indexVar="index1">
+                                                
+                                                
+                                                <tr class="slds-hint-parent" data-record="{!index1}">
+                                                    <td role="gridcell" class="slds-cell-wrap" data-label="Name" style="width:25%;padding-top:0px;">
+                                                        <div >{!prd.Voucher_Number} </div>
+                                                        
+                                                    </td>
+                                                    <td role="gridcell" class="slds-cell-wrap" data-label="Name" style="width:25%;padding-top:0px;">
+                                                        <div >{!prd.Due_Amount_in_Domestic_Currency} </div>
+                                                        
+                                                    </td>
+                                                    <td role="gridcell" class="slds-cell-wrap" data-label="Name" style="width:25%;padding-top:0px;">
+                                                        <div >{!prd.OverDue_Days} </div>
+                                                        
+                                                    </td>
+                                                    <td role="gridcell" class="slds-cell-wrap" data-label="Name" style="width:25%;padding-top:0px;">
+                                                        <div >{!prd.Invoice_Due_date} </div>
+                                                        
+                                                    </td>
+                                                    
+                                                    
+                                                    
+                                                    
+                                                </tr> 
+                                                
+                                            </aura:iteration>
+                                        </tbody></table></div> 
+                            </div>
+                        </table>
+                    </div>
+                </div>     
+                
+                
+            </aura:set>
+        </aura:if>
+        
+    </aura:if>  
+    
+    
+    
+    
+    
+    
+    <aura:if isTrue="{!v.spinner}"> 
+        <lightning:spinner alternativeText="Loading" size="medium" />
+    </aura:if>
+</aura:component>

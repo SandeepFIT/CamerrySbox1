@@ -1,0 +1,5 @@
+<apex:page >
+    <script>
+        window.location.href = '/lightning/cmp/c__bulkQRGenerator';
+    </script>
+</apex:page>

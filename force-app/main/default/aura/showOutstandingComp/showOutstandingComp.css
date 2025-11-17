@@ -1,0 +1,54 @@
+.THIS .vertical-button {
+    display: block;
+    margin-bottom: 5px; /* Adjust as needed */
+}
+.THIS .box-container {
+    height: 30px; 
+    width: 90%; /* Width of the box */
+    background-color: #0000FF; /* Background color of the box */
+    box-sizing: border-box; /* Include border in width calculation */
+    margin: 0 auto; /* Center the box horizontally */
+     display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 10px;
+    cursor: pointer; 
+    margin-bottom: 10px;
+}
+.THIS .box-text {
+    color: white; /* Text color */
+}
+.THIS .box-container1 {
+    height: 30px; 
+    width: 90%; /* Width of the box */
+    background-color: #b7d6de; /* Background color of the box */
+    box-sizing: border-box; /* Include border in width calculation */
+    margin: 0 auto; /* Center the box horizontally */
+     display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 10px;
+    cursor: pointer; 
+    margin-bottom: 10px;
+}
+.THIS .slds-scrollable_y {
+    overflow-y: auto;
+}
+.THIS .slds-table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.THIS thead {
+    background-color: #f2f2f2;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.THIS th,
+.THIS td {
+    padding: 0.5rem;
+    text-align: left;
+    border: 1px solid #dddddd;
+}

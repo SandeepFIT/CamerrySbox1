@@ -1,0 +1,31 @@
+<apex:page standardController="QR_Code__c" renderAs="pdf" 
+           standardStylesheets="false" applyBodyTag="false" 
+           applyHtmlTag="false" showHeader="false" 
+           lightningStylesheets="false" docType="html-5.0">
+    <html>
+        <head>
+            <style type="text/css">
+                @page {
+                    size: 5.5cm 4.5cm;
+                    margin: 0.5cm;
+                }
+            </style>
+        </head>
+        <body>
+            <apex:outputPanel >
+                <div style="font-family:Arial Unicode MS; font-size:8px; border:1px solid black; vertical-align:center; text-align:center; width:4cm; height:3cm;">
+                    <span style="float:center;">
+                        <apex:outputText rendered="{!QR_Code__c.Name != null}">
+                            {!QR_Code__c.Name}
+                        </apex:outputText><br/>
+                        
+                        <!-- If QR Code has a text field or actual code value -->
+                        <apex:outputField value="{!QR_Code__c.QR_Code__c}" rendered="{!QR_Code__c.QR_Code__c != null}"/>
+                    </span><br/>
+
+                    
+                </div>
+            </apex:outputPanel>
+        </body>
+    </html>
+</apex:page>

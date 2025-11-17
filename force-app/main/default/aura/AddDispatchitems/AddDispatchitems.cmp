@@ -1,0 +1,285 @@
+<aura:component controller="InvoiceSearchController"
+                implements="flexipage:availableForRecordHome,force:hasRecordId"
+                access="global">
+    
+    <!-- Attributes -->
+    <aura:attribute name="recordId" type="Id"/>
+    <aura:attribute name="allInvoices" type="List"/>
+    <aura:attribute name="inputRows" type="List" default="[]"/>
+    <aura:attribute name="showDeleteModal" type="Boolean" default="false"/>
+    <aura:attribute name="rowToDeleteIndex" type="Integer"/>
+
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <aura:html tag="style">
+        .dropdown-results {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: white;
+            z-index: 1000;
+            position: absolute;
+            width: 100%;
+        }
+        .dropdown-item {
+            padding: 8px;
+            cursor: pointer;
+        }
+        .dropdown-item:hover {
+            background-color: #f4f6f9;
+        }
+        .invoice-section {
+            margin-bottom: 2rem;
+            border: 1px solid #e5e5e5;
+            border-radius: 6px;
+            padding: 0.75rem;
+            background: #fafafa;
+        }
+        .search-row {
+            margin-bottom: 1rem;
+        }
+        .invoice-header {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: #ffffff;
+            border-radius: 4px;
+            border-left: 4px solid #0176d3;
+        }
+        .items-table {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-top: 1rem;
+        }
+        .table-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+            padding: 0.75rem;
+        }
+        .table-row {
+            border-bottom: 1px solid #eee;
+            padding: 0.5rem;
+        }
+        .table-row:last-child {
+            border-bottom: none;
+        }
+        .search-input-container {
+            position: relative;
+        }
+        .action-buttons {
+            margin-top: 0.5rem;
+            flex-shrink: 0;
+        }
+        
+        /* Mobile responsive styles */
+        @media (max-width: 768px) {
+            .invoice-section {
+                padding: 0.5rem;
+            }
+            .search-row {
+                flex-direction: column;
+            }
+            .action-buttons {
+                margin-left: 0;
+                margin-top: 0.75rem;
+                align-self: flex-start;
+            }
+            .mobile-button-group {
+                display: flex;
+                gap: 0.5rem;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .action-buttons {
+               
+                margin-top: 21px;;
+            }
+        }
+    </aura:html>
+    
+    <!-- Modal Header -->
+    <div class="slds-modal__header slds-size_1-of-1">
+        <h2 class="slds-text-heading_medium">Search and View Invoice</h2>
+    </div>
+    
+    <!-- Search + Dynamic Input -->
+    <div class="slds-modal__content slds-p-around_medium">
+        <aura:iteration items="{!v.inputRows}" var="inputRow" indexVar="index">
+            <div class="invoice-section">
+                
+                <!-- Search Row - Responsive layout -->
+                <div class="slds-grid slds-gutters search-row slds-wrap">
+                    <!-- Search Input - Full width on mobile, 3/4 on desktop -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-4">
+                        <div class="search-input-container">
+                            <lightning:input 
+                                label="Search Invoice"
+                                value="{!inputRow.searchKeyword}" 
+                                onchange="{!c.handleSearchChange}"
+                                onkeyup="{!c.handleSearchChange}" 
+                                placeholder="Type invoice name or number"
+                                name="{!index}"
+                            />
+                            <!-- Dropdown for search results -->
+                            <aura:if isTrue="{!not(empty(inputRow.filteredInvoices))}">
+                                <div style="position: relative;">
+                                    <ul class="dropdown-results">
+                                        <aura:iteration items="{!inputRow.filteredInvoices}" var="inv">
+                                            <li class="dropdown-item" onclick="{!c.selectInvoice}" data-id="{!inv.Id}" data-index="{!index}">
+                                                {!inv.Invoice_No__c}
+                                            </li>
+                                        </aura:iteration>
+                                    </ul>
+                                </div>
+                            </aura:if>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons - Full width on mobile, auto on desktop -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 action-buttons">
+                        <div class="mobile-button-group slds-button-group">
+                            <lightning:buttonIcon 
+                                iconName="utility:add" 
+                                alternativeText="Add Row" 
+                                variant="success" 
+                                size="medium" 
+                                onclick="{!c.addRow}" 
+                            />
+                            <lightning:buttonIcon 
+                                iconName="utility:delete" 
+                                alternativeText="Delete Row" 
+                                variant="destructive" 
+                                size="medium" 
+                                onclick="{!c.removeRow}" 
+                                value="{!index}" 
+                            />
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Invoice Header - Shows selected invoice with toggle -->
+                <aura:if isTrue="{!not(empty(inputRow.selectedInvoiceName))}">
+                    <div class="invoice-header">
+                        <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                            <div class="slds-col">
+                                <h3 class="slds-text-heading_small slds-m-bottom_none">
+                                    <lightning:icon iconName="standard:invoice" size="x-small" class="slds-m-right_x-small" />
+                                    Invoice: {!inputRow.selectedInvoiceName}
+                                </h3>
+                            </div>
+                            <div class="slds-col slds-no-flex">
+                                <lightning:buttonIcon 
+                                    iconName="{!inputRow.showItems ? 'utility:chevrondown' : 'utility:chevronright'}" 
+                                    size="small" 
+                                    alternativeText="Toggle Items" 
+                                    onclick="{!c.toggleRowItems}" 
+                                    value="{!index}" 
+                                    variant="bare" 
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </aura:if>
+                
+                <!-- Invoice Items Table - Clean table format -->
+                <aura:if isTrue="{!and(inputRow.showItems, not(empty(inputRow.invoiceItems)))}">
+                    <div class="items-table">
+                        <!-- Table Header -->
+                        <div class="table-header">
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-5">
+                                    <span class="slds-text-body_small slds-text-color_weak">Item Name</span>
+                                </div>
+                                <div class="slds-col slds-size_1-of-5">
+                                    <span class="slds-text-body_small slds-text-color_weak">Product Name</span>
+                                </div>
+                                <div class="slds-col slds-size_1-of-5">
+                                    <span class="slds-text-body_small slds-text-color_weak">Quantity</span>
+                                </div>
+                                <div class="slds-col slds-size_1-of-5">
+                                    <span class="slds-text-body_small slds-text-color_weak">Total</span>
+                                </div>
+                                <div class="slds-col slds-size_1-of-5">
+                                    <span class="slds-text-body_small slds-text-color_weak">Dispatch Quantity</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Table Rows -->
+                        <aura:iteration items="{!inputRow.invoiceItems}" var="item" indexVar="itemIndex">
+                            <div class="table-row">
+                                <div class="slds-grid slds-gutters">
+                                    <div class="slds-col slds-size_1-of-5">
+                                        <lightning:input 
+                                            value="{!item.Name}" 
+                                            disabled="true"
+                                            variant="label-hidden"
+                                        />
+                                    </div>
+                                    <div class="slds-col slds-size_1-of-5">
+                                        <lightning:input 
+                                            value="{!item.Product__r.Name}" 
+                                            disabled="true"
+                                            variant="label-hidden"
+                                        />
+                                    </div>
+                                    <div class="slds-col slds-size_1-of-5">
+                                        <lightning:input 
+                                            value="{!item.Quantity__c}" 
+                                            disabled="true"
+                                            variant="label-hidden"
+                                            type="number"
+                                        />
+                                    </div>
+                                    <div class="slds-col slds-size_1-of-5">
+                                        <lightning:input 
+                                            value="{!item.Total_Amount__c}" 
+                                            disabled="true"
+                                            variant="label-hidden"
+                                            type="number"
+                                        />
+                                    </div>
+                                    <div class="slds-col slds-size_1-of-5"  data-item="{!itemIndex}"   data-row="{!index}"  >
+                                        <lightning:input 
+                                                         value="{!item.Dispatch_Quantity__c}"  
+                                                         onchange="{!c.updateDispatchQty}"
+                                                         variant="label-hidden"
+                                                         type="number"
+                                                        
+                                                         aura:id="dispatchQty"  
+                                                         />
+                                    </div>
+                                </div>
+                            </div>
+                        </aura:iteration>
+                    </div>
+                </aura:if>
+            </div>
+        </aura:iteration>
+    </div>
+    
+    <!-- Footer -->
+    <div class="slds-modal__footer slds-text-align_center">
+        <lightning:button variant="neutral" label="Cancel" onclick="{!c.cancel}" class="slds-m-right_small" />
+        <lightning:button variant="brand" label="Save" onclick="{!c.saveDispatch}" />
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <aura:if isTrue="{!v.showDeleteModal}">
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-backdrop">
+            <div class="slds-modal__container">
+                <div class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium">Confirm Deletion</h2>
+                </div>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <p>Are you sure you want to delete the dispatch and its related items?</p>
+                </div>
+                <div class="slds-modal__footer">
+                    <lightning:button variant="neutral" label="Cancel" onclick="{!c.cancelDelete}" class="slds-m-right_small" />
+                    <lightning:button variant="destructive" label="Delete" onclick="{!c.confirmDelete}" />
+                </div>
+            </div>
+        </section>
+    </aura:if>
+</aura:component>
